@@ -31,7 +31,7 @@ AURA_TEAMS=true
 
 Choose whether to enable teams before the first migration. The setting determines which tables and columns Aura creates. Changing it on an existing installation requires a planned schema and data migration. It is not a runtime switch.
 
-The installer on the current `main` branch applies `--teams=true` or `--teams=false` before running the migration. The public beta requires a separate installation sequence to disable teams. Its unified installer does not make the updated setting available to the migration in the same PHP process. Follow [the installation guide](/docs/installation#without-teams) for that release-specific sequence.
+The installer applies `--teams=true` or `--teams=false` before running the migration.
 
 The team-related authentication settings are in the `auth` block:
 
@@ -360,7 +360,7 @@ With `aura.teams` set to false before installation:
 - `php artisan aura:user` assigns the seeded `admin` role.
 - The `global_admin` flag remains independent of roles. It does not allow team visits because no teams exist.
 
-Use the [Teams-off installation steps](/docs/installation#without-teams) when the public beta requires the split setup. Do not change the setting after the schema exists without a deliberate migration and data plan.
+Use the [teams-off installation steps](/docs/installation#without-teams) for a fresh installation. Do not change the setting after the schema exists without a deliberate migration and data plan.
 
 <a id="testing"></a>
 ## Test team behavior

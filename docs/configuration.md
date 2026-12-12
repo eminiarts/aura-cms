@@ -1,6 +1,6 @@
 # Configuration
 
-This page describes configuration on the current main branch. The public Composer release, v1.0.0-beta.4, uses an older installer that handles environment variables differently. See [Installation](/docs/installation) for setup notes for that release.
+See [Installation](/docs/installation) for setup instructions for Aura CMS 1.0 beta 5.
 
 <a id="configuration-overview"></a>
 
@@ -391,7 +391,7 @@ On the current main branch, the command preserves comments and environment expre
 
 It leaves the admin path, domain and team creation environment variables unchanged. It also leaves redirect, invitation, component, resource, view, reporting and media settings unchanged.
 
-The command updates the running process configuration and clears both the configuration cache and application cache. The public beta can replace `env()` expressions with literal values during installation. See [Installation](/docs/installation) for the beta caveat before changing beta configuration.
+The command updates the running process configuration and clears both the configuration cache and application cache.
 
 <a id="custom-tables"></a>
 

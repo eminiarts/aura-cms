@@ -6,9 +6,7 @@ In this guide, you will build a resource for managing movies, create your first 
 
 Start with a working Aura installation and sign in as the administrator created during setup. Follow [Installation](/docs/installation) if the admin panel is not ready yet.
 
-This guide uses the current development version. The [local-checkout installation](/docs/installation#local-checkout) matches the resource and generator behavior shown here. The public beta predates some of these changes.
-
-The examples use the default `/admin` path with teams enabled. See [Installation](/docs/installation#without-teams) for the public beta's teams-off setup.
+The examples use the default `/admin` path. Both [teams configurations](/docs/installation#without-teams) work with this example.
 
 ## Generate a resource
 
@@ -32,6 +30,11 @@ public static function getFields(): array
             'type' => 'Aura\\Base\\Fields\\Text',
             'validation' => 'required|max:255',
             'searchable' => true,
+        ],
+        [
+            'name' => 'Poster',
+            'slug' => 'poster_path',
+            'type' => 'Aura\\Base\\Fields\\Image',
         ],
         [
             'name' => 'Overview',
@@ -97,7 +100,7 @@ Aura discovers resource classes in `app/Aura/Resources` automatically, so you do
 | `aura.movie.edit` | `/admin/movie/{id}/edit` |
 | `aura.movie.view` | `/admin/movie/{id}` |
 
-Open `/admin/movie`, choose **Create**, enter a title, and save the record. The index table shows your movie with the fields you left visible.
+Open `/admin/movie`, choose **Create**, enter a title, add a poster, and save the record. The index table shows your movie with the fields you left visible.
 
 ## Group fields with panels
 

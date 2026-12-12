@@ -2,7 +2,7 @@
 
 Documentation for Laravel developers using Aura CMS to define resources, fields, and admin workflows with the TALL stack.
 
-These guides describe the current `main` branch. The public Composer release is `v1.0.0-beta.4`; follow [Installation](/installation) for release-specific setup.
+These guides cover Aura CMS 1.0 beta 5. Start with [Installation](/docs/installation).
 
 ## Getting started
 
