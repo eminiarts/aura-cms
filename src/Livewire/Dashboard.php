@@ -59,10 +59,7 @@ class Dashboard extends Component
             ->reverse()
             // The app's own resources lead the stat cards and "New …" links; the package's base
             // resources (users, teams, … from config('aura.resources')) follow, then sort order.
-            ->sortBy([
-                fn ($a, $b) => $this->isBaseResource($a) <=> $this->isBaseResource($b),
-                fn ($a, $b) => $a::getSort() <=> $b::getSort(),
-            ])
+            ->sortBy(fn ($resource) => [$this->isBaseResource($resource), $resource::getSort()])
             ->values();
     }
 

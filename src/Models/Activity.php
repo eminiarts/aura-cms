@@ -97,7 +97,7 @@ class Activity extends Model
     public static function tableExists(): bool
     {
         try {
-            return Schema::hasTable((new static)->getTable());
+            return Schema::hasTable((new self)->getTable());
         } catch (\Throwable) {
             return false;
         }

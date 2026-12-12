@@ -31,7 +31,7 @@ test('the stats slot replaces the count cards and the main and side slots lead t
 
 // With app sections the package's own links are one Setup block, only for people who see the team links.
 test('the setup block is left out for members without team links', function () {
-    $this->actingAs(soleMemberOf($this->user->currentTeam));
+    $this->actingAs(createAdmin());
     Aura::registerInjectView('dashboard_side', fn () => '<section>My tasks</section>');
 
     $this->get(route('aura.dashboard'))

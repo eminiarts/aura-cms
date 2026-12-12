@@ -410,7 +410,7 @@ final class RecordViewSections
      */
     private static function withoutHeaderAvatar(array $fields, $model): array
     {
-        $slug = method_exists($model, 'avatarImageSlug') && $model->avatarShape() ? $model->avatarImageSlug() : null;
+        $slug = $model instanceof Resource && $model->avatarShape() ? $model->avatarImageSlug() : null;
 
         if ($slug === null) {
             return $fields;

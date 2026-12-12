@@ -558,7 +558,7 @@ parameters:
 		-
 			message: '#^Call to an undefined method Illuminate\\Foundation\\Auth\\User\:\:updateOption\(\)\.$#'
 			identifier: method.notFound
-			count: 5
+			count: 4
 			path: src/Livewire/Table/Table.php
 
 		-

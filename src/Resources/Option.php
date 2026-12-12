@@ -45,7 +45,7 @@ class Option extends Resource
         $segments = $this->keySegments();
 
         if ($segments === []) {
-            return (string) $this->name;
+            return (string) $this->getAttribute('name');
         }
 
         $first = Str::of(Str::snake(array_shift($segments)))->replace(['_', '-'], ' ')->squish()->lower()->ucfirst()->toString();
@@ -65,8 +65,8 @@ class Option extends Resource
     public function displayScope(): ?string
     {
         return match (true) {
-            (bool) preg_match('/^user\.\d+\./', (string) $this->name) => 'User',
-            (bool) preg_match('/^team\.\d+\./', (string) $this->name) => 'Team',
+            (bool) preg_match('/^user\.\d+\./', (string) $this->getAttribute('name')) => 'User',
+            (bool) preg_match('/^team\.\d+\./', (string) $this->getAttribute('name')) => 'Team',
             default => null,
         };
     }
@@ -224,7 +224,7 @@ class Option extends Resource
      */
     private function keySegments(): array
     {
-        $name = (string) preg_replace('/^(user|team)\.\d+\./', '', (string) $this->name);
+        $name = (string) preg_replace('/^(user|team)\.\d+\./', '', (string) $this->getAttribute('name'));
 
         return array_values(array_filter(explode('.', $name), fn (string $segment) => $segment !== ''));
     }
