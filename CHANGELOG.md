@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Login throttling now uses Fortify’s counter for both failed attempts and lockouts, including versions that key attempts by user ID.
 - Resource forms only persist declared input fields and never ownership columns (`team_id`, `user_id`, `current_team_id`); a custom-table update could move a user into another team.
 - Invitations validate the role against the team's catalog and refuse `super_admin` unless the inviter is a super or global admin.
 - Tags, BelongsTo, Roles and Json display output and breadcrumb titles are escaped.

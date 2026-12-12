@@ -6,6 +6,7 @@ use Aura\Base\Events\LoggedIn;
 use Aura\Base\Resources\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Support\Facades\Event;
+use Laravel\Fortify\LoginRateLimiter;
 
 beforeEach(function () {
     config(['aura.auth.registration' => true]);
@@ -182,6 +183,7 @@ describe('Rate Limiting', function () {
         ]);
 
         $this->assertAuthenticated();
+        expect(app(LoginRateLimiter::class)->attempts(request()))->toBe(0);
     });
 });
 

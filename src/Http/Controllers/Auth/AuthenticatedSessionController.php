@@ -8,9 +8,9 @@ use Aura\Base\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 use Laravel\Fortify\Contracts\RedirectsIfTwoFactorAuthenticatable;
+use Laravel\Fortify\LoginRateLimiter;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -61,7 +61,7 @@ class AuthenticatedSessionController extends Controller
             return redirect()->intended(config('aura.auth.redirect'));
         });
 
-        RateLimiter::clear($request->throttleKey());
+        app(LoginRateLimiter::class)->clear($request);
 
         return $response;
     }
