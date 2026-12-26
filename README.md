@@ -63,7 +63,6 @@ Drop it in `app/Aura/Resources` and `/admin/article` serves a full CRUD interfac
 - **Roles & permissions** — per-resource permissions enforced by policies
 - **Teams** — optional multi-tenancy with automatic scoping of every resource
 - **Global search** — Cmd+K across all resources, with bookmarks and recent pages
-- **Visual resource editor** — edit fields in the browser during local development; changes are written back to your PHP classes
 - **Plugins** — package resources, fields, and pages with `php artisan aura:plugin`
 
 ## Requirements

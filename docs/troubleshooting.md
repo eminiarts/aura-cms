@@ -181,31 +181,6 @@ php artisan aura:create-resource-permissions
 
 Adding a registered resource refreshes the relevant sidebar entry because the navigation cache key includes the resource list. A permission change can still leave the sidebar showing an older result. If reloading the page does not show the newly granted access, run `php artisan cache:clear`.
 
-### Resource Editor returns 404 or 403
-
-The Resource Editor at `/admin/resources/{slug}/editor` refuses to open when the feature is disabled or the resource cannot be rewritten safely. The response tells you which check failed:
-
-| Status | Message | Cause |
-|--------|---------|-------|
-| 404 | None | The `aura.features.resource_editor` setting is `false`. |
-| 403 | `Only App resources can be edited.` | The resource class is outside the `App\` namespace, so Aura treats it as a vendor resource. |
-| 403 | `Your fields have closures. You can not use the Resource Builder with Closures.` | The field definitions contain closures, such as dynamic options or validation callbacks. |
-
-The feature flag defaults to on only in the local environment:
-
-```php
-// config/aura.php
-'features' => [
-    'resource_editor' => config('app.env') == 'local' ? true : false,
-],
-```
-
-Set this option directly in the configuration file. There is no `AURA_RESOURCE_EDITOR` environment variable. The middleware also permits the testing environment.
-
-The closure guard is by design. The editor rewrites your `getFields()` array to a file and cannot serialize closures. If you need dynamic field behaviour, edit the resource by hand.
-
-<a id="common-gotchas"></a>
-<a id="database-issues"></a>
 
 ## Teams and missing records
 
@@ -661,10 +636,6 @@ Aura Base does not generate REST routes. A host application or a separate plugin
 ### Does Aura require Spatie Laravel Permission?
 
 No. Aura provides its own role and permission resources. It checks access through JSON permission maps, the `AuraGlobalAdmin` gate, and built-in resource and team policies.
-
-### Can I enable the Resource Editor in production?
-
-The Resource Editor is intended for local development. Use it locally, review the generated PHP and migration changes, and deploy those source changes. Do not use it as a production schema editor.
 
 ### Should I regenerate the application key or reset the database when Aura fails?
 

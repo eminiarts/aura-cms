@@ -17,7 +17,6 @@ These guides cover Aura CMS 1.0 beta 5. Start with [Installation](/docs/installa
 - [Fields](/fields) - Configure built-in field types, visibility, defaults, validation, and storage
 - [Meta fields](/meta-fields) - Store and query fields in the shared `meta` table
 - [Custom tables](/custom-tables) - Move a resource to dedicated columns and manage its schema
-- [Resource editor](/resource-editor) - Edit resource fields in the browser during local development
 
 ## Building
 

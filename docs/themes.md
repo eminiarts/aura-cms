@@ -41,27 +41,32 @@ Open `/admin/settings` to change the theme. If you changed the admin path in
 access the page. Other users receive a 403 response, and disabling the feature
 makes the page return a 404.
 
-## The Settings screen
+## The Appearance page
 
-The form contains these fields:
+The controls sit on the left, a preview on the right. Every change shows at once on the whole admin and is saved
+only when you click Save. **Overview** is a sample page, **Fields** shows every field type with the theme, and
+**Presets** holds 15 complete looks (`Aura\Base\ThemePresets`).
 
-| Field | Slug | Options |
+| Setting | Slug | Options |
 | --- | --- | --- |
-| Logo | `logo` | Uploaded image |
-| Logo dark mode | `logo-darkmode` | Uploaded image |
-| Size | `sidebar-size` | `standard`, `compact`, `dense` |
-| Sidebar | `sidebar-type` | `primary`, `light`, `dark` |
-| Dark mode | `darkmode-type` | `auto`, `light`, `dark` |
-| Sidebar dark mode | `sidebar-darkmode-type` | `primary`, `light`, `dark` |
-| Interface density | `interface-density` | `comfortable`, `compact` |
-| Corner radius | `corner-radius` | `rounded`, `subtle`, `square` |
-| Primary color palette | `color-palette` | 39 presets or `custom` |
-| Gray color palette | `gray-color-palette` | 14 presets or `custom` |
-| Expert mode | `appearance-expert-mode` | `true`, `false` |
+| Color mode | `darkmode-type` | `light`, `auto`, `dark` |
+| Primary color | `color-palette` | 40 palettes or `custom`. The picker shows 21 of them and the saved one |
+| Gray palette | `gray-color-palette` | 14 palettes or `custom` |
+| Font | `font-family` | `instrument`, `inter`, `system`, `mono` |
+| Density | `interface-density` | `comfortable`, `compact` |
+| Radius | `corner-radius` | `rounded`, `subtle`, `square` |
+| Border | `border-style` | `none`, `thin`, `medium` |
+| Buttons | `button-color` | `neutral`, `primary` |
+| Sidebar size | `sidebar-size` | `standard`, `compact`, `dense` |
+| Sidebar (light mode) | `sidebar-type` | `light`, `dark`, `primary` |
+| Sidebar (dark mode) | `sidebar-darkmode-type` | `dark`, `primary`, `light` |
+| Logos | `logo`, `logo-darkmode` | Uploaded images |
 
-The Sidebar dark mode field appears only when dark mode is set to auto.
-Choosing a custom palette reveals color fields for its 12 shades: 25, 50, 100,
+Choosing a custom palette starts from the shades on screen and opens a field for each of the 12 shades: 25, 50, 100,
 200, 300, 400, 500, 600, 700, 800, 900, and 950.
+
+An app whose saved settings or theme config are older than `border-style` keeps its look: `ThemeTokens::resolve()`
+fills the gaps with the defaults of that time.
 
 On the first visit, Aura creates a settings record using your configured dark
 mode, sidebar appearance and size, and primary and gray palettes. It also
@@ -100,11 +105,11 @@ the saved values; nothing is stored until you save.
 
 ## Color palettes
 
-The primary palette offers 39 presets. Use these slugs when configuring a
+The primary palette offers 40 presets. Use these slugs when configuring a
 palette in code:
 
 ```text
-aura, red, orange, amber, yellow, lime, forest-green, green, emerald,
+aura-indigo, aura, red, orange, amber, yellow, lime, forest-green, green, emerald,
 mountain-meadow, teal, ocean-breeze, cyan, sky, blue, indigo, violet,
 purple, fuchsia, pink, rose, sandal, desert-sand, salmon, autumn-rust,
 slate, dark-slate, blackout, obsidian, amethyst, opal, gray, zinc, neutral,
@@ -283,21 +288,19 @@ Other palettes use the fallback values unless they provide their own overrides.
 `sidebar-type` selects the light-mode CSS:
 
 - `primary` uses the sidebar variables.
-- `light` uses `bg-gray-50` with dark text.
-- `dark` uses `#18181b` with light text.
+- `light` lies on the page canvas (`--aura-color-canvas`) with dark text.
+- `dark` uses the darkest steps of the gray palette with light text.
 
 The sidebar's dark mode appearance, configured with `sidebar-darkmode-type`,
 applies whenever the admin renders in dark mode, including when dark mode is
 forced.
 
-The Size setting controls the sidebar width and item size. `standard` renders
-an 18rem sidebar (`md:w-72`) with 36px items. `compact` and `dense` render a
-14rem sidebar (`md:w-56`) with 32px and 28px items. The item size comes from
-the `--aura-sidebar-*` variables listed under [Advanced appearance](#advanced-appearance).
+The size setting controls the sidebar width (`--aura-sidebar-width`: 15rem, 14rem or 13.5rem) and the size of its
+items. Closed, the sidebar is a rail of icons. On phones it is a drawer.
 
 ## Advanced appearance
 
-Three Settings fields control spacing, radius and sidebar size. Each preset
+Four settings control spacing, radius, borders and sidebar size. Each preset
 writes a set of CSS variables on `:root`, together with the fixed control
 heights; `Aura\Base\ThemeTokens::design()` resolves them and
 `layout/colors.blade.php` prints them. Components read the
@@ -309,26 +312,33 @@ variables, so one setting restyles the whole admin.
 | --- | --- | --- | --- | --- |
 | `--aura-panel-padding` | `1.25rem` (20px) | `1rem` (16px) | `expert-panel-padding` | `.aura-card` (panels, dashboard panels and stat cards, widgets), the Settings sub-panels (`.aura-group-section`), the login card (`.aura-login-card`: 1.5× on phones, 2× from `sm`), `.aura-card-bleed` (sparklines) |
 | `--aura-panel-small-padding` | `0.5rem` (8px) | `0.375rem` (6px) | `expert-panel-small-padding` | `.aura-card-small` |
-| `--aura-layout-gap` | `1.5rem` (24px) | `1rem` (16px) | `expert-layout-gap` | Space between panels and columns: `.aura-layout-row` / `.aura-layout-cell` (panels, tabs and fields in every form, view and Settings page, the resource editor, widgets), `.aura-layout-panel` (space below a panel), `.aura-widget-grid`, `.aura-layout-grid` (dashboard, record layout regions) |
+| `--aura-layout-gap` | `1.5rem` (24px) | `1rem` (16px) | `expert-layout-gap` | Space between panels and columns: `.aura-layout-grid`, `.aura-widget-grid`, settings panels |
 | `--aura-section-gap` | `1rem` (16px) | `0.75rem` (12px) | `expert-section-gap` | Space below a group inside a panel: Settings sub-panels (`.aura-group-section`) and top-level Settings groups |
-| `--aura-table-cell-padding-y` | `0.75rem` (12px) | `0.5rem` (8px) | – | Vertical padding of table cells: `.aura-table-cell` (resource and relation table rows, the Plugins and user Teams tables) and `.aura-table-heading-cell` (column headings, 2px less) |
+| `--aura-table-cell-padding-y` | `0.625rem` (10px) | `0.375rem` (6px) | – | Vertical padding of table cells: `.aura-table-cell` (resource and relation table rows, the Plugins and user Teams tables) and `.aura-table-heading-cell` (column headings, 2px less) |
 
 ### Corner radius (`corner-radius`)
 
-| Variable | `rounded` (default) | `subtle` | `square` | Expert setting | Read by |
+| Variable | `rounded` | `subtle` | `square` (default) | Expert setting | Read by |
 | --- | --- | --- | --- | --- | --- |
-| `--aura-panel-radius` | `0.75rem` (12px) | `0.375rem` (6px) | `0rem` | `expert-panel-radius` | `.aura-card`, `.aura-radius-panel` (kanban column, bulk-action bar, dropdown, modal, toast, global search), the user menu popover (tippy theme `aura-small`), `.aura-group-section`, `.aura-login-card` |
-| `--aura-control-radius` | `0.5rem` (8px) | `0.25rem` (4px) | `0rem` | `expert-control-radius` | `.aura-button`, `.aura-field` (inputs, selects, textareas, addons, tags, date picker, code editor), `.aura-card-small`, pagination, `.aura-radius-control` (list rows and icon tiles inside panels, kanban cards, close and dismiss buttons, search results), segmented controls (`.aura-segmented`, items 2px smaller), sidebar items, collapsed sidebar icons, dropdown child items and container, team switcher, search and toggle |
+| `--aura-panel-radius` | `0.5rem` (8px) | `0.375rem` (6px) | `0rem` | `expert-panel-radius` | `.aura-card`, `.aura-radius-panel` (kanban column, bulk-action bar, dropdown, modal, toast, global search), the user menu popover (tippy theme `aura-small`), `.aura-group-section`, `.aura-login-card` |
+| `--aura-control-radius` | `0.375rem` (6px) | `0.25rem` (4px) | `0rem` | `expert-control-radius` | `.aura-button`, `.aura-field` (inputs, selects, textareas, addons, tags, date picker, code editor), `.aura-card-small`, pagination, `.aura-radius-control` (list rows and icon tiles inside panels, kanban cards, close and dismiss buttons, search results), segmented controls (`.aura-segmented`, items 2px smaller), sidebar items, collapsed sidebar icons, dropdown child items and container, team switcher, search and toggle |
+
+### Border (`border-style`)
+
+| Variable | `none` | `thin` (default) | `medium` | Expert setting | Read by |
+| --- | --- | --- | --- | --- | --- |
+| `--aura-border-width` | `0px` | `1px` | `2px` | `expert-border-width` | `.aura-card`, `.aura-outline`, `.aura-table-frame`, the page panel. Fields and the search button keep at least 1px |
 
 ### Sidebar size (`sidebar-size`)
 
 | Variable | `standard` (default) | `compact` | `dense` | Expert setting |
 | --- | --- | --- | --- | --- |
-| `--aura-sidebar-item-height` | `2.25rem` (36px) | `2rem` (32px) | `1.75rem` (28px) | `expert-sidebar-item-height` |
-| `--aura-sidebar-item-padding-x` | `0.75rem` (12px) | `0.5rem` (8px) | `0.375rem` (6px) | `expert-sidebar-item-padding-x` |
-| `--aura-sidebar-icon-size` | `1.25rem` (20px) | `1.125rem` (18px) | `1rem` (16px) | `expert-sidebar-icon-size` |
-| `--aura-sidebar-group-gap` | `0.25rem` (4px) | `0.25rem` (4px) | `0.125rem` (2px) | `expert-sidebar-group-gap` |
-| `--aura-sidebar-heading-gap` | `1.25rem` (20px) | `0.875rem` (14px) | `0.625rem` (10px) | `expert-sidebar-heading-gap` |
+| `--aura-sidebar-width` | `15rem` | `14rem` | `13.5rem` | – |
+| `--aura-sidebar-item-height` | `2.125rem` (34px) | `2rem` (32px) | `1.75rem` (28px) | `expert-sidebar-item-height` |
+| `--aura-sidebar-item-padding-x` | `0.625rem` (10px) | `0.625rem` (10px) | `0.5rem` (8px) | `expert-sidebar-item-padding-x` |
+| `--aura-sidebar-icon-size` | `1.125rem` (18px) | `1.0625rem` (17px) | `1rem` (16px) | `expert-sidebar-icon-size` |
+| `--aura-sidebar-group-gap` | `0.125rem` (2px) | `0.125rem` (2px) | `0.0625rem` (1px) | `expert-sidebar-group-gap` |
+| `--aura-sidebar-heading-gap` | `1.25rem` (20px) | `1rem` (16px) | `0.75rem` (12px) | `expert-sidebar-heading-gap` |
 
 The sidebar variables apply inside `.aura-sidebar`. The sidebar width is not a
 variable: 18rem for `standard`, 14rem for `compact` and `dense`.

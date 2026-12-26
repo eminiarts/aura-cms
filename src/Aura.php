@@ -172,11 +172,6 @@ class Aura
 
     }
 
-    public static function findTemplateBySlug($slug)
-    {
-        return app('Aura\Base\Templates\\'.Str::studly($slug));
-    }
-
     /**
      * Reset process state that may otherwise leak between requests or jobs.
      */
@@ -569,21 +564,6 @@ class Aura
         return view('aura::components.layout.styles');
     }
 
-    public static function templates()
-    {
-        return Cache::remember('aura.templates', now()->addHour(), function () {
-            $filesystem = app(Filesystem::class);
-
-            $files = collect($filesystem->allFiles(app_path('Aura/Templates')))
-                ->map(function (SplFileInfo $file): string {
-                    return (string) Str::of($file->getRelativePathname())
-                        ->replace(['/', '.php'], ['\\', '']);
-                })->filter(fn (string $class): bool => $class != 'Template');
-
-            return $files;
-        });
-    }
-
     public function updateOption($key, $value)
     {
         if (config('aura.teams')) {
@@ -618,24 +598,6 @@ class Aura
         static::$userModel = $model;
 
         return new static;
-    }
-
-    public function varexport($expression, $return = false)
-    {
-        if (! is_array($expression)) {
-            return var_export($expression, $return);
-        }
-        $export = var_export($expression, true);
-        $export = preg_replace('/^([ ]*)(.*)/m', '$1$1$2', $export);
-        $array = preg_split("/\r\n|\n|\r/", $export);
-        $array = preg_replace(["/\s*array\s\($/", "/\)(,)?$/", "/\s=>\s$/"], [null, ']$1', ' => ['], $array);
-        $array = preg_replace(["/\d+\s=>\s/"], [null], $array);
-        $export = implode(PHP_EOL, array_filter(['['] + $array));
-        if ((bool) $return) {
-            return $export;
-        } else {
-            echo $export;
-        }
     }
 
     /**

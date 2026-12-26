@@ -257,10 +257,6 @@ return [
         'settings' => true,
         'profile' => true,
         'create_resource' => true,
-        'resource_editor' => config('app.env') == 'local' ? true : false,
-        'custom_tables_for_resources' => false, // default = false
-        // By default, resources are using the posts and meta table.
-        // If you want to use custom tables by default, you can set this to true.
 
         // Append the resolved `fields` accessor to every resource's array/JSON
         // serialization (toArray()/toJson()). This is the historical default

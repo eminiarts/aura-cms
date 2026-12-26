@@ -54,10 +54,6 @@
             @endif
 
 
-            @if ($createInEmptyBlock)
-                @include('aura::components.table.resource-editor-button', ['standalone' => true])
-            @endif
-
             @can('create', $model)
                 @if ($this->settings['create'] && ! $createInEmptyBlock)
                     {{-- A page's create button takes the width the title leaves (it decides there whether its full label fits). --}}

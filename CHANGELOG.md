@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Appearance page with controls on the left and an instant preview on the right: a sample page, every field type and 15 presets. Nothing is saved before Save.
+- Theme settings for border, button color, font, and expert values for border width and control height. Instrument Sans ships with the package.
+- A top bar above an inset page panel, with the trail, bookmark, search, notifications and user menu. The team switcher heads the sidebar.
+- `data-aura-resource`, `data-aura-page` and `data-aura-field` attributes name the resource, page and field an element belongs to.
+- Status and Select options can use every hue in the common shades: the compiled CSS ships them.
+
+### Changed
+
+- New installs get a new default look. Settings and configs from before `border-style` keep theirs, see UPGRADING.
+- Buttons, inputs and selects of one size share one height, and every corner follows the radius setting. List tables and their toolbar share one frame.
+- Expert mode starts from the sidebar colors on screen. It used to switch to slightly different ones.
+
+### Fixed
+
+- Date, color, tag, code and editor fields load their scripts while the app's Vite dev server runs.
+- The tooltips of the Edit and Actions buttons on record pages.
+
+### Removed
+
+- The Resource Editor with its `SaveFields` event, migration listeners, templates, `Aura::templates()`, `Aura::findTemplateBySlug()`, `Aura::varexport()` and the config keys `features.resource_editor` and `features.custom_tables_for_resources`.
+
 ## [1.0.0-beta.5](https://github.com/eminiarts/aura-cms/compare/v1.0.0-beta.4...v1.0.0-beta.5) - 2026-12-12
 
 ### Added

@@ -21,6 +21,5 @@
 
     {{-- The resource's widgets render inside the table, between the page header and the toolbar
          (components/table/widgets), so the page reads title first. --}}
-    {{-- The resource page's table carries the "Edit resource" control in its toolbar (a resource may switch it off). --}}
-    <livewire:aura::table :model="$resource" :settings="array_merge(['resource_editor' => true, 'widgets' => true], $resource->indexTableSettings())" />
+    <livewire:aura::table :model="$resource" :settings="array_merge(['widgets' => true], $resource->indexTableSettings())" />
 </div>

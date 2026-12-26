@@ -8,7 +8,7 @@
 <div class="mt-2" data-table-part="live">
     <livewire:aura::table
         :model="app(config('aura.resources.user'))"
-        :settings="['per_page' => 5, 'create' => false, 'resource_editor' => false]"
+        :settings="['per_page' => 5, 'create' => false]"
         wire:key="styleguide-users-table"
     />
 </div>

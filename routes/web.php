@@ -4,10 +4,8 @@ use Aura\Base\Facades\Aura;
 use Aura\Base\Http\Controllers\Api\FieldsController;
 use Aura\Base\Http\Controllers\ImageController;
 use Aura\Base\Http\Controllers\PublishAssetsController;
-use Aura\Base\Http\Middleware\EnsureResourceEditorEnabled;
 use Aura\Base\Livewire\Attachment\Index as AttachmentIndex;
 use Aura\Base\Livewire\PluginsPage;
-use Aura\Base\Livewire\ResourceEditor;
 use Aura\Base\Livewire\Styleguide;
 use Illuminate\Support\Facades\Route;
 
@@ -46,10 +44,6 @@ Route::domain(config('aura.domain'))
             Route::get('/styleguide', Styleguide::class)->name('styleguide');
 
             Route::get('/img/{path}', ImageController::class)->where('path', '.*')->name('image');
-
-            Route::get('/resources/{slug}/editor', ResourceEditor::class)
-                ->middleware(EnsureResourceEditorEnabled::class)
-                ->name('resource.editor');
 
             foreach (Aura::getResources() as $resource) {
 

@@ -29,11 +29,9 @@ use Aura\Base\Livewire\AppearanceFields;
 use Aura\Base\Livewire\Attachment\Index as AttachmentIndex;
 use Aura\Base\Livewire\AttachmentDetails;
 use Aura\Base\Livewire\BookmarkPage;
-use Aura\Base\Livewire\ChooseTemplate;
 use Aura\Base\Livewire\ComponentSlots\ArrayLivewireCollisionInspector;
 use Aura\Base\Livewire\ComponentSlots\LivewireCollisionInspector;
 use Aura\Base\Livewire\CreateResource;
-use Aura\Base\Livewire\EditResourceField;
 use Aura\Base\Livewire\GlobalSearch;
 use Aura\Base\Livewire\InviteUser;
 use Aura\Base\Livewire\Media\MediaAuthorization;
@@ -50,7 +48,6 @@ use Aura\Base\Livewire\Resource\EditModal;
 use Aura\Base\Livewire\Resource\Index;
 use Aura\Base\Livewire\Resource\View;
 use Aura\Base\Livewire\Resource\ViewModal;
-use Aura\Base\Livewire\ResourceEditor;
 use Aura\Base\Livewire\Styleguide;
 use Aura\Base\Livewire\StyleguideWidget;
 use Aura\Base\Livewire\Table\Table;
@@ -182,13 +179,10 @@ class AuraServiceProvider extends PackageServiceProvider
             'aura::global-search' => GlobalSearch::class,
             'aura::bookmark-page' => BookmarkPage::class,
             'aura::notifications' => Notifications::class,
-            'aura::edit-resource-field' => EditResourceField::class,
-            'edit-field' => EditResourceField::class,
             'aura::media-manager' => config('aura.components.media-manager', MediaManager::class),
             'aura::media-uploader' => MediaUploader::class,
             'aura::attachment-details' => AttachmentDetails::class,
             'aura::create-resource' => CreateResource::class,
-            'aura::resource-editor' => ResourceEditor::class,
             'aura::invite-user' => InviteUser::class,
             'aura::user-teams' => UserTeams::class,
             'aura::modals' => Modals::class,
@@ -197,7 +191,6 @@ class AuraServiceProvider extends PackageServiceProvider
             'aura::appearance-fields' => AppearanceFields::class,
             'aura::styleguide' => Styleguide::class,
             'aura::styleguide-widget' => StyleguideWidget::class,
-            'aura::choose-template' => ChooseTemplate::class,
             'aura::two-factor-authentication-form' => TwoFactorAuthenticationForm::class,
             'aura::user-two-factor-authentication-form' => TwoFactorAuthenticationForm::class,
 
@@ -207,11 +200,9 @@ class AuraServiceProvider extends PackageServiceProvider
             'aura.base.livewire.global-search' => GlobalSearch::class,
             'aura.base.livewire.bookmark-page' => BookmarkPage::class,
             'aura.base.livewire.notifications' => Notifications::class,
-            'aura.base.livewire.edit-resource-field' => EditResourceField::class,
             'aura.base.livewire.media-manager' => config('aura.components.media-manager', MediaManager::class),
             'aura.base.livewire.media-uploader' => MediaUploader::class,
             'aura.base.livewire.create-resource' => CreateResource::class,
-            'aura.base.livewire.resource-editor' => ResourceEditor::class,
             'aura.base.livewire.invite-user' => InviteUser::class,
             'aura.base.livewire.user-teams' => UserTeams::class,
             'aura.base.livewire.modals' => Modals::class,
@@ -220,7 +211,6 @@ class AuraServiceProvider extends PackageServiceProvider
             'aura.base.livewire.appearance-fields' => AppearanceFields::class,
             'aura.base.livewire.styleguide' => Styleguide::class,
             'aura.base.livewire.styleguide-widget' => StyleguideWidget::class,
-            'aura.base.livewire.choose-template' => ChooseTemplate::class,
             'aura.base.livewire.two-factor-authentication-form' => TwoFactorAuthenticationForm::class,
             'aura.base.livewire.settings' => config('aura.components.settings'),
             'aura.base.livewire.profile' => config('aura.components.profile'),

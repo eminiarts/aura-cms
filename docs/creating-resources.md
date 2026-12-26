@@ -337,8 +337,6 @@ You can also supply a closure. Aura calls it with the resource and the current f
 ],
 ```
 
-The Resource Editor cannot open a resource whose field definitions contain closures.
-
 ## Generate a factory
 
 Pass a resource class to create a factory scaffold:
@@ -397,13 +395,9 @@ Choose a page with `index`, `create`, `edit`, or `view`. The command's full sign
 
 The mode determines what it generates. Use `full` for a component and Blade view, `view` to copy only the Blade view and configure the resource's `{type}View()` method, or `component` for only the Livewire component. See [Customizing views](/docs/customizing-views).
 
-## Create and edit resources from the admin panel
+## Create a resource from the admin panel
 
-Enable `aura.features.create_resource` to add a Create Resource entry to the settings navigation for super admins. Creating a resource there runs the generator, clears the cache, and opens the Resource Editor.
-
-Enable the editor separately with `aura.features.resource_editor`. Its route is `/resources/{slug}/editor` under the configured admin prefix. Access requires a super admin and a `local` or `testing` environment.
-
-The editor only supports app resources and cannot open field definitions that contain closures. Use the CLI workflow for production resource definitions.
+Enable `aura.features.create_resource` to add a Create Resource entry to the settings navigation for super admins. Creating a resource there runs the generator, clears the cache, and opens the new resource. Edit its fields in the generated class.
 
 ## Related documentation
 
@@ -413,4 +407,3 @@ The editor only supports app resources and cannot open field definitions that co
 - [Meta fields](/docs/meta-fields) for shared `posts` and `meta` storage.
 - [Customizing views](/docs/customizing-views) for replacing page components and views.
 - [Roles and permissions](/docs/roles-permissions) for assigning access.
-- [Resource Editor](/docs/resource-editor) for the local editor workflow.

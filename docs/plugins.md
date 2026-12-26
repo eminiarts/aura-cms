@@ -210,7 +210,7 @@ The Aura facade exposes registration methods for common plugin extension points:
 | Method | Use |
 | --- | --- |
 | `Aura::registerResources([...])` | Add resource classes to Aura's resource registry. Registered resources receive navigation and admin routes when their class is valid. |
-| `Aura::registerFields([...])` | Add field classes to the Resource Editor's field list and option groups. |
+| `Aura::registerFields([...])` | Add field classes and their option groups. |
 | `Aura::registerWidgets([...])` | Add widget classes to Aura's widget registry. A resource still needs a definition in `getWidgets()` for the index renderer to mount it. |
 | `Aura::registerSettingsPages($source, [...])` | Add plugin settings pages at `/admin/settings/{slug}` with a sidebar entry. |
 
@@ -402,7 +402,7 @@ The display view can delegate to the resource's display method:
 </x-aura::fields.wrapper>
 ~~~
 
-The Resource Editor uses `getFields()` to show the field's configuration settings. Merge the parent's definitions, as in the example, to retain the standard name, slug, validation, type, view, and conditional-logic settings.
+Tools read `getFields()` to show the field's configuration settings. Merge the parent's definitions, as in the example, to retain the standard name, slug, validation, type, view, and conditional-logic settings.
 
 Implement `set($post, $field, $value)` only when the field transforms a value before saving. Aura calls it when the concrete field class defines it. The base `Field` class does not define `set()`, so do not call `parent::set()`.
 

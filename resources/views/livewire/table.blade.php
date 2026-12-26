@@ -243,9 +243,7 @@
                 {{-- An empty list's controls hold only the desktop "more" menu: phones drop the wrapper, so the search reaches the edge. --}}
                 <div @class(['flex gap-2 items-center ml-auto shrink-0', 'max-sm:w-full' => $twoRowsOnPhones, 'max-sm:hidden' => $collectionIsEmpty])>
 
-                    @if ($collectionIsEmpty)
-                        @include('aura::components.table.resource-editor-button', ['standalone' => true])
-                    @else
+                    @if (! $collectionIsEmpty)
 
                     {{-- Columns --}}
                     @if ($this->settings['settings'] || $this->settings['filters'])
@@ -281,7 +279,6 @@
                         @include($this->settings['views']['bulk_actions'])
                     @endif
 
-                    @include('aura::components.table.resource-editor-button')
                     @endif
                 </div>
             </div>

@@ -1,10 +1,7 @@
-{{-- Actions: one "more" icon button the size of the table controls, the same trigger every index page uses
-     for its overflow menu. The resource editor link (desktop only) joins this menu, so a page never shows
-     two overflow buttons (components/table/resource-editor-button stays away when this menu renders). --}}
+{{-- Actions: one "more" icon button the size of the table controls. --}}
 @if($this->bulkActions)
 @php
     $itemClass = 'flex items-center px-3 py-1.5 text-sm text-gray-700 aura-radius-control transition-colors duration-150 cursor-pointer group hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5';
-    $withEditorLink = ($this->settings['resource_editor'] ?? false) && config('aura.features.resource_editor') && $model->isAppResource();
 @endphp
 <div class="bulk-actions z-10 shrink-0">
     <x-aura::dropdown align="right" width="w-60">
@@ -46,15 +43,6 @@
                     @endforeach
                 @endif
 
-                @if ($withEditorLink)
-                    <div class="hidden sm:block" data-resource-editor-button>
-                        <div class="-mx-1 my-1 h-px bg-gray-950/5 dark:bg-white/10" role="separator"></div>
-                        <a href="{{ route('aura.resource.editor', $model::getSlug()) }}" class="gap-2 {{ $itemClass }}" role="menuitem" tabindex="-1">
-                            <x-aura::icon icon="cog" size="xs" class="text-gray-400" />
-                            {{ __('Edit resource') }}
-                        </a>
-                    </div>
-                @endif
             </div>
         </x-slot>
     </x-aura::dropdown>
