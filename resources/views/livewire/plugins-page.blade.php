@@ -1,17 +1,7 @@
 <div>
     @section('title', __('Plugins'))
 
-    {{-- Page header as on index pages: the trail "Settings / Plugins" from sm (a back link to Settings on
-         phones), title with the number of Aura plugins, the installed Aura CMS version under it. --}}
-    <x-aura::breadcrumbs>
-        <x-aura::breadcrumbs.li :href="route('aura.dashboard')" title="" icon="dashboard" />
-        @if (Route::has('aura.settings'))
-            <x-aura::breadcrumbs.li :href="route('aura.settings')" :title="__('Settings')" />
-        @endif
-        <x-aura::breadcrumbs.li :title="__('Plugins')" />
-    </x-aura::breadcrumbs>
-
-    {{-- The title sits in the 54px band every page title shares; the version line goes under it. --}}
+    {{-- The title with the number of Aura plugins, the installed Aura CMS version under it. --}}
     <div class="flex items-center min-h-9">
         <h1 class="aura-page-title">
             {{ __('Plugins') }}

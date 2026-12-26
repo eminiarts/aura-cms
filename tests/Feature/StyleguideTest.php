@@ -18,7 +18,7 @@ const STYLEGUIDE_SECTIONS = [
 test('styleguide page renders', function () {
     $this->get(route('aura.styleguide'))
         ->assertOk()
-        ->assertSee('Style Guide')
+        ->assertSee('Style guide')
         ->assertSee('Design tokens')
         ->assertSee('Typography')
         ->assertSee('Buttons')

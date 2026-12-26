@@ -2,13 +2,7 @@
      and header included, so Save ends at the form's right edge and short controls do not stretch into
      half-empty cards. --}}
 <div class="max-w-3xl" data-form-body>
-    @section('title', 'Edit Settings')
-
-        <x-aura::breadcrumbs>
-            <x-aura::breadcrumbs.li :href="route('aura.dashboard')" title="" icon="dashboard" />
-            <x-aura::breadcrumbs.li :href="route('aura.settings')" :title="__('Appearance')" />
-            <x-aura::breadcrumbs.li :title="__($this->settingsPage()->title)" />
-        </x-aura::breadcrumbs>
+    @section('title', __($this->settingsPage()->title))
 
     @php
         $settingsDescription = $this->settingsPage()->description;

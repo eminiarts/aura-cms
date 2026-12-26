@@ -39,10 +39,12 @@
     @if ($tokenStyle !== '') style="{{ $tokenStyle }}" @endif
 >
 
+    @section('title', __('Style guide'))
+
     @if ($section === '')
         {{-- Page header --}}
         <div>
-            <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">{{ __('Style Guide') }}</h1>
+            <h1 class="aura-page-title">{{ __('Style guide') }}</h1>
             <p class="mt-1 max-w-2xl text-sm text-gray-500 dark:text-gray-400">
                 {{ __('Every UI component in Aura on one page, rendered with the real Blade components wherever possible. Improve a component here and the whole admin follows.') }}
             </p>

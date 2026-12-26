@@ -3,7 +3,6 @@
 use Aura\Base\Facades\Aura;
 use Aura\Base\Livewire\Resource\Create;
 use Aura\Base\Livewire\Table\Table;
-use Aura\Base\Resources\Role;
 use Aura\Base\Resources\TeamInvitation;
 use Aura\Base\Tests\Resources\Post;
 use Illuminate\Support\Str;
@@ -25,10 +24,11 @@ test('the top bar names the workspace and the page and carries the bookmark', fu
 });
 
 test('a page\'s own trail replaces the default one in the top bar', function () {
-    $html = $this->get(route('aura.option.index'))->assertOk()->getContent();
+    $html = $this->get(route('aura.user.edit', $this->user))->assertOk()->getContent();
 
     expect(substr_count($html, 'aria-label="Breadcrumb"'))->toBe(1)
-        ->and(Str::between($html, 'data-aura-topbar', '</header>'))->toContain(route('aura.settings'));
+        ->and(Str::between($html, 'data-aura-topbar', '</header>'))->toContain(route('aura.user.index'))
+        ->toContain(e($this->user->name));
 });
 
 test('an empty list page holds its one create button in a centred block, without toolbar', function () {
