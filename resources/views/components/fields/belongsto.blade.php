@@ -111,7 +111,7 @@
                 @endphp
                 <button x-listbox:button :disabled="disabled"
                     x-ref="button"
-                    class="aura-touch-control flex relative gap-2 justify-between items-center px-3 w-full h-9 text-base text-left text-gray-900 bg-white rounded-lg ring-1 shadow-xs transition duration-150 appearance-none sm:text-sm ring-gray-950/10 hover:ring-gray-950/20 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 dark:bg-gray-950/40 dark:text-gray-100 dark:ring-white/15 dark:hover:ring-white/25 dark:disabled:bg-gray-800/50 dark:disabled:text-gray-500 z-[1]">
+                    class="aura-field aura-touch-control flex relative gap-2 justify-between items-center px-3 w-full h-9 text-base text-left appearance-none sm:text-sm z-[1]">
                     <span x-text="value ? findItem(value) : @js($placeholder)"
                         :class="value ? '' : 'text-gray-400 dark:text-gray-500'"
                         class="truncate"></span>
@@ -120,7 +120,7 @@
                 </button>
 
                 <ul x-listbox:options x-transition.origin.top.right x-cloak
-                    class="overflow-y-auto absolute left-0 z-10 mt-2 w-full max-h-96 bg-white rounded-lg border divide-y shadow-md origin-top-right outline-none dark:bg-gray-900 divide-gray-500/30 dark:divide-gray-700 border-gray-500/30 dark:border-gray-700">
+                    class="overflow-y-auto absolute left-0 z-10 mt-2 w-full max-h-96 bg-white aura-radius-control border divide-y shadow-md origin-top-right outline-none dark:bg-gray-900 divide-gray-500/30 dark:divide-gray-700 border-gray-500/30 dark:border-gray-700">
                     <li>
                         <div>
                             {{-- search input --}}

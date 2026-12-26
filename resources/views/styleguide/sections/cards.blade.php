@@ -46,8 +46,8 @@
     <div class="aura-card">
         <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">{{ __('Loading skeleton') }}</span>
         <div class="mt-3 animate-pulse">
-            <div class="w-24 h-4 bg-gray-200 rounded dark:bg-gray-700"></div>
-            <div class="mt-3 w-32 h-8 bg-gray-200 rounded dark:bg-gray-700"></div>
+            <div class="w-24 h-4 bg-gray-200 aura-radius-small dark:bg-gray-700"></div>
+            <div class="mt-3 w-32 h-8 bg-gray-200 aura-radius-small dark:bg-gray-700"></div>
         </div>
     </div>
 </div>

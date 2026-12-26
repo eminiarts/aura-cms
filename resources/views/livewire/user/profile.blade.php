@@ -6,10 +6,9 @@
     {{ app('aura')::injectView('profile_before_header') }}
 
     {{-- Page header as on index pages. The profile is a top-level page: no trail, the bookmark beside the title. --}}
-    <div class="flex gap-4 justify-between items-center mt-1 mb-6 sm:mt-0 sm:mb-8 sm:min-h-[3.375rem] sm:items-end">
+    <div class="flex gap-4 justify-between items-center min-h-9 mb-6">
         <div class="flex gap-1 items-center min-w-0">
             <h1 class="aura-page-title">{{ __('Profile') }}</h1>
-            <x-aura::page-bookmark />
         </div>
 
         {{-- Phones save from the bar on the bottom edge, as on resource forms and settings. --}}

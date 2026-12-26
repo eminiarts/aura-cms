@@ -63,16 +63,6 @@ class Widget extends Component
     public $widget;
 
     /**
-     * Keep the widget config serializable, also when a widget is mounted directly.
-     */
-    public function dehydrate(): void
-    {
-        if (is_array($this->widget)) {
-            $this->widget = static::livewireSafe($this->widget);
-        }
-    }
-
-    /**
      * The comparison the change refers to, "vs previous 30 days": the range before the selected one,
      * of the same length. Null for an open range (All).
      */
@@ -85,6 +75,16 @@ class Widget extends Component
         }
 
         return $days === 1 ? __('vs previous day') : __('vs previous :count days', ['count' => $days]);
+    }
+
+    /**
+     * Keep the widget config serializable, also when a widget is mounted directly.
+     */
+    public function dehydrate(): void
+    {
+        if (is_array($this->widget)) {
+            $this->widget = static::livewireSafe($this->widget);
+        }
     }
 
     public function format($value)

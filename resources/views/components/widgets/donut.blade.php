@@ -87,8 +87,8 @@
   @else
     <div class="animate-pulse" aria-hidden="true">
       <div class="flex justify-between items-center mb-6">
-          <div class="w-32 h-4 bg-gray-100 rounded-md dark:bg-gray-700/60"></div>
-          <div class="w-8 h-4 bg-gray-100 rounded-md dark:bg-gray-700/60"></div>
+          <div class="w-32 h-4 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>
+          <div class="w-8 h-4 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>
       </div>
 
       <svg viewBox="0 0 36 36" class="mx-auto w-64 h-64 text-gray-100 rounded-full dark:text-gray-700/60">

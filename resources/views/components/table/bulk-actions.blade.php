@@ -3,7 +3,7 @@
      two overflow buttons (components/table/resource-editor-button stays away when this menu renders). --}}
 @if($this->bulkActions)
 @php
-    $itemClass = 'flex items-center px-3 py-1.5 text-sm text-gray-700 rounded-md transition-colors duration-150 cursor-pointer group hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5';
+    $itemClass = 'flex items-center px-3 py-1.5 text-sm text-gray-700 aura-radius-control transition-colors duration-150 cursor-pointer group hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5';
     $withEditorLink = ($this->settings['resource_editor'] ?? false) && config('aura.features.resource_editor') && $model->isAppResource();
 @endphp
 <div class="bulk-actions z-10 shrink-0">

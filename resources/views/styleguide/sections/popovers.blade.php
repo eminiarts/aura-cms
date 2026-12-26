@@ -76,6 +76,6 @@
                 </x-aura::tooltip>
             </div>
         </div>
-        <p class="mt-4 text-xs text-gray-400 dark:text-gray-500">{{ __('Two tooltip styles exist: tippy (aura theme) and this one (bg-gray-900/95, rounded-md). Used in input/wrapper help.') }}</p>
+        <p class="mt-4 text-xs text-gray-400 dark:text-gray-500">{{ __('Two tooltip styles exist: tippy (aura theme) and this one (bg-gray-900/95, aura-radius-control). Used in input/wrapper help.') }}</p>
     </div>
 </div>

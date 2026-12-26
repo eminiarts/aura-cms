@@ -4,7 +4,7 @@
     @endphp
     @once
     @push('scripts')
-        @vite(['resources/js/tagify.js'], 'vendor/aura/libs')
+        {{ app('aura')::viteLib('resources/js/tagify.js') }}
     @endpush
 @endonce
     <div>

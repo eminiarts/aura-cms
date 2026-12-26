@@ -12,7 +12,7 @@
             : (Route::has('aura.' . $model->getSlug() . '.index') ? route('aura.' . $model->getSlug() . '.index') : null);
     @endphp
 
-    <div @class(['max-w-3xl' => ! $formSections['rail'] && ! $inModal]) data-form-body>
+    <div @class(['max-w-3xl' => ! $formSections['rail'] && ! $inModal]) data-form-body data-aura-resource="{{ $model->getSlug() }}" data-aura-page="edit">
 
     {{ app('aura')::injectView('post_edit_breadcrumbs_before') }}
 

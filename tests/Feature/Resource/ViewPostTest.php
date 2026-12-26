@@ -228,6 +228,6 @@ test('post view wraps long values instead of cutting them to one line', function
         ->assertSee(trim($overview))
         ->getContent();
 
-    expect($html)->toContain('<div class="break-words">')
+    expect($html)->toMatch('/class="[^"]*break-words[^"]*aura-view-value/')
         ->not->toContain('<div class="truncate">');
 });

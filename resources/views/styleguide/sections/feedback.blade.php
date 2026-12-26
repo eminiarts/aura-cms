@@ -12,9 +12,9 @@
     <div class="aura-card">
         <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">{{ __('Skeleton') }}</span>
         <div class="mt-4 space-y-3 animate-pulse">
-            <div class="w-3/4 h-4 bg-gray-200 rounded dark:bg-gray-700"></div>
-            <div class="w-full h-4 bg-gray-200 rounded dark:bg-gray-700"></div>
-            <div class="w-1/2 h-4 bg-gray-200 rounded dark:bg-gray-700"></div>
+            <div class="w-3/4 h-4 bg-gray-200 aura-radius-small dark:bg-gray-700"></div>
+            <div class="w-full h-4 bg-gray-200 aura-radius-small dark:bg-gray-700"></div>
+            <div class="w-1/2 h-4 bg-gray-200 aura-radius-small dark:bg-gray-700"></div>
         </div>
     </div>
 

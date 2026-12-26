@@ -25,6 +25,7 @@ use Aura\Base\Contracts\ResourceActionRegistry as ResourceActionRegistryContract
 use Aura\Base\Database\Seeders\RoleCatalogSeeder;
 use Aura\Base\Facades\Aura;
 use Aura\Base\Livewire\AiProviderStatus;
+use Aura\Base\Livewire\AppearanceFields;
 use Aura\Base\Livewire\Attachment\Index as AttachmentIndex;
 use Aura\Base\Livewire\AttachmentDetails;
 use Aura\Base\Livewire\BookmarkPage;
@@ -193,6 +194,7 @@ class AuraServiceProvider extends PackageServiceProvider
             'aura::modals' => Modals::class,
             'aura::plugins-page' => PluginsPage::class,
             'aura::ai-provider-status' => AiProviderStatus::class,
+            'aura::appearance-fields' => AppearanceFields::class,
             'aura::styleguide' => Styleguide::class,
             'aura::styleguide-widget' => StyleguideWidget::class,
             'aura::choose-template' => ChooseTemplate::class,
@@ -215,6 +217,7 @@ class AuraServiceProvider extends PackageServiceProvider
             'aura.base.livewire.modals' => Modals::class,
             'aura.base.livewire.plugins-page' => PluginsPage::class,
             'aura.base.livewire.ai-provider-status' => AiProviderStatus::class,
+            'aura.base.livewire.appearance-fields' => AppearanceFields::class,
             'aura.base.livewire.styleguide' => Styleguide::class,
             'aura.base.livewire.styleguide-widget' => StyleguideWidget::class,
             'aura.base.livewire.choose-template' => ChooseTemplate::class,

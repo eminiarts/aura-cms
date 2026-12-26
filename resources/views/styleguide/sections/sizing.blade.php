@@ -140,7 +140,7 @@
         </div>
     </div>
 
-    <div class="p-4 text-sm text-gray-600 bg-gray-50 rounded-lg ring-1 ring-gray-950/5 dark:bg-white/5 dark:text-gray-300 dark:ring-white/10" data-sizing-notes>
+    <div class="p-4 text-sm text-gray-600 bg-gray-50 aura-radius-control ring-1 ring-gray-950/5 dark:bg-white/5 dark:text-gray-300 dark:ring-white/10" data-sizing-notes>
         <span class="font-semibold text-gray-900 dark:text-white">{{ __('How controls size themselves') }}</span>
         <ul class="mt-2 space-y-1 list-disc list-inside">
             <li>{{ __('One height per size from --aura-control-height-*: xs 28px, sm 32px, base 36px, lg 44px (xl 52px, buttons only). The .aura-control-{size} rule sets the height with no vertical padding; buttons centre their content with flexbox and inputs and selects centre their text, so the font size never changes the height.') }}</li>

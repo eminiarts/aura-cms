@@ -161,8 +161,8 @@
   @else
   <div class="animate-pulse" aria-hidden="true">
     <div class="flex justify-between items-center">
-        <div class="w-32 h-4 bg-gray-100 rounded-md dark:bg-gray-700/60"></div>
-        <div class="w-8 h-4 bg-gray-100 rounded-md dark:bg-gray-700/60"></div>
+        <div class="w-32 h-4 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>
+        <div class="w-8 h-4 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>
     </div>
 
     <div class="mt-6 aura-card-bleed">

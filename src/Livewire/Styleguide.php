@@ -25,6 +25,7 @@ class Styleguide extends Component
     public const DESIGN_PRESETS = [
         'interface-density' => ['comfortable', 'compact'],
         'corner-radius' => ['rounded', 'subtle', 'square'],
+        'border-style' => ['thin', 'none', 'medium'],
         'sidebar-size' => ['standard', 'compact', 'dense'],
     ];
 
@@ -89,6 +90,7 @@ class Styleguide extends Component
         $labels = [
             'interface-density' => __('Interface density'),
             'corner-radius' => __('Corner radius'),
+            'border-style' => __('Border'),
             'sidebar-size' => __('Sidebar size'),
         ];
 
@@ -373,11 +375,13 @@ class Styleguide extends Component
         return [
             '--aura-panel-padding' => '.aura-card, .aura-group-section, .aura-login-card, .aura-card-bleed ('.__('sparklines').')',
             '--aura-panel-small-padding' => '.aura-card-small',
-            '--aura-layout-gap' => '.aura-layout-row/-cell ('.__('panels and fields in every form, widgets').'), .aura-layout-panel, .aura-layout-grid ('.__('dashboard, record layout').')',
+            '--aura-layout-gap' => '.aura-layout-grid ('.__('record layout, Appearance page').'), .aura-widget-grid, '.__('settings panels'),
+            '--aura-border-width' => '.aura-card, .aura-outline, .aura-table-frame, .aura-field ('.__('at least 1px').')',
             '--aura-section-gap' => '.aura-group-section, '.__('Settings page groups'),
             '--aura-table-cell-padding-y' => '.aura-table-cell, .aura-table-heading-cell ('.__('resource and relation tables, 2px less').')',
             '--aura-panel-radius' => '.aura-card, .aura-radius-panel ('.__('modal, dropdown, popover, toast, search, kanban column, bulk bar').'), .aura-group-section, .aura-login-card',
             '--aura-control-radius' => '.aura-button, .aura-field, .aura-card-small, .aura-radius-control ('.__('list rows, icon tiles').'), .aura-segmented, '.__('sidebar items'),
+            '--aura-sidebar-width' => '.aura-navigation.open-sidebar',
             '--aura-sidebar-item-height' => '.aura-sidebar .aura-sidebar-item',
             '--aura-sidebar-item-padding-x' => '.aura-sidebar .aura-sidebar-item',
             '--aura-sidebar-icon-size' => '.aura-sidebar .sidebar-item svg',

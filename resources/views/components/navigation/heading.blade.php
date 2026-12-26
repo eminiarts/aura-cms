@@ -3,18 +3,6 @@
   'compact' => false,
 ])
 
-@php
-    $settings = app('aura')::getOption('settings');
-
-@endphp
-
-@php
-    if ($settings) {
-        $sidebarType = $settings['sidebar-type'] ?? 'primary';
-    } else {
-        $sidebarType = 'primary';
-    }
-@endphp
 {{-- Group label: 12px medium, sentence case, in the heading color of the sidebar type. --}}
 <div class="px-2.5 mt-5 mb-1 aura-sidebar-heading">
     <x-aura::tippy text="{{ $slot }}" position="right">

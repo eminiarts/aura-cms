@@ -37,7 +37,7 @@ $values = $field['field']->values($field['model']);
 
         <button
             x-listbox:button
-            class="flex relative gap-2 justify-between items-center py-2.5 pr-3 pl-5 w-52 bg-white rounded-md shadow"
+            class="flex relative gap-2 justify-between items-center py-2.5 pr-3 pl-5 w-52 bg-white aura-radius-control shadow"
         >
             <span x-text="value ? findItem(value) : 'Select User'" class="truncate"></span>
 
@@ -50,7 +50,7 @@ $values = $field['field']->values($field['model']);
             x-listbox:options
             x-transition.origin.top.right
             x-cloak
-            class="absolute left-0 z-10 mt-2 w-auto bg-white rounded-md border divide-y divide-gray-100 shadow-md origin-top-right outline-none border-gray-400/30"
+            class="absolute left-0 z-10 mt-2 w-auto bg-white aura-radius-control border divide-y divide-gray-100 shadow-md origin-top-right outline-none border-gray-400/30"
         >
           <li>
             <div>

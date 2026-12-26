@@ -1,7 +1,7 @@
 <x-aura::fields.wrapper :field="$field" wire:ignore>
     <div
         @if($field['disabled'] ?? false)
-            class="bg-gray-100 rounded-md opacity-50 cursor-not-allowed"
+            class="bg-gray-100 aura-radius-control opacity-50 cursor-not-allowed"
         @endif
     >
     <div
@@ -35,5 +35,5 @@
 </x-aura::fields.wrapper>
 
 @assets
-    @vite(['resources/js/quill.js'], 'vendor/aura/libs')
+    {{ app('aura')::viteLib('resources/js/quill.js') }}
 @endassets

@@ -8,7 +8,7 @@
             <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">{{ $label }}</span>
             {{-- .aura-sidebar applies the --aura-sidebar-* size tokens, as in the real sidebar. --}}
             <div class="mt-3 aura-sidebar open-sidebar aura-sidebar-type-{{ $type }} aura-sidebar-darkmode-type-{{ $type }}">
-                <div class="p-3 rounded-xl border aura-sidebar-bg">
+                <div class="p-3 aura-radius-panel border aura-sidebar-bg">
                     <x-aura::navigation.heading>{{ __('Resources') }}</x-aura::navigation.heading>
 
                     <div class="flex flex-col mt-2 aura-sidebar-groups">

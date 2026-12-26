@@ -20,7 +20,7 @@
             <div class="grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-2 mt-3">
                 @foreach ($shades as $shade)
                     <div>
-                        <div class="h-12 rounded-lg ring-1 ring-inset ring-gray-950/10 dark:ring-white/10" style="background-color: rgb(var(--{{ $palette }}-{{ $shade }}))"></div>
+                        <div class="h-12 aura-radius-control ring-1 ring-inset ring-gray-950/10 dark:ring-white/10" style="background-color: rgb(var(--{{ $palette }}-{{ $shade }}))"></div>
                         <span class="block mt-1.5 text-xs text-gray-500 dark:text-gray-400">{{ $shade }}</span>
                     </div>
                 @endforeach
@@ -34,7 +34,7 @@
         <div class="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-2 mt-3">
             @foreach ($sidebarTokens as $variable)
                 <div>
-                    <div class="h-12 rounded-lg ring-1 ring-inset ring-gray-950/10 dark:ring-white/10" style="background-color: rgb(var({{ $variable }}))"></div>
+                    <div class="h-12 aura-radius-control ring-1 ring-inset ring-gray-950/10 dark:ring-white/10" style="background-color: rgb(var({{ $variable }}))"></div>
                     <span class="block mt-1.5 text-xs text-gray-500 dark:text-gray-400">{{ ltrim($variable, '-') }}</span>
                 </div>
             @endforeach
@@ -46,7 +46,7 @@
         <div class="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-2 mt-3">
             @foreach ($semanticColors as $name)
                 <div>
-                    <div class="h-12 rounded-lg ring-1 ring-inset ring-gray-950/10 dark:ring-white/10" style="background-color: rgb(var(--aura-color-{{ $name }}))"></div>
+                    <div class="h-12 aura-radius-control ring-1 ring-inset ring-gray-950/10 dark:ring-white/10" style="background-color: rgb(var(--aura-color-{{ $name }}))"></div>
                     <span class="block mt-1.5 text-xs text-gray-500 dark:text-gray-400">{{ $name }}</span>
                 </div>
             @endforeach
@@ -59,7 +59,7 @@
         <div class="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-2 mt-3">
             @foreach ($statusColors as $label => $class)
                 <div>
-                    <div class="h-12 rounded-lg {{ $class }}"></div>
+                    <div class="h-12 aura-radius-control {{ $class }}"></div>
                     <span class="block mt-1.5 text-xs text-gray-500 dark:text-gray-400">{{ $label }}</span>
                 </div>
             @endforeach

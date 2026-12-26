@@ -18,31 +18,58 @@
 }
 
 
-@media screen and (min-width: 768px) {
-    .aura-content {
-        position: relative;
-        width: calc(100% - 18rem) !important;
+/*
+ * The shell: sidebar and top bar lie on the canvas, the page sits in an inset panel that scrolls on its own.
+ * The sidebar is a rail of icons when closed. On phones it is a drawer over the page.
+ */
+.aura-navigation {
+    flex-shrink: 0;
+}
+.aura-sidebar-bg {
+    @apply flex h-full flex-col;
+}
+@media (min-width: 768px) {
+    .aura-navigation {
+        height: 100vh;
+        width: 4.25rem;
     }
-
-    .aura-sidebar-size-standard .aura-navigation.open-sidebar,
-    .aura-sidebar-size-standard .aura-navigation.open-sidebar .aura-sidebar-bg {
-        width: 18rem !important;
+    .aura-navigation.open-sidebar {
+        width: var(--aura-sidebar-width, 15rem);
     }
-
-    .aura-sidebar-size-compact .aura-navigation.open-sidebar,
-    .aura-sidebar-size-compact .aura-navigation.open-sidebar .aura-sidebar-bg,
-    .aura-sidebar-size-dense .aura-navigation.open-sidebar,
-    .aura-sidebar-size-dense .aura-navigation.open-sidebar .aura-sidebar-bg {
-        width: 14rem !important;
+}
+@media (max-width: 767.98px) {
+    .aura-sidebar-bg {
+        @apply fixed inset-y-0 left-0 z-40 shadow-xl;
+        width: min(18rem, 85vw);
     }
+}
 
-    .aura-sidebar-size-standard + .aura-content {
-        width: calc(100% - 18rem) !important;
+.aura-topbar {
+    @apply flex h-12 shrink-0 items-center justify-between gap-3 px-3;
+}
+.aura-topbar-search {
+    @apply hidden h-9 w-56 items-center gap-2 bg-white px-3 text-[13px] text-gray-500 transition duration-150 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 lg:flex xl:w-60 dark:bg-white/[0.04] dark:text-gray-400 dark:hover:text-gray-200;
+    box-shadow: 0 0 0 max(1px, var(--aura-border-width, 1px)) var(--aura-edge);
+    border-radius: var(--aura-control-radius, 0.375rem);
+}
+.aura-topbar-search kbd {
+    @apply px-1.5 font-sans text-2xs leading-4 text-gray-500 ring-1 ring-gray-950/10 dark:text-gray-400 dark:ring-white/10;
+    border-radius: min(var(--aura-control-radius, 0.375rem), 0.25rem);
+}
+
+.aura-shell-panel {
+    @apply min-h-0 flex-1 overflow-y-auto bg-white dark:bg-gray-900;
+}
+@media (min-width: 768px) {
+    .aura-content-inset .aura-shell-panel {
+        margin: 1px 0.5rem 0.5rem;
+        box-shadow: 0 0 0 var(--aura-border-width, 1px) var(--aura-edge);
+        border-radius: calc(var(--aura-panel-radius, 0.5rem) * 1.25);
     }
-
-    .aura-sidebar-size-compact + .aura-content,
-    .aura-sidebar-size-dense + .aura-content {
-        width: calc(100% - 14rem) !important;
+}
+@media (max-width: 767.98px) {
+    .aura-topbar {
+        @apply border-b border-aura-hairline bg-white dark:bg-gray-900;
     }
 }
 
@@ -56,9 +83,15 @@ body {
    reserved for titles and the leading table column, 500 for labels,
    buttons and nav, 400 for everything else. */
 .aura-page-title {
-    @apply text-2xl text-gray-900 dark:text-white;
-    font-weight: 650;
-    letter-spacing: -0.022em;
+    @apply text-2xl font-medium text-gray-900 dark:text-white;
+    letter-spacing: -0.025em;
+}
+@media (min-width: 640px) {
+    .aura-page-title {
+        font-size: 1.75rem;
+        line-height: 2.25rem;
+        letter-spacing: -0.03em;
+    }
 }
 
 /* Stat value (dashboard cards): 28px, 600, tabular. Color stays on the element so a calm card can mute it. */
@@ -350,7 +383,7 @@ body {
  * dark. The markup sets size and padding only; colours, the boundary and every state come from
  * here, so a host stylesheet loaded after Aura's cannot change them either.
  * - The boundary is a 1px ring (box-shadow), never a border, so it never changes the height.
- * - Dark: a darker well (gray-900) in the gray-800 card, with a gray-500 ring (3:1 against the card).
+ * - Dark: a darker well (gray-950) in the gray-900 card, with a gray-600 ring.
  * - Disabled is a fill, not a fade: gray-50 / gray-500 text (dark: white/5 / gray-400), full opacity.
  * - Error: .aura-field-invalid on a wrapper (fields/wrapper, input/wrapper) or aria-invalid="true"
  *   on the control turns the ring red, also on hover and focus.
@@ -360,15 +393,15 @@ body {
     --aura-field-bg: rgb(var(--aura-color-white, 255 255 255));
     --aura-field-text: rgb(var(--gray-900));
     --aura-field-placeholder: rgb(var(--gray-400));
-    --aura-field-ring: rgb(var(--gray-950) / 0.1);
-    --aura-field-ring-hover: rgb(var(--gray-950) / 0.2);
+    --aura-field-ring: rgb(var(--gray-950) / 0.14);
+    --aura-field-ring-hover: rgb(var(--gray-950) / 0.26);
     --aura-field-ring-focus: rgb(var(--primary-500));
     --aura-field-disabled-bg: rgb(var(--gray-50));
     --aura-field-disabled-text: rgb(var(--gray-500));
     --aura-field-addon-bg: rgb(var(--gray-50));
     --aura-field-addon-text: rgb(var(--gray-500));
     --aura-field-ring-current: var(--aura-field-ring);
-    --aura-field-ring-width: 1px;
+    --aura-field-ring-width: max(1px, var(--aura-border-width, 1px));
     border-width: 0;
     background-color: var(--aura-field-bg);
     color: var(--aura-field-text);
@@ -378,11 +411,11 @@ body {
     transition-duration: 150ms;
 }
 .dark .aura-field.aura-field {
-    --aura-field-bg: rgb(var(--gray-900));
+    --aura-field-bg: rgb(var(--gray-950));
     --aura-field-text: rgb(var(--gray-100));
     --aura-field-placeholder: rgb(var(--gray-500));
-    --aura-field-ring: rgb(var(--gray-500));
-    --aura-field-ring-hover: rgb(var(--gray-400));
+    --aura-field-ring: rgb(var(--gray-600));
+    --aura-field-ring-hover: rgb(var(--gray-500));
     --aura-field-ring-focus: rgb(var(--primary-500));
     --aura-field-disabled-bg: rgb(var(--aura-color-white, 255 255 255) / 0.05);
     --aura-field-disabled-text: rgb(var(--gray-400));
@@ -408,7 +441,7 @@ body {
 .aura-field.aura-field[disabled],
 .aura-field.aura-field[readonly].tagify {
     --aura-field-ring-current: var(--aura-field-ring);
-    --aura-field-ring-width: 1px;
+    --aura-field-ring-width: max(1px, var(--aura-border-width, 1px));
     background-color: var(--aura-field-disabled-bg);
     color: var(--aura-field-disabled-text);
     -webkit-text-fill-color: var(--aura-field-disabled-text);
@@ -571,6 +604,188 @@ body {
 }
 .dark .aura-button-light:active {
     @apply bg-primary-400/30;
+}
+
+/* An outline around a surface that is not a card: same edge, same width setting. */
+.aura-outline {
+    box-shadow: 0 0 0 var(--aura-border-width, 1px) var(--aura-edge);
+}
+
+a.aura-outline:hover {
+    box-shadow: 0 0 0 max(1px, var(--aura-border-width, 1px)) rgb(var(--gray-400));
+}
+
+/* An index list with its toolbar, from sm. Phones show plain rows. */
+@media (min-width: 640px) {
+    .aura-table-frame {
+        box-shadow: 0 0 0 var(--aura-border-width, 1px) var(--aura-edge);
+        border-radius: var(--aura-panel-radius, 0.5rem);
+    }
+    .aura-table-frame > .aura-table-toolbar {
+        @apply border-b border-aura-hairline p-3;
+    }
+    .aura-table-frame [data-table-footer] {
+        @apply px-4 py-3;
+        margin: 0;
+    }
+    .aura-table-frame .aura-table-gap {
+        display: none;
+    }
+    .aura-table-frame .aura-table-tabs {
+        @apply mx-3;
+    }
+    .aura-table-frame .aura-list-table > tbody {
+        border-bottom-width: 0;
+    }
+    .aura-table-frame [data-table-footer]:not(:empty) {
+        @apply border-t border-aura-hairline;
+    }
+}
+
+/* The page behind the panels. */
+.aura-canvas {
+    background-color: rgb(var(--aura-color-canvas, var(--gray-100)));
+}
+
+/*
+ * Segmented control (input.segmented, the table's view switch and filter tabs): a tinted track, the pressed
+ * option raised on white. The state is aria-pressed="true".
+ */
+.aura-segmented {
+    @apply items-center gap-0.5 p-0.5 bg-gray-950/[0.05] dark:bg-white/[0.06];
+}
+.aura-segmented-item {
+    @apply inline-flex items-center justify-center gap-1.5 px-2.5 text-[13px] whitespace-nowrap text-gray-500 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-gray-400;
+    min-height: 1.75rem;
+}
+/* Beside buttons and inputs: the control height, 2px track included. */
+.aura-segmented-toolbar .aura-segmented-item {
+    @apply px-3 text-sm;
+    min-height: calc(var(--aura-control-height, 2.25rem) - 0.25rem);
+}
+.aura-segmented-item:hover:not(:disabled) {
+    @apply text-gray-900 dark:text-gray-100;
+}
+.aura-segmented-item[aria-pressed="true"] {
+    @apply bg-white font-medium text-gray-900 shadow-xs ring-1 ring-gray-950/[0.08] dark:bg-gray-700 dark:text-white dark:ring-white/[0.15];
+}
+
+/* A plain Alpine switch, for a setting without a Livewire model. Colors come from .aura-toggle. */
+.aura-switch {
+    @apply relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 disabled:opacity-50 dark:focus-visible:ring-offset-gray-900;
+}
+.aura-switch > span {
+    @apply pointer-events-none inline-block size-4 translate-x-0.5 rounded-full bg-white shadow-sm ring-1 ring-gray-950/10 transition-transform duration-150;
+}
+.aura-switch[aria-checked="true"] > span {
+    transform: translateX(1.125rem);
+}
+
+/* Label above a control outside the resource forms. */
+.aura-control-label {
+    @apply text-[13px] font-medium text-gray-700 dark:text-gray-200;
+}
+
+/*
+ * Appearance page: the controls. From xl a rail that stays in view beside the preview, below that one
+ * collapsible panel on top of it.
+ */
+.aura-control-rail {
+    @apply bg-white dark:bg-gray-900;
+    box-shadow: 0 0 0 var(--aura-border-width, 1px) var(--aura-edge);
+    border-radius: var(--aura-panel-radius, 0.5rem);
+}
+.aura-control-rail-toggle {
+    @apply flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-gray-500 dark:text-gray-400;
+}
+.aura-control-rail:not([data-open="true"]) .aura-control-rail-body {
+    display: none;
+}
+.aura-control-group {
+    @apply flex flex-col gap-3.5 border-t border-aura-hairline p-4;
+}
+@screen xl {
+    .aura-control-rail {
+        position: sticky;
+        top: 0;
+        width: 20.25rem;
+        flex-shrink: 0;
+    }
+    .aura-control-rail-toggle {
+        display: none;
+    }
+    .aura-control-rail .aura-control-rail-body,
+    .aura-control-rail:not([data-open="true"]) .aura-control-rail-body {
+        display: block;
+    }
+    .aura-control-group:first-child {
+        border-top: 0;
+    }
+}
+
+/* A round palette swatch, checked with a ring and a tick. */
+.aura-swatch {
+    @apply flex size-7 items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:cursor-not-allowed;
+}
+.aura-swatch > span {
+    @apply flex size-6 items-center justify-center rounded-full text-white ring-1 ring-inset ring-black/15 dark:ring-white/20;
+}
+.aura-swatch svg {
+    @apply invisible;
+}
+.aura-swatch[aria-checked="true"] {
+    @apply ring-2 ring-gray-900 ring-offset-2 dark:ring-white dark:ring-offset-gray-900;
+}
+.aura-swatch[aria-checked="true"] svg,
+.aura-swatch-custom svg {
+    @apply visible;
+}
+.aura-swatch-custom {
+    @apply border border-dashed border-gray-300 text-gray-500 hover:border-gray-400 hover:text-gray-800 dark:border-gray-600 dark:text-gray-400 dark:hover:text-gray-200;
+}
+.aura-color-input {
+    @apply size-7 shrink-0 cursor-pointer appearance-none border border-gray-200 bg-transparent p-0.5 dark:border-white/15;
+    border-radius: min(var(--aura-control-radius, 0.375rem), 0.25rem);
+}
+
+/* A preset card on the Appearance page. */
+.aura-preset {
+    @apply flex flex-col overflow-hidden bg-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:bg-gray-900;
+    box-shadow: 0 0 0 max(1px, var(--aura-border-width, 1px)) var(--aura-edge);
+    border-radius: var(--aura-panel-radius, 0.5rem);
+}
+.aura-preset:hover {
+    box-shadow: 0 0 0 max(1px, var(--aura-border-width, 1px)) rgb(var(--gray-400));
+}
+.aura-preset[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px rgb(var(--primary-500));
+}
+.aura-preset-active {
+    @apply absolute right-2.5 top-2.5 hidden bg-gray-900/90 px-2 py-0.5 text-xs font-medium text-white;
+    border-radius: min(var(--aura-control-radius, 0.375rem), 0.25rem);
+}
+.aura-preset[aria-pressed="true"] .aura-preset-active {
+    @apply inline-flex;
+}
+
+/* The line under a row of underline tabs. */
+.aura-tabs {
+    box-shadow: inset 0 -1px 0 var(--aura-hairline);
+}
+
+/*
+ * The solid button. Its color comes from Settings > Button color (ThemeTokens::BUTTON): the primary palette,
+ * or near-black, white in dark mode. A disabled one reads as inert instead of a faded fill.
+ */
+.aura-btn-primary {
+    background-color: rgb(var(--aura-button-bg, var(--primary-600)));
+    color: rgb(var(--aura-button-text, 255 255 255));
+}
+.aura-btn-primary:hover {
+    background-color: rgb(var(--aura-button-bg-hover, var(--primary-500)));
+}
+.aura-btn-primary:active {
+    background-color: rgb(var(--aura-button-bg-active, var(--primary-700)));
 }
 
 /*
@@ -832,7 +1047,7 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
    monospace one step under the text, on the neutral tag fill with its hairline. */
 /* A path or command inside running text: an inline chip on every viewport. */
 .aura-code {
-    @apply rounded font-mono text-[0.8125em] text-gray-800 bg-gray-950/[0.05] dark:text-gray-200 dark:bg-white/[0.07];
+    @apply rounded-control font-mono text-[0.8125em] text-gray-800 bg-gray-950/[0.05] dark:text-gray-200 dark:bg-white/[0.07];
     padding: 0.125rem 0.375rem;
     /* One box per chip: it moves to the next line as a whole instead of splitting mid-path; only a chip
        wider than the whole line wraps inside its box. */
@@ -1028,11 +1243,14 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
 }
 
 /* Surfaces are flat: a 1px edge, no shadow (shadows stay on solid buttons and overlays). */
-.aura-card {
-    @apply p-5 bg-white ring-1;
-    --tw-ring-color: var(--aura-edge);
-    padding: var(--aura-panel-padding, 1.25rem);
-    border-radius: var(--aura-panel-radius, 0.5rem);
+.aura-card,
+.aura-card-small {
+    @apply bg-white;
+    box-shadow: 0 0 0 var(--aura-border-width, 1px) var(--aura-edge);
+}
+.dark .aura-card,
+.dark .aura-card-small {
+    @apply bg-gray-900;
 }
 
 /* Record page.
@@ -1497,8 +1715,8 @@ a.aura-record-card:focus-visible {
 }
 
 .aura-board-card {
-    @apply block bg-white p-4 text-[13px] leading-5 ring-1 transition duration-150 dark:bg-gray-800;
-    --tw-ring-color: var(--aura-edge);
+    @apply block bg-white p-4 text-[13px] leading-5 transition duration-150 dark:bg-gray-900;
+    box-shadow: 0 0 0 max(1px, var(--aura-border-width, 1px)) var(--aura-edge);
     border-radius: var(--aura-panel-radius, 0.5rem);
 }
 
@@ -1541,7 +1759,7 @@ a.aura-board-card:focus-visible {
 }
 
 .aura-board-empty {
-    @apply rounded-lg border border-dashed border-gray-200 py-5 text-center text-xs text-gray-400 dark:border-white/10 dark:text-gray-500;
+    @apply rounded-control border border-dashed border-gray-200 py-5 text-center text-xs text-gray-400 dark:border-white/10 dark:text-gray-500;
 }
 
 /* Media tile (attachments grid, media library). The hairline sits in an overlay above the image
@@ -1588,26 +1806,12 @@ a.aura-board-card:focus-visible {
     @apply mt-0.5 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-300;
 }
 
-.dark .aura-card {
-    @apply bg-gray-800;
-}
-
 /* Phones: a 12px card inset plus the 8px field gutter puts titles and
    controls 20px from the card edge on both sides. */
 @media (max-width: 639.98px) {
-    .aura-card {
+    .aura-card.aura-card {
         padding: 0.75rem;
     }
-}
-
-.aura-card-small {
-    @apply p-2 bg-white ring-1;
-    --tw-ring-color: var(--aura-edge);
-    padding: var(--aura-panel-small-padding, 0.5rem);
-    border-radius: var(--aura-control-radius, 0.375rem);
-}
-.dark .aura-card-small {
-    @apply bg-gray-800;
 }
 
 .aura-button {
@@ -1639,16 +1843,12 @@ a.aura-board-card:focus-visible {
 }
 
 .aura-sidebar .aura-sidebar-heading {
-    margin-top: var(--aura-sidebar-heading-gap, 0.625rem);
+    margin-top: var(--aura-sidebar-heading-gap, 1.25rem);
     margin-bottom: 0.125rem;
 }
 
-.aura-sidebar-groups {
+.aura-sidebar-groups.aura-sidebar-groups {
     gap: var(--aura-sidebar-group-gap, 0.25rem);
-}
-
-.aura-sidebar-size-dense .aura-sidebar-header {
-    height: 3rem;
 }
 
 .aura-sidebar-size-dense .aura-sidebar-footer {
@@ -1737,27 +1937,35 @@ a.aura-board-card:focus-visible {
 
 /* .aura-sidebar-bg */
 .aura-sidebar-type-primary .aura-sidebar-bg {
-    @apply text-white border-white/15 bg-sidebar-bg shadow-gray-400 md:shadow-none;
+    @apply text-white bg-sidebar-bg;
 }
 .aura-sidebar-type-light .aura-sidebar-bg {
-    @apply text-gray-900 bg-gray-50 border-gray-950/10 shadow-gray-400 md:shadow-none;
+    @apply text-gray-900;
+    background-color: rgb(var(--aura-color-canvas, var(--gray-100)));
 }
 /* The dark sidebar takes the deepest step of the chosen gray palette (slate sits cool next to a blue
    primary, zinc stays neutral), not a fixed near-black, so it belongs to the theme. */
 .aura-sidebar-type-dark .aura-sidebar-bg {
-    @apply text-gray-300 bg-gray-900 border-white/[0.08] shadow-gray-400 md:shadow-none;
+    @apply text-gray-300 bg-gray-900;
 }
 /* Dark */
 .aura-sidebar-darkmode-type-primary .aura-sidebar-bg {
-    @apply dark:text-white dark:border-white/10 dark:bg-sidebar-bg dark:shadow-gray-400 md:dark:shadow-none;
+    @apply dark:text-white dark:bg-sidebar-bg;
 }
 .aura-sidebar-darkmode-type-light .aura-sidebar-bg {
-    @apply dark:text-gray-900 dark:border-gray-950/10 dark:bg-gray-50 dark:shadow-gray-400 md:dark:shadow-none;
+    @apply dark:text-gray-900 dark:bg-gray-100;
 }
-/* In dark mode the canvas is gray-900 too, so the dark sidebar steps down to gray-950: the two
-   surfaces stay apart without relying on the hairline alone. */
 .aura-sidebar-darkmode-type-dark .aura-sidebar-bg {
-    @apply dark:text-gray-300 dark:border-white/[0.08] dark:bg-gray-950 dark:shadow-gray-400 md:dark:shadow-none;
+    @apply dark:text-gray-300;
+}
+.dark .aura-sidebar-darkmode-type-dark .aura-sidebar-bg {
+    background-color: rgb(var(--aura-color-canvas, var(--gray-950)));
+}
+.dark .aura-sidebar-darkmode-type-light .aura-sidebar-bg {
+    background-color: rgb(var(--gray-100));
+}
+.dark .aura-sidebar-darkmode-type-primary .aura-sidebar-bg {
+    background-color: rgb(var(--sidebar-bg));
 }
 
 
@@ -1812,23 +2020,23 @@ a.aura-board-card:focus-visible {
     @apply scrollbar-thin;
 }
 .aura-sidebar-type-primary .aura-sidebar-scrollbar{
-    @apply scrollbar-thumb-primary-500 scrollbar-track-primary-700;
+    @apply scrollbar-thumb-primary-500 scrollbar-track-transparent;
 }
 .aura-sidebar-type-light .aura-sidebar-scrollbar{
-    @apply scrollbar-thumb-gray-300 scrollbar-track-gray-50
+    @apply scrollbar-thumb-gray-300 scrollbar-track-transparent
 }
 .aura-sidebar-type-dark .aura-sidebar-scrollbar{
-    @apply scrollbar-thumb-white/10 scrollbar-track-gray-900;
+    @apply scrollbar-thumb-white/10 scrollbar-track-transparent;
 }
 /* Dark */
 .aura-sidebar-darkmode-type-primary .aura-sidebar-scrollbar{
-    @apply dark:scrollbar-thumb-primary-500 dark:scrollbar-track-primary-700;
+    @apply dark:scrollbar-thumb-primary-500 dark:scrollbar-track-transparent;
 }
 .aura-sidebar-darkmode-type-light .aura-sidebar-scrollbar{
-    @apply dark:scrollbar-thumb-gray-300 dark:scrollbar-track-gray-50
+    @apply dark:scrollbar-thumb-gray-300 dark:scrollbar-track-transparent
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-scrollbar{
-    @apply dark:scrollbar-thumb-white/10 dark:scrollbar-track-gray-950;
+    @apply dark:scrollbar-thumb-white/10 dark:scrollbar-track-transparent;
 }
 
 
@@ -1983,7 +2191,7 @@ a.aura-board-card:focus-visible {
     @apply bg-transparent focus:outline-none focus-visible:ring-2;
 }
 .aura-sidebar-dropdown-container-expanded {
-    @apply bg-transparent rounded-lg;
+    @apply bg-transparent;
 }
 
 /* Primary Sidebar Type */
@@ -1992,9 +2200,6 @@ a.aura-board-card:focus-visible {
 }
 .aura-sidebar-type-primary .aura-sidebar-dropdown-button-expanded {
     @apply text-white/80 bg-transparent hover:text-white hover:bg-white/10 focus-visible:ring-white/50;
-}
-.aura-sidebar-type-primary .aura-sidebar-dropdown-container-expanded {
-    @apply rounded-lg;
 }
 .aura-sidebar-type-primary .aura-sidebar-dropdown-collapsed {
     @apply text-white/80 hover:text-white hover:bg-white/10;
@@ -2007,9 +2212,6 @@ a.aura-board-card:focus-visible {
 .aura-sidebar-type-light .aura-sidebar-dropdown-button-expanded {
     @apply text-gray-600 bg-transparent hover:text-gray-900 hover:bg-gray-950/5 focus-visible:ring-primary-500;
 }
-.aura-sidebar-type-light .aura-sidebar-dropdown-container-expanded {
-    @apply rounded-lg;
-}
 .aura-sidebar-type-light .aura-sidebar-dropdown-collapsed {
     @apply text-gray-600 hover:text-gray-900 hover:bg-gray-950/5;
 }
@@ -2020,9 +2222,6 @@ a.aura-board-card:focus-visible {
 }
 .aura-sidebar-type-dark .aura-sidebar-dropdown-button-expanded {
     @apply text-gray-300 bg-transparent hover:text-white hover:bg-white/[0.06] focus-visible:ring-primary-500;
-}
-.aura-sidebar-type-dark .aura-sidebar-dropdown-container-expanded {
-    @apply rounded-lg;
 }
 .aura-sidebar-type-dark .aura-sidebar-dropdown-collapsed {
     @apply text-gray-300 hover:text-white hover:bg-white/[0.06];
@@ -2035,10 +2234,6 @@ a.aura-board-card:focus-visible {
 
 .aura-sidebar-darkmode-type-primary .aura-sidebar-dropdown-button-expanded {
     @apply dark:text-white/80 dark:bg-transparent dark:hover:text-white dark:hover:bg-white/10 dark:focus-visible:ring-white/50;
-}
-
-.aura-sidebar-darkmode-type-primary .aura-sidebar-dropdown-container-expanded {
-    @apply dark:rounded-lg;
 }
 
 .aura-sidebar-darkmode-type-primary .aura-sidebar-dropdown-collapsed {
@@ -2054,10 +2249,6 @@ a.aura-board-card:focus-visible {
     @apply dark:text-gray-600 dark:bg-transparent dark:hover:text-gray-900 dark:hover:bg-gray-950/5 dark:focus-visible:ring-primary-500;
 }
 
-.aura-sidebar-darkmode-type-light .aura-sidebar-dropdown-container-expanded {
-    @apply dark:rounded-lg;
-}
-
 .aura-sidebar-darkmode-type-light .aura-sidebar-dropdown-collapsed {
     @apply dark:text-gray-600 dark:hover:text-gray-900 dark:hover:bg-gray-950/5;
 }
@@ -2069,10 +2260,6 @@ a.aura-board-card:focus-visible {
 
 .aura-sidebar-darkmode-type-dark .aura-sidebar-dropdown-button-expanded {
     @apply dark:text-gray-300 dark:bg-transparent dark:hover:text-white dark:hover:bg-white/[0.06] dark:focus-visible:ring-primary-500;
-}
-
-.aura-sidebar-darkmode-type-dark .aura-sidebar-dropdown-container-expanded {
-    @apply dark:rounded-lg;
 }
 
 .aura-sidebar-darkmode-type-dark .aura-sidebar-dropdown-collapsed {
@@ -2173,38 +2360,16 @@ a.aura-board-card:focus-visible {
 .aura-sidebar-type-primary .aura-sidebar-item {
     @apply text-white/80 bg-transparent hover:text-white hover:bg-white/10 focus-visible:ring-white/50;
 }
-/* Active item, every sidebar type: the mark (one Λ leg, see --aura-mark-clip) plus a tint. The mark is
-   a bar of its own, 4px before the tinted pill (in the nav's gutter, which is at least 8px), so it never
-   reads as a clipped sliver of the pill's rounded edge. The mark carries the accent: white on the primary
-   sidebar, primary-600 on the light one, primary-400 on the dark one. */
-.aura-sidebar-item.is-active {
-    position: relative;
-}
-.aura-sidebar-item.is-active::before {
-    content: "";
-    position: absolute;
-    left: -7px;
-    top: 0.375rem;
-    bottom: 0.375rem;
-    width: 3px;
-    clip-path: var(--aura-mark-clip);
-}
-
+/* Active item: a tint, with the icon as the one place that carries the primary color. */
 .aura-sidebar-type-primary .aura-sidebar-item.is-active {
     @apply text-white bg-white/15 hover:bg-white/15;
-}
-.aura-sidebar-type-primary .aura-sidebar-item.is-active::before {
-    @apply bg-white;
 }
 
 .aura-sidebar-type-light .aura-sidebar-item {
     @apply text-gray-600 bg-transparent hover:text-gray-900 hover:bg-gray-950/5 focus-visible:ring-primary-500;
 }
 .aura-sidebar-type-light .aura-sidebar-item.is-active {
-    @apply text-primary-700 bg-primary-50 hover:bg-primary-50;
-}
-.aura-sidebar-type-light .aura-sidebar-item.is-active::before {
-    @apply bg-primary-600;
+    @apply text-gray-900 bg-gray-950/[0.07] hover:bg-gray-950/[0.07];
 }
 
 /* Dark sidebar: a white tint with white text, the icon and the mark in primary-400 (no primary fill),
@@ -2215,9 +2380,6 @@ a.aura-board-card:focus-visible {
 .aura-sidebar-type-dark .aura-sidebar-item.is-active {
     @apply text-white bg-white/10 hover:bg-white/10;
 }
-.aura-sidebar-type-dark .aura-sidebar-item.is-active::before {
-    @apply bg-primary-400;
-}
 
 /* Dark */
 .aura-sidebar-darkmode-type-primary .aura-sidebar-item {
@@ -2226,18 +2388,12 @@ a.aura-board-card:focus-visible {
 .aura-sidebar-darkmode-type-primary .aura-sidebar-item.is-active {
     @apply dark:text-white dark:bg-white/15 dark:hover:bg-white/15;
 }
-.aura-sidebar-darkmode-type-primary .aura-sidebar-item.is-active::before {
-    @apply dark:bg-white;
-}
 
 .aura-sidebar-darkmode-type-light .aura-sidebar-item {
     @apply dark:text-gray-600 dark:bg-transparent dark:hover:text-gray-900 dark:hover:bg-gray-950/5 dark:focus-visible:ring-primary-500;
 }
 .aura-sidebar-darkmode-type-light .aura-sidebar-item.is-active {
-    @apply dark:text-primary-700 dark:bg-primary-50 dark:hover:bg-primary-50;
-}
-.aura-sidebar-darkmode-type-light .aura-sidebar-item.is-active::before {
-    @apply dark:bg-primary-600;
+    @apply dark:text-gray-900 dark:bg-gray-950/[0.09] dark:hover:bg-gray-950/[0.09];
 }
 
 .aura-sidebar-darkmode-type-dark .aura-sidebar-item {
@@ -2245,9 +2401,6 @@ a.aura-board-card:focus-visible {
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-item.is-active {
     @apply dark:text-white dark:bg-white/10 dark:hover:bg-white/10;
-}
-.aura-sidebar-darkmode-type-dark .aura-sidebar-item.is-active::before {
-    @apply dark:bg-primary-400;
 }
 
 /* .aura-sidebar-badge — theme-aware nav badge pill.

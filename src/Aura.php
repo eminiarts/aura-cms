@@ -638,6 +638,18 @@ class Aura
         }
     }
 
+    /**
+     * A script from Aura's published libs (date picker, color picker, editors). It uses a copy of the
+     * app's Vite: the app's dev server writes public/hot, and Aura's files are not there.
+     */
+    public function viteLib(string $entry)
+    {
+        return (clone Vite::getFacadeRoot())
+            ->useHotFile(public_path('vendor/aura/libs/hot'))
+            ->useBuildDirectory('vendor/aura/libs')
+            ->withEntryPoints([$entry]);
+    }
+
     public function viteScripts()
     {
         return Vite::getFacadeRoot()

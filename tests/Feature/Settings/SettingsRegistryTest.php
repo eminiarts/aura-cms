@@ -211,11 +211,11 @@ test('read-only users cannot run appearance actions', function () {
 
     Livewire::test(Settings::class, ['page' => 'seo'])
         ->assertDontSee('Save')
-        ->call('discardAppearanceChanges')
+        ->call('save')
         ->assertForbidden();
 
     Livewire::test(Settings::class, ['page' => 'seo'])
-        ->call('restoreExpertDefaults')
+        ->call('resetAppearance')
         ->assertForbidden();
 });
 

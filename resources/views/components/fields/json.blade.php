@@ -86,6 +86,6 @@
     </div>
 
     @assets
-        @vite(['resources/js/monaco.js'], 'vendor/aura/libs')
+        {{ app('aura')::viteLib('resources/js/monaco.js') }}
     @endassets
 </x-aura::fields.wrapper>

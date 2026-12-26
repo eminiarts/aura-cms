@@ -20,7 +20,7 @@
 
 <div class="grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2 mt-4">
     @foreach ($icons as $icon)
-        <div class="flex flex-col gap-2 items-center px-2 py-4 text-gray-600 bg-white rounded-lg ring-1 shadow-sm dark:text-gray-300 dark:bg-gray-800 ring-gray-950/10 dark:ring-white/10">
+        <div class="flex flex-col gap-2 items-center px-2 py-4 text-gray-600 bg-white aura-radius-control ring-1 shadow-sm dark:text-gray-300 dark:bg-gray-800 ring-gray-950/10 dark:ring-white/10">
             <x-aura::icon :icon="$icon" size="sm" />
             <span class="max-w-full text-xs text-gray-400 truncate dark:text-gray-500">{{ $icon }}</span>
         </div>

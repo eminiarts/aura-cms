@@ -20,7 +20,7 @@
     $leadsWithTitle = $stackOnMobile && (new ReflectionMethod($tableModel, 'title'))->getDeclaringClass()->getName() !== \Aura\Base\Resource::class;
 @endphp
 
-<div class="flex flex-col mt-2" wire:key="table-index">
+<div class="flex flex-col" wire:key="table-index">
     {{-- No card around the list: a header hairline, row dividers and a closing hairline carry the table. --}}
     <div class="overflow-hidden">
 

@@ -53,12 +53,12 @@
             @foreach ($previewControls as $param => $control)
                 <div class="flex gap-2 items-center">
                     <span class="text-xs font-medium text-gray-500 dark:text-gray-400">{{ $control['label'] }}</span>
-                    <div class="inline-flex gap-0.5 items-center p-0.5 rounded-lg bg-gray-950/[0.04] dark:bg-white/5">
+                    <div class="inline-flex gap-0.5 items-center p-0.5 aura-radius-control bg-gray-950/[0.04] dark:bg-white/5">
                         @foreach ($control['options'] as $value => $label)
                             <a href="{{ $this->urlWith([$param => $value]) }}"
                                 data-styleguide-control="{{ $param }}:{{ $value === '' ? 'default' : $value }}"
                                 @class([
-                                    'px-2.5 py-1 text-xs rounded-md transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
+                                    'px-2.5 py-1 text-xs aura-radius-control transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
                                     'bg-white text-gray-900 font-medium shadow-xs ring-1 ring-gray-950/[0.07] dark:bg-gray-700 dark:text-white dark:ring-white/10' => $control['current'] === $value,
                                     'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200' => $control['current'] !== $value,
                                 ])>{{ $label }}</a>
@@ -76,7 +76,7 @@
             <div class="flex flex-wrap gap-1">
                 @foreach ($sections as $id => $meta)
                     <a href="#{{ $id }}"
-                        class="px-2.5 py-1.5 text-sm rounded-md text-gray-500 transition hover:text-gray-900 hover:bg-gray-50 dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/5">
+                        class="px-2.5 py-1.5 text-sm aura-radius-control text-gray-500 transition hover:text-gray-900 hover:bg-gray-50 dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/5">
                         <span class="text-xs tabular-nums text-gray-400 dark:text-gray-500">{{ sprintf('%02d', $loop->iteration) }}</span>
                         {{ $meta['label'] }}
                     </a>

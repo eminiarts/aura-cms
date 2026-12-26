@@ -54,7 +54,7 @@
                         <div class="flex relative justify-between items-start">
 
                             <div
-                                    class="flex overflow-hidden justify-between items-start p-3 w-full bg-gray-100 rounded-lg cursor-move dark:bg-gray-800 draggable-handle group">
+                                    class="flex overflow-hidden justify-between items-start p-3 w-full bg-gray-100 aura-radius-control cursor-move dark:bg-gray-800 draggable-handle group">
 
                                 <div class="flex items-start space-x-3 w-full">
                                     <div class="flex justify-center items-center mt-1 w-8 h-8 rounded-full shrink-0 bg-primary-100 text-primary-400">

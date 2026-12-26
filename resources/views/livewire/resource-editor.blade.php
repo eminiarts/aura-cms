@@ -82,7 +82,7 @@
                         <x-aura::input.text label="Icon" placeholder="Icon" wire:model="resource.icon"></x-aura::input>
                     </div>
 
-                    <div class="flex justify-center items-center mt-0 ml-2 w-10 h-10 rounded-lg border shadow-xs border-gray-500/30">
+                    <div class="flex justify-center items-center mt-0 ml-2 w-10 h-10 aura-radius-control border shadow-xs border-gray-500/30">
                         <span class="text-gray-500">
                             {!! $model->icon() !!}
                         </span>
@@ -294,7 +294,7 @@
                     <div class="mt-0">
                         <div class="py-4 w-full">
                             <div class="grid grid-cols-1 gap-6 w-full md:grid-cols-2 lg:grid-cols-3">
-                                <div class="flex flex-col justify-between items-center p-6 bg-gray-100 rounded-md border-2 border-transparent transition-all duration-300 cursor-pointer hover:border-2 hover:border-blue-500" wire:click="addTemplateFields('Plain')">
+                                <div class="flex flex-col justify-between items-center p-6 bg-gray-100 aura-radius-control border-2 border-transparent transition-all duration-300 cursor-pointer hover:border-2 hover:border-blue-500" wire:click="addTemplateFields('Plain')">
                                     <div class="flex flex-col items-center mb-6 text-center">
                                         <h3 class="text-lg font-semibold">Plain</h3>
                                         <span class="text-sm text-gray-500">Without Tabs and Panels</span>
@@ -303,7 +303,7 @@
                                     <x-aura::icon.template-plain class="mb-6" />
                                 </div>
 
-                                <div class="flex flex-col justify-between items-center p-6 bg-gray-100 rounded-md border-2 border-transparent transition-all duration-300 cursor-pointer hover:border-2 hover:border-blue-500" wire:click="addTemplateFields('Tabs')">
+                                <div class="flex flex-col justify-between items-center p-6 bg-gray-100 aura-radius-control border-2 border-transparent transition-all duration-300 cursor-pointer hover:border-2 hover:border-blue-500" wire:click="addTemplateFields('Tabs')">
                                     <div class="flex flex-col items-center mb-6 text-center">
                                         <h3 class="text-lg font-semibold">Tabs</h3>
                                         <span class="text-sm text-gray-500">Use global Tabs to group Fields</span>
@@ -312,7 +312,7 @@
                                     <x-aura::icon.template-tabs class="mb-6" />
                                 </div>
 
-                                <div class="flex flex-col justify-between items-center p-6 bg-gray-100 rounded-md border-2 border-transparent transition-all duration-300 cursor-pointer hover:border-2 hover:border-blue-500" wire:click="addTemplateFields('TabsWithPanels')">
+                                <div class="flex flex-col justify-between items-center p-6 bg-gray-100 aura-radius-control border-2 border-transparent transition-all duration-300 cursor-pointer hover:border-2 hover:border-blue-500" wire:click="addTemplateFields('TabsWithPanels')">
                                     <div class="flex flex-col items-center mb-6 text-center">
                                         <h3 class="text-lg font-semibold">Tabs and Panels</h3>
                                         <span class="text-sm text-gray-500">Complex Models require both</span>

@@ -14,7 +14,7 @@ if (key_exists('resource', $field) ) {
 @endphp
 
 @assets
-    @vite(['resources/js/tagify.js'], 'vendor/aura/libs')
+    {{ app('aura')::viteLib('resources/js/tagify.js') }}
 @endassets
 
 @aware(['model' => null, 'size' => 'xs'])

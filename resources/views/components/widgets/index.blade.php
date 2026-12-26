@@ -10,12 +10,12 @@
             $cardWidgets = collect($widgets)->reject($fitsStrip);
 
             $rangeOptions = collect($model->widgetSettings['options'])->except('all');
-            $dateInput = 'py-1.5 pr-2 pl-3 text-sm text-gray-700 bg-white rounded-lg border-0 ring-1 shadow-sm ring-gray-950/10 dark:bg-gray-800 dark:text-gray-200 dark:ring-white/10 focus:ring-2 focus:ring-primary-500';
+            $dateInput = 'py-1.5 pr-2 pl-3 text-sm text-gray-700 bg-white aura-radius-control border-0 ring-1 shadow-sm ring-gray-950/10 dark:bg-gray-800 dark:text-gray-200 dark:ring-white/10 focus:ring-2 focus:ring-primary-500';
         @endphp
 
         @if ($stripWidgets->isNotEmpty())
             @php
-                $rangeSelect = 'py-1 pr-8 pl-2 text-sm font-medium text-gray-600 bg-transparent rounded-md border-0 transition-colors duration-150 cursor-pointer hover:text-gray-900 hover:bg-gray-950/[0.04] dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 focus:ring-2 focus:ring-primary-500';
+                $rangeSelect = 'py-1 pr-8 pl-2 text-sm font-medium text-gray-600 bg-transparent aura-radius-control border-0 transition-colors duration-150 cursor-pointer hover:text-gray-900 hover:bg-gray-950/[0.04] dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/5 focus:ring-2 focus:ring-primary-500';
             @endphp
             {{-- Phones: the date range takes its own row above the strip (a copy of the strip's last cell, which
                  phones hide), so the value cells share one row (charts hidden). --}}
@@ -34,7 +34,7 @@
                 @endif
             </div>
 
-            <div class="flex overflow-hidden flex-wrap gap-px mt-2 mb-5 sm:mt-4 sm:mb-0 rounded-panel ring-1 bg-gray-950/[0.06] ring-aura-edge dark:bg-white/10" wire:key="widgets-strip" data-widgets-strip>
+            <div class="flex overflow-hidden flex-wrap gap-px mt-2 mb-5 sm:mt-4 sm:mb-0 rounded-panel aura-outline bg-gray-950/[0.06] dark:bg-white/10" wire:key="widgets-strip" data-widgets-strip>
                 @foreach ($stripWidgets as $key => $widget)
                     {{-- Cells grow by their style width from a 9rem basis (phones 5.5rem, three to a row). --}}
                     <div class="min-w-0 bg-white dark:bg-gray-800 shrink basis-[5.5rem] sm:basis-36" style="flex-grow: {{ optional(optional($widget)['style'])['width'] ?? '100' }}"
@@ -68,7 +68,7 @@
 
                 <label for="widgets-date-range" class="sr-only">{{ __('Date range') }}</label>
                 <select id="widgets-date-range" wire:model.live="selected"
-                    class="py-1.5 pr-8 pl-3 text-sm font-medium text-gray-700 bg-white rounded-lg border-0 ring-1 shadow-sm ring-gray-950/10 dark:bg-gray-800 dark:text-gray-200 dark:ring-white/10 focus:ring-2 focus:ring-primary-500">
+                    class="py-1.5 pr-8 pl-3 text-sm font-medium text-gray-700 bg-white aura-radius-control border-0 ring-1 shadow-sm ring-gray-950/10 dark:bg-gray-800 dark:text-gray-200 dark:ring-white/10 focus:ring-2 focus:ring-primary-500">
                     @foreach($rangeOptions as $key => $label)
                         <option value="{{ $key }}">{{ __($label) }}</option>
                     @endforeach

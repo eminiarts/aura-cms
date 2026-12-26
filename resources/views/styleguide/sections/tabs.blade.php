@@ -27,7 +27,7 @@
                 </li>
             @endforeach
         </ul>
-        <div class="py-4 text-sm text-gray-500 rounded-b-lg border-t border-gray-400/30 dark:border-gray-700 dark:text-gray-400">
+        <div class="py-4 text-sm text-gray-500 border-t border-gray-400/30 dark:border-gray-700 dark:text-gray-400">
             @foreach ($formTabs as $index => $tab)
                 <p x-show="selected === {{ $index }}" @if ($index > 0) x-cloak @endif>{{ __('Fields of the :tab tab.', ['tab' => __($tab)]) }}</p>
             @endforeach

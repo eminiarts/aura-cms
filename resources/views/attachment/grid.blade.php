@@ -18,7 +18,7 @@
                 x-on:click="@if ($field) toggleRow($event, {{ $row->id }}) @else Livewire.dispatch('open-attachment-details', { id: {{ $row->id }}, ids: rows.map(Number) }) @endif"
                 data-attachment-card="{{ $row->id }}">
                 <div class="relative">
-                    <div class="overflow-hidden relative w-full bg-gray-100 rounded-lg dark:bg-gray-800 aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 dark:focus-within:ring-offset-gray-900 {{ $isRecentUpload ? 'ring-2 ring-green-400 ring-offset-2 dark:ring-offset-gray-900' : '' }}"
+                    <div class="overflow-hidden relative w-full bg-gray-100 aura-radius-control dark:bg-gray-800 aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 dark:focus-within:ring-offset-gray-900 {{ $isRecentUpload ? 'ring-2 ring-green-400 ring-offset-2 dark:ring-offset-gray-900' : '' }}"
                         :class="{ 'opacity-50': maxFilesReached && !selected.includes('{{ $row->id }}') }">
                         @include('aura::attachment.thumbnail')
                         {{-- Tile edge and selection ring, drawn above the image --}}

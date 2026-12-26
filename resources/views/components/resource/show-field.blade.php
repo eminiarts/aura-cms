@@ -78,7 +78,7 @@
         @endforeach
 
       @else
-        <div class="flex relative flex-wrap justify-center items-center mb-4 h-12 bg-gray-50 rounded-md border border-gray-100 dark:border-gray-800 draggable-container dark:bg-black/10">
+        <div class="flex relative flex-wrap justify-center items-center mb-4 h-12 bg-gray-50 aura-radius-control border border-gray-100 dark:border-gray-800 draggable-container dark:bg-black/10">
           <span class="absolute text-xs text-gray-400">Drag field here</span>
         </div>
         <x-aura::resource.add-field :id="$field['_id']" :slug="$field['slug']" type="Aura\Base\Fields\Text" :children="$this->countChildren($field)" :model="$this->slug"/>

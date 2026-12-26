@@ -18,6 +18,5 @@
         <h1 class="aura-page-title">
             {{ $greeting }}{{ $firstName ? ', '.$firstName : '' }}
         </h1>
-        <x-aura::page-bookmark />
     </div>
 </div>

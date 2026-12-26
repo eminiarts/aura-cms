@@ -1,9 +1,9 @@
 @props([
     'header' => null,
     'sidebar' => null,
-    // A page that draws its own frame (top bar, side panels) passes flush: true, e.g.
-    // ->layout('aura::components.layout.app', ['flush' => true]). Its slot then fills the
-    // content area without padding and without the version line.
+    // A page that draws its own frame (toolbar, side panels) passes flush: true, e.g.
+    // ->layout('aura::components.layout.app', ['flush' => true]). Its slot then fills the area
+    // under the top bar edge to edge, without the panel, its padding and the version line.
     'flush' => false,
 ])
 
@@ -30,7 +30,7 @@
 
     @auraStyles
 </head>
-<body class="overflow-hidden antialiased text-gray-900 bg-white dark:bg-gray-900 dark:text-gray-100">
+<body class="overflow-hidden antialiased text-gray-900 aura-canvas dark:text-gray-100">
 
 <div
     x-data="aura"
@@ -54,7 +54,14 @@
     @endif
 
 
-    <div class="flex flex-col flex-grow w-screen h-screen aura-content">
+    {{-- A view that replaces the sidebar brings its own search and user menu, so it gets no top bar. --}}
+    @php($hasTopbar = auth()->check() && ! config('aura.views.navigation'))
+
+    <div @class(['flex flex-col flex-1 min-w-0 min-h-0 aura-content', 'aura-content-inset' => ! $flush])>
+
+        @if ($hasTopbar)
+            @include('aura::components.layout.topbar')
+        @endif
 
         @if (app()->environment('local') && ! app('aura')::assetsAreCurrent())
             <div class="p-4 text-xs text-red-800 bg-red-100" role="alert">
@@ -78,18 +85,21 @@
 
 
         @if ($flush)
-            <div class="flex flex-col flex-1" style="min-height: 0">
+            <div class="flex flex-col flex-1 bg-white border-t border-aura-hairline dark:bg-gray-900" style="min-height: 0">
                 {{ $slot }}
             </div>
         @else
-            <div class="overflow-y-auto flex-1">
+            <main class="aura-shell-panel">
                 <div class="p-5 md:p-8">
+                    @if (! $hasTopbar && $__env->hasSection('aura-breadcrumbs'))
+                        <div class="hidden mb-6 sm:block">@yield('aura-breadcrumbs')</div>
+                    @endif
                     {{ $slot }}
                 </div>
                 <div class="flex justify-end px-8 pb-8">
                     @include('aura::components.layout.aura-version')
                 </div>
-            </div>
+            </main>
         @endif
     </div>
 

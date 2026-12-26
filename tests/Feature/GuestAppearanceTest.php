@@ -38,5 +38,6 @@ test('guest pages do not show any team appearance when several teams exist', fun
         ->assertOk()
         ->assertDontSee('--primary-500: 234 88 12;', false)
         ->assertSee('--aura-panel-padding: 1.25rem;', false)
-        ->assertSee('--aura-control-radius: 0.5rem;', false);
+        ->assertSee('--aura-control-radius: 0rem;', false)
+        ->assertSee('--primary-600: 79 70 229;', false);
 });

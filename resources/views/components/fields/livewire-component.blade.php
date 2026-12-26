@@ -11,6 +11,6 @@
   }
 </style>
 
-<div class="px-2" id="resource-field-{{ optional($field)['slug'] }}-wrapper">
+<div class="px-2" id="resource-field-{{ optional($field)['slug'] }}-wrapper" data-aura-field="{{ optional($field)['slug'] }}">
     @livewire($field['component'], ['model' => $this->model, 'field' => $field], key('livewire-component-' . optional($field)['slug']))
 </div>

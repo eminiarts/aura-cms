@@ -1,4 +1,4 @@
-<div @selectfieldrows.window="selectRows($event.detail)" {{-- wire:poll.10000ms --}} x-data="{
+<div data-aura-resource="{{ $model->getSlug() }}" data-aura-page="index" @selectfieldrows.window="selectRows($event.detail)" {{-- wire:poll.10000ms --}} x-data="{
     selected: @entangle('selected'),
     rows: @js($rowIds),
     lastSelectedId: null,
@@ -205,7 +205,12 @@
                 || ($this->settings['bulk_actions'] && $this->bulkActions));
         @endphp
 
-        <div @class(['mt-4' => $hasToolbar])>
+        {{-- An index list and its toolbar share one outlined block (.aura-table-frame). Related lists, boards and
+             grids stay open, they sit inside other content or bring their own surfaces. --}}
+        <div @class([
+            'aura-table-frame' => $currentView === 'list' && ! $emptyPage && ! optional(optional($this)->field)['name'],
+            'mt-4' => $hasToolbar && ($currentView !== 'list' || optional(optional($this)->field)['name']),
+        ])>
 
             {{-- One toolbar row: search grows, the controls keep their size and end on the content edge.
                  Phones with a view switch get two rows: the search full width, then the view switch on the
@@ -228,7 +233,7 @@
                                 <x-aura::icon.search class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                             </div>
                             <input type="text" id="table-search"
-                                class="block h-9 w-full py-2 pl-9 pr-3 text-base sm:text-sm text-gray-900 bg-white rounded-lg border-0 ring-1 shadow-xs transition appearance-none placeholder:text-gray-500 dark:placeholder:text-gray-400 ring-gray-950/10 dark:bg-gray-800 dark:text-gray-100 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-primary-500 z-[1]"
+                                class="block pr-3 pl-9 w-full text-base appearance-none aura-field aura-control-base sm:text-sm z-[1]"
                                 placeholder="{{ __('Search :resources…', ['resources' => Str::lower(__($model->pluralName()))]) }}" wire:model.live.debounce="search">
 
                         </div>

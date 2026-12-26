@@ -77,12 +77,10 @@ test('buttons take their height from the control size class, not padding', funct
 ]);
 
 test('icon-only buttons are square and buttons with text are not', function () {
-    $iconOnly = Blade::render('<x-aura::button.border><x-aura::icon icon="dots" size="xs" /></x-aura::button.border>');
-    $srOnly = Blade::render('<x-aura::button.border><span class="sr-only">More</span><x-aura::icon icon="dots" size="xs" /></x-aura::button.border>');
+    $iconOnly = Blade::render('<x-aura::button.border size="icon"><x-aura::icon icon="dots" size="xs" /></x-aura::button.border>');
     $withText = Blade::render('<x-aura::button.border><x-aura::icon icon="plus" size="xs" /> Create</x-aura::button.border>');
 
     expect($iconOnly)->toContain('aura-control-square')
-        ->and($srOnly)->toContain('aura-control-square')
         ->and($withText)->not->toContain('aura-control-square')
         ->and(Blade::render('<x-aura::button size="icon-xs"><x-aura::icon icon="dots" size="xs" /></x-aura::button>'))->toContain('aura-control-square');
 });
@@ -141,8 +139,8 @@ test('the built CSS sets token properties with a doubled class selector', functi
     $css = auraBuiltCss();
 
     expect($css)
-        ->toContain('.aura-card.aura-card{padding:var(--aura-panel-padding,1.25rem);border-radius:var(--aura-panel-radius,.75rem)}')
-        ->toContain('.aura-card-small.aura-card-small{padding:var(--aura-panel-small-padding,.5rem);border-radius:var(--aura-control-radius,.5rem)}')
+        ->toContain('.aura-card.aura-card{padding:var(--aura-panel-padding,1.25rem);border-radius:var(--aura-panel-radius,.5rem)}')
+        ->toContain('.aura-card-small.aura-card-small{padding:var(--aura-panel-small-padding,.5rem);border-radius:var(--aura-control-radius,.375rem)}')
         ->toContain('.aura-button.aura-button,')
         ->toContain('.aura-field.aura-field,')
         ->toContain('.aura-control-xs.aura-control-xs{height:var(--aura-control-height-xs,1.75rem);padding-top:0;padding-bottom:0}')
@@ -151,15 +149,15 @@ test('the built CSS sets token properties with a doubled class selector', functi
         ->toContain('.aura-control-lg.aura-control-lg{height:var(--aura-control-height-lg,2.75rem);padding-top:0;padding-bottom:0}')
         ->toContain('.aura-control-min-base.aura-control-min-base{min-height:var(--aura-control-height,2.25rem)}')
         ->toContain('.aura-sidebar-toggle.aura-sidebar-toggle,')
-        ->toContain('.aura-radius-control.aura-radius-control{border-radius:var(--aura-control-radius,.5rem)}')
-        ->toContain('.aura-radius-panel.aura-radius-panel{border-radius:var(--aura-panel-radius,.75rem)}')
+        ->toContain('.aura-radius-control.aura-radius-control{border-radius:var(--aura-control-radius,.375rem)}')
+        ->toContain('.aura-radius-panel.aura-radius-panel{border-radius:var(--aura-panel-radius,.5rem)}')
         ->toContain('.aura-sidebar-groups.aura-sidebar-groups{gap:var(--aura-sidebar-group-gap,.25rem)}');
 });
 
 test('table cells take their vertical padding from the density token, not py utilities', function () {
     expect(auraBuiltCss())
-        ->toContain('.aura-table-cell.aura-table-cell{padding-top:var(--aura-table-cell-padding-y,.75rem);padding-bottom:var(--aura-table-cell-padding-y,.75rem)}')
-        ->toContain('.aura-table-heading-cell.aura-table-heading-cell{padding-top:max(0px, calc(var(--aura-table-cell-padding-y,.75rem) - .125rem))')
+        ->toContain('.aura-table-cell.aura-table-cell{padding-top:var(--aura-table-cell-padding-y,.625rem);padding-bottom:var(--aura-table-cell-padding-y,.625rem)}')
+        ->toContain('.aura-table-heading-cell.aura-table-heading-cell{padding-top:max(0px, calc(var(--aura-table-cell-padding-y,.625rem) - .125rem))')
         ->toContain('.aura-control-min-sm.aura-control-min-sm{min-height:var(--aura-control-height-sm,2rem)}');
 
     $offenders = [];
@@ -190,7 +188,7 @@ test('the table toolbar keeps one row and the settings sub-panel switches color 
     // One flex row on every width (phones may wrap it), so no host base class
     // such as .flex-col can stack it against an md: variant.
     expect(file_get_contents($views.'/livewire/table.blade.php'))
-        ->toContain("'flex gap-2 items-center w-full'")
+        ->toContain("'flex gap-2 items-center w-full aura-table-toolbar'")
         ->toContain('aura-field aura-control-base')
         ->not->toContain('md:flex-row')
         ->not->toContain('flex-col');
@@ -205,44 +203,13 @@ test('token-styled panels carry no padding utility that competes with the panel 
     $offenders = [];
 
     foreach (auraViewClasses() as [$file, $class]) {
-        if (preg_match($panelClass, $class) && preg_match(auraPaddingUtility(), $class)) {
+        // A Blade condition may hold a compact variant that is no panel.
+        if (! str_contains($class, '{{') && preg_match($panelClass, $class) && preg_match(auraPaddingUtility(), $class)) {
             $offenders[] = $file.': '.$class;
         }
     }
 
     expect($offenders)->toBe([]);
-});
-
-test('panel rows and cells take their gutter from the layout gap, not px/-mx utility pairs', function () {
-    $offenders = [];
-
-    foreach (auraViewClasses() as [$file, $class]) {
-        // Rows and cells own the horizontal margin and padding; grids own the gap.
-        if (preg_match('/(?<![\w-])aura-layout-(?:row|cell)(?![\w-])/', $class)
-            && preg_match('/(?<![\w:\[-])-?(?:m|p)[xlr]-(?:\d|px|\[)/', $class)) {
-            $offenders[] = $file.': '.$class;
-        }
-
-        if (preg_match('/(?<![\w-])aura-layout-grid(?![\w-])/', $class) && preg_match('/(?<![\w:-])(?:gap|space-[xy])-\d/', $class)) {
-            $offenders[] = $file.': '.$class;
-        }
-
-        // The old gutter: a wrapping row pulled out with -mx-2/-mx-4 around px-2/px-4 cells.
-        if (preg_match('/(?<![\w-])flex-wrap(?![\w-])/', $class) && preg_match('/(?<![\w:])-mx-(?:2|4)(?![\w-])/', $class)) {
-            $offenders[] = $file.': '.$class;
-        }
-    }
-
-    expect($offenders)->toBe([]);
-
-    $views = dirname(__DIR__, 2).'/resources/views/components';
-
-    expect(file_get_contents($views.'/fields/fields.blade.php'))->toContain('aura-layout-row')
-        ->and(file_get_contents($views.'/fields/wrapper.blade.php'))->toContain("'wrapperClass' => 'aura-layout-cell'")
-        ->and(file_get_contents($views.'/fields/panel.blade.php'))->toContain('class="aura-layout-cell aura-layout-panel"')->not->toContain('mb-8')
-        ->and(file_get_contents($views.'/fields/tabs.blade.php'))->toContain('aura-layout-cell')
-        ->and(file_get_contents($views.'/fields/has-many.blade.php'))->toContain('aura-layout-cell')->not->toMatch('/(?<![\w-])px-2(?![\w-])/')
-        ->and(file_get_contents($views.'/widgets/index.blade.php'))->toContain('aura-layout-row aura-widget-grid')->not->toContain('pb-4');
 });
 
 test('dashboard panels, stat cards and sparklines follow the panel tokens', function () {
@@ -259,7 +226,6 @@ test('dashboard panels, stat cards and sparklines follow the panel tokens', func
     }
 
     expect($offenders)->toBe([])
-        ->and(file_get_contents($views.'/livewire/dashboard.blade.php'))->toContain('aura-layout-grid')->not->toContain('gap-6')
         ->and(file_get_contents($views.'/components/widgets/sparkline-area.blade.php'))->toContain('aura-card-bleed')
         ->and(file_get_contents($views.'/components/widgets/sparkline-bar.blade.php'))->toContain('aura-card-bleed');
 });
@@ -269,11 +235,8 @@ test('the built CSS derives gutters, bleeds and floating surfaces from the token
     $css = preg_replace('/\s+/', '', auraBuiltCss());
 
     expect($css)
-        ->toContain('.aura-layout-row.aura-layout-row{margin-left:calc(var(--aura-layout-gap,1.5rem)/-2);margin-right:calc(var(--aura-layout-gap,1.5rem)/-2);width:calc(100%+var(--aura-layout-gap,1.5rem))}')
-        ->toContain('.aura-layout-cell.aura-layout-cell{padding-left:calc(var(--aura-layout-gap,1.5rem)/2);padding-right:calc(var(--aura-layout-gap,1.5rem)/2)}')
-        ->toContain('.aura-layout-panel.aura-layout-panel{margin-bottom:var(--aura-layout-gap,1.5rem)}')
         ->toContain('.aura-layout-grid.aura-layout-grid{gap:var(--aura-layout-gap,1.5rem)}')
         ->toContain('.aura-card-bleed.aura-card-bleed{margin-left:calc(var(--aura-panel-padding,1.25rem)*-1);margin-right:calc(var(--aura-panel-padding,1.25rem)*-1);margin-bottom:calc(var(--aura-panel-padding,1.25rem)*-1)}')
-        ->toContain('.aura-group-section.aura-group-section{padding:var(--aura-panel-padding,1.25rem);margin-bottom:var(--aura-section-gap,1rem);border-radius:var(--aura-panel-radius,.75rem)}')
+        ->toContain('.aura-group-section.aura-group-section{padding:var(--aura-panel-padding,1.25rem);margin-bottom:var(--aura-section-gap,1rem);border-radius:var(--aura-panel-radius,.5rem)}')
         ->toMatch('/\.tippy-box\[data-theme~=aura-small\]\{[^}]*border-radius:var\(--aura-panel-radius,\.75rem\)/');
 });

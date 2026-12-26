@@ -14,7 +14,7 @@
 <div class="flex flex-col mt-2" wire:key="table-index">
     @if ($rows->isEmpty())
         <div class="flex flex-col items-center px-6 py-14 text-center">
-            <div class="flex justify-center items-center mb-3 w-10 h-10 rounded-lg bg-gray-950/[0.04] text-gray-400 dark:bg-white/5 dark:text-gray-500" aria-hidden="true">
+            <div class="flex justify-center items-center mb-3 w-10 h-10 aura-radius-control bg-gray-950/[0.04] text-gray-400 dark:bg-white/5 dark:text-gray-500" aria-hidden="true">
                 <x-aura::icon icon="media" class="size-5" />
             </div>
             <h3 class="aura-section-title">{{ __('No media yet') }}</h3>

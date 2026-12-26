@@ -25,8 +25,8 @@
     @else
         {{-- Static placeholder, no pulse. --}}
         <div aria-hidden="true">
-            <div class="w-24 h-3 bg-gray-100 rounded dark:bg-gray-700/60"></div>
-            <div class="mt-2 w-12 h-6 bg-gray-100 rounded-md dark:bg-gray-700/60"></div>
+            <div class="w-24 h-3 bg-gray-100 aura-radius-small dark:bg-gray-700/60"></div>
+            <div class="mt-2 w-12 h-6 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>
         </div>
     @endif
 </div>
@@ -98,7 +98,7 @@
     @else
         <div class="animate-pulse" aria-hidden="true">
             <div class="flex justify-between items-center">
-                <div class="w-1/3 h-4 bg-gray-100 rounded-md dark:bg-gray-700/60"></div>
+                <div class="w-1/3 h-4 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>
                 <div class="w-12 h-5 bg-gray-100 rounded-full dark:bg-gray-700/60"></div>
             </div>
             <div class="mt-4 w-24 h-9 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>

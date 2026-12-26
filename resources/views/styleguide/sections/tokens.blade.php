@@ -7,6 +7,7 @@
     $previewed = [
         'interface-density' => $density,
         'corner-radius' => $radius,
+        'border-style' => '',
         'sidebar-size' => $sidebarSize,
     ];
 
@@ -80,7 +81,7 @@
         </div>
     @endforeach
 
-    <div class="p-4 text-sm text-gray-600 bg-gray-50 rounded-lg ring-1 ring-gray-950/5 dark:bg-white/5 dark:text-gray-300 dark:ring-white/10">
+    <div class="p-4 text-sm text-gray-600 bg-gray-50 aura-radius-control ring-1 ring-gray-950/5 dark:bg-white/5 dark:text-gray-300 dark:ring-white/10">
         <p>
             <span class="font-semibold text-gray-900 dark:text-white">{{ __('Expert mode') }}</span>
             (<code class="text-xs">appearance-expert-mode</code>, {{ $expertMode ? __('on for this site') : __('off for this site') }})
@@ -106,7 +107,7 @@
                     <div class="grid grid-cols-2 mt-2 aura-layout-grid">
                         @foreach ([1, 2] as $panel)
                             <div class="aura-card" style="background-color: rgb(var(--primary-500) / 0.12)">
-                                <div class="flex justify-center items-center h-10 text-xs text-gray-500 bg-white rounded-md ring-1 ring-gray-950/10 dark:bg-gray-800 dark:text-gray-400 dark:ring-white/10">{{ __('content') }}</div>
+                                <div class="flex justify-center items-center h-10 text-xs text-gray-500 bg-white aura-radius-control ring-1 ring-gray-950/10 dark:bg-gray-800 dark:text-gray-400 dark:ring-white/10">{{ __('content') }}</div>
                             </div>
                         @endforeach
                     </div>
@@ -148,7 +149,7 @@
                         <span class="text-xs text-gray-400 dark:text-gray-500">{{ $px($tokens['--aura-sidebar-item-height']) }}</span>
                     </div>
                     <div class="mt-2 aura-sidebar open-sidebar aura-sidebar-type-dark aura-sidebar-darkmode-type-dark" style="{{ $presetStyle($tokens) }}">
-                        <div class="overflow-hidden p-2 rounded-lg aura-sidebar-bg">
+                        <div class="overflow-hidden p-2 aura-radius-control aura-sidebar-bg">
                             <x-aura::navigation.heading>{{ __('Content') }}</x-aura::navigation.heading>
                             <div class="flex flex-col aura-sidebar-groups">
                                 <x-aura::navigation.item href="#tokens" class="is-active">

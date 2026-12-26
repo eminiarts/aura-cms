@@ -22,7 +22,7 @@
     $isTranslatable = (bool) optional($field)['translatable'];
 @endphp
 
-<div id="resource-field-{{ $slug }}-wrapper" {{ $attributes->merge(['class' => $wrapperClass]) }}>
+<div id="resource-field-{{ $slug }}-wrapper" data-aura-field="{{ $field['slug'] }}" {{ $attributes->merge(['class' => $wrapperClass]) }}>
     <style>
         #resource-field-{{ $slug }}-wrapper {
             {{-- View pages list label/value rows, one per line; forms keep their column widths, and so does a

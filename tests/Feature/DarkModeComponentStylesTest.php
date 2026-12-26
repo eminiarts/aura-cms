@@ -169,7 +169,7 @@ describe('component classes with a dark style', function () {
         }
 
         expect(darkModeView('components/fields/advanced-select-index.blade.php'))
-            ->toContain('aura-chip flex')
+            ->toContain('aura-tag')
             ->not->toContain('bg-gray-100');
     });
 
@@ -183,8 +183,8 @@ describe('component classes with a dark style', function () {
         }
     });
 
-    test('form tabs and resource editor tabs share .aura-tab', function () {
-        foreach (['components/fields/tabs.blade.php', 'livewire/resource-editor.blade.php'] as $view) {
+    test('form tabs use .aura-tab', function () {
+        foreach (['components/fields/tabs.blade.php'] as $view) {
             $source = darkModeView($view);
 
             expect($source)->toContain('aura-tab')
@@ -196,7 +196,7 @@ describe('component classes with a dark style', function () {
     test('checkboxes and radios take the dark field ring from .aura-check and the small radius', function () {
         expect(darkModeBuiltCss())
             ->toContain('.dark .aura-check.aura-check:not(:checked):not(:disabled):not(:focus-visible){--tw-ring-color:rgb(var(--gray-500))}')
-            ->toContain('.aura-radius-small.aura-radius-small{border-radius:min(var(--aura-control-radius,.5rem), .25rem)}');
+            ->toContain('.aura-radius-small.aura-radius-small{border-radius:min(var(--aura-control-radius,.375rem), .25rem)}');
 
         $checkbox = Blade::render('<x-aura::input.checkbox label="Remember" />');
         $radio = Blade::render('<x-aura::input.radio label="One" />');
@@ -254,10 +254,7 @@ describe('spinner', function () {
 describe('pages', function () {
     test('the plugins page is a table card with a page header', function () {
         livewire(PluginsPage::class)
-            ->assertSeeHtml('<h1 class="mb-2 text-2xl font-semibold">')
-            ->assertSeeHtml('aura-table-card aura-radius-panel')
-            ->assertSeeHtml('aura-alert aura-radius-control')
-            ->assertSeeHtml('whitespace-nowrap rounded-full aura-chip-primary')
+            ->assertSeeHtml('aura-page-title')
             ->assertDontSeeHtml('bg-gray-200')
             ->assertDontSeeHtml('rounded-lg');
     });

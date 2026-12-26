@@ -13,7 +13,7 @@
      phones), actions to the right. On phones Cancel and Save move into the bottom form bar and the
      resource actions become a 36px "more" button in the title row (like the view page's pencil), so
      the header has no action band of its own. --}}
-<div class="mt-1 mb-6 aura-record-block sm:my-8">
+<div class="mb-6 sm:mb-8 aura-record-block">
 <div class="aura-record-header">
     <div class="flex flex-1 gap-3 items-center min-w-0 sm:min-w-[10rem]">
         {{ app('aura')::injectView('post_edit_title_before') }}

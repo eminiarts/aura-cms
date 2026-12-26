@@ -87,7 +87,7 @@
             : "text-{$hue}-500 dark:text-{$hue}-400";
     };
 
-    $segmentBase = 'inline-flex flex-auto gap-1 justify-center items-center px-1.5 h-8 text-[13px] font-medium rounded-md whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500';
+    $segmentBase = 'inline-flex flex-auto gap-1 justify-center items-center px-1.5 h-8 text-[13px] font-medium aura-radius-control whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500';
     $segmentActive = 'bg-white text-gray-900 shadow-xs ring-1 ring-gray-950/[0.07] dark:bg-gray-700 dark:text-white dark:ring-white/10';
     $segmentIdle = 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200';
     $today = today();
@@ -104,7 +104,7 @@
     }" x-init="update()" x-on:resize.window="update()">
     {{-- Phones: one column at a time; tapping a segment shows its column. --}}
     <div class="mb-4 sm:hidden" data-board-switcher>
-        <div class="flex gap-0.5 items-center p-0.5 w-full rounded-lg bg-gray-950/[0.04] dark:bg-white/5" role="tablist" aria-label="{{ __($model->fieldBySlug($groupField)['name'] ?? 'Status') }}">
+        <div class="flex gap-0.5 items-center p-0.5 w-full aura-radius-control bg-gray-950/[0.04] dark:bg-white/5" role="tablist" aria-label="{{ __($model->fieldBySlug($groupField)['name'] ?? 'Status') }}">
             @foreach ($columns->values() as $index => $column)
                 <button type="button" role="tab" x-on:click="current = {{ $index }}"
                     x-bind:aria-selected="current === {{ $index }} ? 'true' : 'false'"

@@ -45,8 +45,8 @@ class AppServiceProvider extends ServiceProvider
                 }),
             ] : null,
             config('aura.features.settings') ? [
-                'icon' => "<x-aura::icon icon='config' />",
-                'name' => 'Settings',
+                'icon' => "<x-aura::icon icon='brush' />",
+                'name' => 'Appearance',
                 'slug' => 'settings',
                 'group' => 'settings',
                 'sort' => 300,

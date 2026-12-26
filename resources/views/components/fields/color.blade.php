@@ -27,7 +27,7 @@
         @assets
                 {{-- <link rel="stylesheet" href="/js/pickr/nano.min.css"/> <!-- 'nano' theme --> --}}
                 {{-- <script src="/js/pickr/pickr.min.js"></script> --}}
-            @vite(['resources/js/pickr.js'], 'vendor/aura/libs')
+            {{ app('aura')::viteLib('resources/js/pickr.js') }}
         @endassets
 
     <div wire:ignore class="flex items-center"
@@ -155,7 +155,7 @@
 
     @endif
 
-    {{-- border-gray-500/30 focus:border-primary-300 focus:ring focus:ring-primary-300  focus:ring-opacity-50 dark:focus:ring-primary-500 dark:focus:ring-opacity-50 rounded-md shadow-sm --}}
+    {{-- border-gray-500/30 focus:border-primary-300 focus:ring focus:ring-primary-300  focus:ring-opacity-50 dark:focus:ring-primary-500 dark:focus:ring-opacity-50 aura-radius-control shadow-sm --}}
 
     <style >
         .pcr-app .pcr-interaction .pcr-result {

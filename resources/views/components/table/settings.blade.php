@@ -24,7 +24,7 @@
             <div class="w-60">
                 @if ($phoneMenu === 'more')
                     <div class="px-2 pt-2 sm:hidden" x-on:click="open = false">
-                        @include('aura::components.table.actions-menu-items', ['itemClass' => 'flex items-center px-3 py-1.5 text-sm text-gray-700 rounded-md transition-colors duration-150 cursor-pointer hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5'])
+                        @include('aura::components.table.actions-menu-items', ['itemClass' => 'flex items-center px-3 py-1.5 text-sm text-gray-700 aura-radius-control transition-colors duration-150 cursor-pointer hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5'])
                     </div>
                 @endif
                 @if ($phoneMenu)
@@ -34,7 +34,7 @@
 
                     @if($this->headers)
                     @foreach($this->headers as $key => $label)
-                    <label class="flex gap-2 items-center px-2 py-1.5 rounded-md transition-colors duration-150 cursor-pointer hover:bg-gray-100 dark:hover:bg-white/5 sortable"
+                    <label class="flex gap-2 items-center px-2 py-1.5 aura-radius-control transition-colors duration-150 cursor-pointer hover:bg-gray-100 dark:hover:bg-white/5 sortable"
                         for="column_{{$key}}" id="{{ $key }}">
 
                         <x-aura::input.checkbox wire:model.live="columns.{{ $key }}" value="true" id="column_{{$key}}" />
