@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Date, color, tag, code and editor fields load their scripts while the app's Vite dev server runs.
 - The tooltips of the Edit and Actions buttons on record pages.
+- Global search failed when a file matched. Files now appear with their name and lead to the media index.
 
 ### Removed
 

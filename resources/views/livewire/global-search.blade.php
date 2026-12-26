@@ -109,7 +109,7 @@
                                 <x-aura::icon.search width="24" height="24" aria-hidden="true" />
                             </div>
 
-                            <input x-model.debounce.300ms="search" x-ref="searchField" class="py-4 px-2 focus:outline-none relative block w-full rounded-none bg-transparent focus:z-10 focus:border-0 focus:!border-none sm:text-sm" style="border: none; box-shadow: none;" aria-autocomplete="list" aria-labelledby="docsearch-label" id="docsearch-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="{{ __('Search') }}" maxlength="64" type="search"
+                            <input x-model.debounce.300ms="search" x-ref="searchField" class="py-4 px-2 focus:outline-none relative block w-full rounded-none bg-transparent focus:z-10 focus:border-0 focus:!border-none sm:text-sm [&::-webkit-search-cancel-button]:hidden" style="border: none; box-shadow: none;" aria-autocomplete="list" aria-labelledby="docsearch-label" id="docsearch-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="{{ __('Search') }}" maxlength="64" type="search"
 
                                    @keydown.arrow-up.prevent="selectPrevious()"
                                    @keydown.arrow-down.prevent="selectNext()"
@@ -146,8 +146,8 @@
 
                                             <template x-for="(page, index) in visitedPages" :key="'search-item-' + index">
                                                 <li class="flex px-2 py-2 aura-radius-control cursor-pointer select-item"
-                                                    :class="{'bg-primary-500 dark:bg-primary-400/30 text-white': index === selectedIndex, 'hover:bg-gray-100 dark:hover:bg-white/5': index != selectedIndex }">
-                                                    <div class="flex justify-center items-center mr-3 rounded-full search-list-icon text-primary-400 shrink-0">
+                                                    :class="{'bg-gray-100 dark:bg-white/10': index === selectedIndex, 'hover:bg-gray-50 dark:hover:bg-white/5': index != selectedIndex }">
+                                                    <div class="flex justify-center items-center mr-3 rounded-full search-list-icon text-gray-500 dark:text-gray-400 shrink-0">
                                                         {{-- SVG Icon Circle --}}
                                                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"></path>
@@ -167,9 +167,9 @@
                                             @endif
 
                                             @foreach ($this->bookmarks as $key => $bookmark)
-                                                <li class="flex px-2 py-2 aura-radius-control cursor-pointer bookmark-item select-item hover:bg-gray-100 focus:bg-gray-200 dark:hover:bg-white/5 dark:focus:bg-white/10"
-                                                    :class="{'bg-primary-500 dark:bg-primary-400/30 text-white': 5 + {{ $key }} === selectedIndex, 'hover:bg-gray-100 dark:hover:bg-white/5': 5 + {{ $key }} != selectedIndex }">
-                                                    <div class="flex justify-center items-center mr-3 rounded-full search-list-icon text-primary-400 shrink-0">
+                                                <li class="flex px-2 py-2 aura-radius-control cursor-pointer bookmark-item select-item focus:bg-gray-100 dark:focus:bg-white/10"
+                                                    :class="{'bg-gray-100 dark:bg-white/10': 5 + {{ $key }} === selectedIndex, 'hover:bg-gray-50 dark:hover:bg-white/5': 5 + {{ $key }} != selectedIndex }">
+                                                    <div class="flex justify-center items-center mr-3 rounded-full search-list-icon text-gray-500 dark:text-gray-400 shrink-0">
                                                         {{-- SVG Icon Circle --}}
                                                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"></path>
@@ -206,17 +206,17 @@
 
                                         @foreach ($group as $key => $result)
                                             <li
-                                                class="flex px-2 py-2 aura-radius-control cursor-default select-none hover:bg-gray-100 focus:bg-gray-200 dark:hover:bg-white/5 dark:focus:bg-white/10 select-item" id="option-1" role="option" tabindex="-1"
+                                                class="flex px-2 py-2 aura-radius-control cursor-default select-none focus:bg-gray-100 dark:focus:bg-white/10 select-item" id="option-1" role="option" tabindex="-1"
                                                 wire:key="search-result-{{ $i }}"
-                                                :class="{'bg-primary-500 dark:bg-primary-400/30 text-white': {{ $i }} === selectedIndex, 'hover:bg-gray-100 dark:hover:bg-white/5': {{ $i }} != selectedIndex }">
+                                                :class="{'bg-gray-100 dark:bg-white/10': {{ $i }} === selectedIndex, 'hover:bg-gray-50 dark:hover:bg-white/5': {{ $i }} != selectedIndex }">
 
-                                                <div class="flex justify-center items-center mr-3 rounded-full search-list-icon text-primary-400 shrink-0">
+                                                <div class="flex justify-center items-center mr-3 rounded-full search-list-icon text-gray-500 dark:text-gray-400 shrink-0">
                                                     {{-- SVG Icon Circle --}}
                                                     {!! $result->getIcon() !!}
                                                 </div>
 
                                                 <div class="overflow-hidden flex-1 whitespace-nowrap text-ellipsis">
-                                                    <a class="block overflow-hidden text-ellipsis" href="{{ route('aura.' . $result->getSlug() . '.view', ['id' => $result->id]) }}">
+                                                    <a class="block overflow-hidden text-ellipsis" href="{{ $result['view_url'] }}">
                                                         #{{ $result->id }} {{ $result->title() }}
                                                     </a>
                                                 </div>

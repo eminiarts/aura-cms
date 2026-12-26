@@ -484,6 +484,12 @@ class Attachment extends Resource
         return Storage::disk($disk)->url($thumbnailUrl);
     }
 
+    /** Files are known by their name, in search as in the media library. */
+    public function title()
+    {
+        return $this->name ?: parent::title();
+    }
+
     /**
      * Distinct upload months ('YYYY-MM', newest first) for the date quick filter.
      *
