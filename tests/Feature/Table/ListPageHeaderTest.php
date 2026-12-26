@@ -3,6 +3,7 @@
 use Aura\Base\Facades\Aura;
 use Aura\Base\Livewire\Resource\Create;
 use Aura\Base\Livewire\Table\Table;
+use Aura\Base\Resources\Role;
 use Aura\Base\Resources\TeamInvitation;
 use Aura\Base\Tests\Resources\Post;
 use Illuminate\Support\Str;
