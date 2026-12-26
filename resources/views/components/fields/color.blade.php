@@ -39,9 +39,13 @@
             @endif
             isDisabled: {{ $field['field']->isDisabled($this->form, $field) ? 'true' : 'false' }},
             init() {
-                // Simple example, see optional options for more configuration.
+                // Pickr replaces its element. The page behind the browser's Back button already holds
+                // the replacement, so every start gets a new element.
+                const element = document.createElement('div');
+                this.$refs.colorPicker.replaceChildren(element);
+
                 const pickr = window.Pickr.create({
-                    el: this.$refs.colorPicker,
+                    el: element,
                     theme: 'nano', // or 'classic', or 'monolith'
 
                     swatches: [],
@@ -140,13 +144,7 @@
             },
         }"
     >
-        <div>
-            <input
-                x-ref="colorPicker"
-                type="text"
-                class="hidden"
-            />
-        </div>
+        <div x-ref="colorPicker"></div>
 
         <div class="ml-2">
             <x-aura::input.text :disabled="$field['field']->isDisabled($this->form, $field)" x-model="selectedColor" error="form.fields.{{ optional($field)['slug'] }}" :placeholder="\Aura\Base\Fields\Field::placeholderFor($field)" id="resource-field-{{ optional($field)['slug'] }}"></x-aura::input.text>
