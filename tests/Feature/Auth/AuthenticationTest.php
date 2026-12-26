@@ -6,6 +6,7 @@ use Aura\Base\Events\LoggedIn;
 use Aura\Base\Resources\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Support\Facades\Event;
+use Laravel\Fortify\LoginRateLimiter;
 
 beforeEach(function () {
     config(['aura.auth.registration' => true]);
@@ -15,7 +16,7 @@ describe('Login Screen', function () {
     test('login page renders successfully', function () {
         $this->get(route('login'))
             ->assertSuccessful()
-            ->assertSee('Login')
+            ->assertSee('Log in')
             ->assertSee('Email')
             ->assertSee('Password');
     });
@@ -25,7 +26,7 @@ describe('Login Screen', function () {
 
         $this->get(route('login'))
             ->assertSuccessful()
-            ->assertSee('Login');
+            ->assertSee('Log in');
     });
 
     test('login page shows remember me checkbox', function () {
@@ -182,6 +183,7 @@ describe('Rate Limiting', function () {
         ]);
 
         $this->assertAuthenticated();
+        expect(app(LoginRateLimiter::class)->attempts(request()))->toBe(0);
     });
 });
 

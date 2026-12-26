@@ -1,54 +1,54 @@
-{{-- Same look as a relation table on a record page: section title, sentence-case headings, hairlines, no card. --}}
 <div class="w-full" wire:key="user-teams-{{ $userId }}">
-    <div>
-        <h3 class="mb-3 aura-section-title">
-            {{ __('Team Memberships') }}
+    {{-- The form's card (fields/panel): title, table and the add row on the card's 8px inner gutter, so the
+         tab reads like the record's other tabs. --}}
+    <div class="aura-card">
+        <h3 class="px-2 mb-2 aura-section-title">
+            {{ __('Team memberships') }}
         </h3>
 
         @if (count($this->memberships))
             <div class="overflow-x-auto">
-                <table class="min-w-full text-sm text-left" wire:key="memberships-table">
-                    <thead>
-                        <tr class="border-b border-gray-200/80 dark:border-white/10">
-                            <x-aura::table.heading>{{ __('Team') }}</x-aura::table.heading>
-                            <x-aura::table.heading>{{ __('Role') }}</x-aura::table.heading>
-                            <x-aura::table.heading align="right">{{ __('Actions') }}</x-aura::table.heading>
+                <table class="w-full text-sm text-left" wire:key="memberships-table">
+                    <thead class="border-b border-gray-200 dark:border-white/10">
+                        <tr>
+                            <th class="px-2 py-2 aura-table-header">{{ __('Team') }}</th>
+                            <th class="px-2 py-2 aura-table-header">{{ __('Role') }}</th>
+                            <th class="px-2 py-2 text-right aura-table-header"><span class="sr-only">{{ __('Actions') }}</span></th>
                         </tr>
                     </thead>
-                    <tbody class="border-b divide-y divide-gray-200/60 border-gray-200/80 dark:divide-white/[0.06] dark:border-white/10">
+                    <tbody>
                         @foreach ($this->memberships as $membership)
-                            <tr wire:key="membership-{{ $membership['team_id'] }}">
-                                <td class="px-4 font-medium text-gray-900 aura-table-cell dark:text-white">
+                            <tr class="border-b border-gray-100 last:border-b-0 dark:border-white/[0.06]" wire:key="membership-{{ $membership['team_id'] }}">
+                                <td class="px-2 py-2 font-medium text-gray-900 dark:text-gray-100">
                                     {{ $membership['team_name'] }}
                                 </td>
-                                <td class="px-4 aura-table-cell">
+                                <td class="px-2 py-2">
                                     @if ($membership['can_manage'])
-                                        <div class="w-48">
-                                            <x-aura::input.select
-                                                size="sm"
-                                                :name="'role-'.$membership['team_id']"
-                                                :options="$membership['role_options']"
-                                                :aria-label="__('Role in :team', ['team' => $membership['team_name']])"
-                                                wire:model="roleSelections.{{ $membership['team_id'] }}"
-                                                wire:change="changeRole({{ $membership['team_id'] }})"
-                                                dusk="role-select-{{ $membership['team_id'] }}"
-                                            />
-                                        </div>
+                                        <select
+                                            wire:model="roleSelections.{{ $membership['team_id'] }}"
+                                            wire:change="changeRole({{ $membership['team_id'] }})"
+                                            dusk="role-select-{{ $membership['team_id'] }}"
+                                            class="text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600"
+                                        >
+                                            @foreach ($membership['role_options'] as $roleId => $roleName)
+                                                <option value="{{ $roleId }}">{{ $roleName }}</option>
+                                            @endforeach
+                                        </select>
                                     @else
                                         <span class="text-gray-700 dark:text-gray-300" dusk="role-readonly-{{ $membership['team_id'] }}">
                                             {{ $membership['role_name'] ?? '–' }}
                                         </span>
                                     @endif
                                 </td>
-                                <td class="px-4 text-right aura-table-cell">
+                                <td class="px-2 py-2 text-right">
                                     @if ($membership['can_manage'])
-                                        <x-aura::button.danger
-                                            size="sm"
+                                        <x-aura::button.transparent
                                             wire:click="detach({{ $membership['team_id'] }})"
                                             dusk="detach-{{ $membership['team_id'] }}"
+                                            class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300"
                                         >
                                             {{ __('Remove') }}
-                                        </x-aura::button.danger>
+                                        </x-aura::button.transparent>
                                     @endif
                                 </td>
                             </tr>
@@ -57,44 +57,46 @@
                 </table>
             </div>
         @else
-            <p class="text-sm text-gray-500 dark:text-gray-400" dusk="no-memberships">
+            <p class="px-2 text-sm text-gray-500 dark:text-gray-400" dusk="no-memberships">
                 {{ __('This user is not a member of any team.') }}
             </p>
         @endif
 
         @if (count($this->teamOptions))
-            <div class="mt-6" wire:key="attach-form">
+            <div class="px-2 pt-4 mt-4 border-t border-gray-200 dark:border-white/10" wire:key="attach-form">
                 <h4 class="mb-2 text-sm font-semibold text-gray-900 dark:text-gray-100">
                     {{ __('Add to a team') }}
                 </h4>
                 <div class="flex flex-wrap items-start gap-2">
-                    <div class="w-56">
-                        <x-aura::input.select
-                            name="attachTeamId"
-                            error="attachTeamId"
-                            :options="$this->teamOptions"
-                            :placeholder="__('Select a team')"
-                            :aria-label="__('Team')"
+                    <div>
+                        <select
                             wire:model.live="attachTeamId"
                             dusk="attach-team"
-                        />
+                            class="text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600"
+                        >
+                            <option value="">{{ __('Select a team') }}</option>
+                            @foreach ($this->teamOptions as $teamId => $teamName)
+                                <option value="{{ $teamId }}">{{ $teamName }}</option>
+                            @endforeach
+                        </select>
                         @error('attachTeamId')
-                            <p class="mt-1 text-sm aura-field-error" dusk="attach-team-error">{{ $message }}</p>
+                            <p class="mt-1 text-xs text-red-500" dusk="attach-team-error">{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <div class="w-56">
-                        <x-aura::input.select
-                            name="attachRoleId"
-                            error="attachRoleId"
-                            :options="$this->attachRoleOptions"
-                            :placeholder="__('Select a role')"
-                            :aria-label="__('Role')"
+                    <div>
+                        <select
                             wire:model="attachRoleId"
                             dusk="attach-role"
-                        />
+                            class="text-sm border-gray-300 rounded-md dark:bg-gray-700 dark:border-gray-600"
+                        >
+                            <option value="">{{ __('Select a role') }}</option>
+                            @foreach ($this->attachRoleOptions as $roleId => $roleName)
+                                <option value="{{ $roleId }}">{{ $roleName }}</option>
+                            @endforeach
+                        </select>
                         @error('attachRoleId')
-                            <p class="mt-1 text-sm aura-field-error" dusk="attach-role-error">{{ $message }}</p>
+                            <p class="mt-1 text-xs text-red-500" dusk="attach-role-error">{{ $message }}</p>
                         @enderror
                     </div>
 

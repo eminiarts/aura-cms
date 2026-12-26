@@ -16,7 +16,7 @@ trait ProfileFields
                 'global' => true,
             ],
             [
-                'name' => 'Personal Infos',
+                'name' => 'Personal information',
                 'type' => 'Aura\\Base\\Fields\\Panel',
                 'slug' => 'user-details',
                 'style' => [
@@ -43,6 +43,23 @@ trait ProfileFields
                     'width' => '100',
                 ],
             ],
+            // Account deletion closes the Details tab as its own section, not a tab of its own.
+            [
+                'name' => 'Delete account',
+                'type' => 'Aura\\Base\\Fields\\Panel',
+                'slug' => 'user-delete-panel',
+                'style' => [
+                    'width' => '100',
+                ],
+            ],
+            [
+                'name' => 'Delete account',
+                'type' => 'Aura\\Base\\Fields\\View',
+                'view' => 'aura::profile.delete-user-form',
+                'validation' => '',
+                'conditional_logic' => [],
+                'slug' => 'delete-account',
+            ],
             [
                 'type' => 'Aura\\Base\\Fields\\Tab',
                 'name' => 'Password',
@@ -50,7 +67,7 @@ trait ProfileFields
                 'global' => true,
             ],
             [
-                'name' => 'Change Password',
+                'name' => 'Change password',
                 'type' => 'Aura\\Base\\Fields\\Panel',
                 'slug' => 'user-details',
                 'style' => [
@@ -58,21 +75,21 @@ trait ProfileFields
                 ],
             ],
             [
-                'name' => 'Current Password',
+                'name' => 'Current password',
                 'type' => 'Aura\\Base\\Fields\\Password',
                 'validation' => ['required_with:form.fields.password', 'current_password'],
                 'slug' => 'current_password',
                 'on_index' => false,
             ],
             [
-                'name' => 'New Password',
+                'name' => 'New password',
                 'type' => 'Aura\\Base\\Fields\\Password',
                 'validation' => ['nullable', 'confirmed', Password::min(12)->mixedCase()->numbers()->symbols()->uncompromised()],
                 'slug' => 'password',
                 'on_index' => false,
             ],
             [
-                'name' => 'Confirm Password',
+                'name' => 'Confirm password',
                 'type' => 'Aura\\Base\\Fields\\Password',
                 'validation' => ['required_with:form.fields.password', 'same:form.fields.password'],
                 'slug' => 'password_confirmation',
@@ -80,12 +97,12 @@ trait ProfileFields
             ],
             [
                 'type' => 'Aura\\Base\\Fields\\Tab',
-                'name' => '2FA',
+                'name' => 'Two-factor',
                 'slug' => '2fa',
                 'global' => true,
             ],
             [
-                'name' => 'Two Factor Authentication',
+                'name' => 'Two-factor authentication',
                 'type' => 'Aura\\Base\\Fields\\Panel',
                 'slug' => 'user-2fa',
                 'style' => [
@@ -100,29 +117,6 @@ trait ProfileFields
                 'conditional_logic' => [],
                 'slug' => '2fa',
             ],
-            [
-                'type' => 'Aura\\Base\\Fields\\Tab',
-                'name' => 'Delete',
-                'slug' => 'delete-tab',
-                'global' => true,
-            ],
-            [
-                'name' => 'Delete Account',
-                'type' => 'Aura\\Base\\Fields\\Panel',
-                'slug' => 'user-delete-panel',
-                'style' => [
-                    'width' => '100',
-                ],
-            ],
-            [
-                'name' => '2FA',
-                'type' => 'Aura\\Base\\Fields\\View',
-                'view' => 'aura::profile.delete-user-form',
-                'validation' => '',
-                'conditional_logic' => [],
-                'slug' => '2fa',
-            ],
-
         ];
     }
 }

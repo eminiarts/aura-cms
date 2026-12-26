@@ -66,5 +66,5 @@
     @endforeach
 </div>
 <p class="mt-2 text-xs text-gray-400 dark:text-gray-500">
-    {{ __('On a resource index the widgets sit in widgets/index, spaced by --aura-layout-gap (.aura-layout-row, .aura-widget-grid). Sparklines run to the card edge with .aura-card-bleed, which pulls them out by --aura-panel-padding at every density.') }}
+    {{ __('On a resource index the widgets sit in widgets/index, spaced by --aura-layout-gap (.aura-widget-grid). Sparklines run to the card edge with .aura-card-bleed, which pulls them out by --aura-panel-padding at every density.') }}
 </p>

@@ -15,6 +15,11 @@ module.exports = {
     // darkMode: 'class',
     darkMode: 'selector',
 
+    // hover: variants only apply on devices that can hover, so a tap on a phone does not leave a stuck hover fill.
+    future: {
+        hoverOnlyWhenSupported: true,
+    },
+
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './vendor/laravel/jetstream/**/*.blade.php',
@@ -57,6 +62,9 @@ module.exports = {
                     danger: withOpacityValue('--aura-color-danger'),
                     white: withOpacityValue('--aura-color-white'),
                     black: withOpacityValue('--aura-color-black'),
+                    // Surface outline and inner divider (app.css :root), already carrying their alpha.
+                    edge: 'var(--aura-edge)',
+                    hairline: 'var(--aura-hairline)',
                 },
                 sidebar: {
                     'bg' : withOpacityValue('--sidebar-bg'),
@@ -102,8 +110,15 @@ module.exports = {
             fontSize: {
                 '2xs': '0.67rem',
             },
+            // The theme radii (Settings > Corner radius): rounded-panel for surfaces, rounded-control for controls.
+            borderRadius: {
+                panel: 'var(--aura-panel-radius, 0.5rem)',
+                control: 'var(--aura-control-radius, 0.375rem)',
+            },
             boxShadow: {
                 'xs': '0px 1px 2px rgba(0, 8, 24, 0.05)',
+                // Solid buttons: a 1px inner highlight on top plus a hairline drop shadow.
+                'button': 'inset 0 1px 0 0 rgba(255, 255, 255, 0.14), 0px 1px 2px rgba(0, 8, 24, 0.08)',
             },
             spacing: {
                 '4.5': '1.125rem',
@@ -118,6 +133,8 @@ module.exports = {
         // does not open with one row highlighted.
         function ({ addVariant }) {
             addVariant('row-hover', ':root:not(.aura-pointer-still) &:hover');
+            // group-row-hover: the same guard for overlays inside a hovered .group (media tiles).
+            addVariant('group-row-hover', '@media (hover: hover) { :root:not(.aura-pointer-still) :merge(.group):hover & }');
         },
     ],
 };

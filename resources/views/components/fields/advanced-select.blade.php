@@ -370,29 +370,30 @@
         @click.away="closeListbox()">
 
         <div class="relative p-0 w-full bg-transparent border-0 aura-input">
-            <label class="sr-only">{{ __('Select Entry') }}</label>
+            <label class="sr-only">{{ __('Select entry') }}</label>
+            {{-- Same trigger as the other selects (BelongsTo, Select): 36px, hairline ring, chevron; chips wrap and grow it. --}}
             <button type="button"
-                class="aura-field aura-control-min-base relative flex items-center justify-between w-full px-3 py-px text-sm appearance-none"
+                class="aura-touch-control flex relative justify-between items-center py-1 pr-9 pl-3 w-full min-h-9 text-base text-left text-gray-900 bg-white rounded-lg ring-1 shadow-xs transition duration-150 appearance-none sm:text-sm ring-gray-950/10 hover:ring-gray-950/20 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-950/40 dark:text-gray-100 dark:ring-white/15 dark:hover:ring-white/25"
                 x-ref="listboxButton" @click="toggleListbox">
 
                 <div class="flex items-center w-full">
                     <!-- Placeholder text on the left -->
                     <template x-if="!value || value.length === 0">
-                        <span class="block text-sm truncate aura-field-placeholder">{{ __('Select Entry') }}</span>
+                        <span class="block text-gray-400 truncate dark:text-gray-500">{{ __('Select entry') }}</span>
                     </template>
 
                     <!-- Selected items -->
                     <template x-if="value && value.length > 0 && !multiple">
-                        <span class="block text-sm truncate" x-html="selectedItemMarkup(value[0]).title || selectedItemMarkup(value[0])"></span>
+                        <span class="block truncate" x-html="selectedItemMarkup(value[0]).title || selectedItemMarkup(value[0])"></span>
                     </template>
 
                     <template x-if="value && value.length > 0 && multiple">
-                        <div class="flex flex-wrap items-center pt-0" @mousemove.prevent="moveItem($event)"
+                        <div class="flex flex-wrap items-center -mb-1" @mousemove.prevent="moveItem($event)"
                             @mouseup.prevent="stopDragging()" x-ref="selectedItemsContainer">
                             <template x-for="(item, index) in value" :key="item">
                                 {{-- <pre x-html="'item: ' + item + ', selected: ' + selectedItemMarkup(item)"></pre> --}}
 
-                                <div class="inline-flex gap-1 items-center py-0.5 pr-2 pl-1 my-0.5 mr-2 text-xs font-medium leading-4 rounded-full aura-chip-primary draggable-selectmany-item"
+                                <div class="inline-flex gap-1 items-center py-0.5 pr-2 pl-1 mr-2 mb-1 text-xs font-medium leading-4 rounded-full bg-primary-100 text-primary-800 draggable-selectmany-item"
                                     :data-id="item" @mousedown.prevent="startDragging(index, $event)"
                                     :class="{ 'shadow-item': index == dragIndex }">
 
@@ -410,7 +411,7 @@
                                     <!-- Small x svg -->
                                     <svg @mousedown.prevent="value = value.filter(i => i !== item)"
                                         @click.stop.prevent="value = value.filter(i => i !== item)"
-                                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 cursor-pointer aura-chip-remove">
+                                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 cursor-pointer text-primary-300">
                                         <path fill-rule="evenodd"
                                             d="M5.293 5.293a1 1 0 011.414 0L10 8.586l3.293-3.293a1 1 0 111.414 1.414L11.414 10l3.293 3.293a1 1 0 01-1.414 1.414L10 11.414l-3.293 3.293a1 1 0 01-1.414-1.414L8.586 10 5.293 6.707a1 1 0 010-1.414z"
                                             clip-rule="evenodd" />
@@ -419,7 +420,7 @@
                             </template>
 
                             <div x-show="dragging"
-                                class="inline-flex gap-1 items-center px-2 py-0.5 mr-2 mb-2 text-xs font-medium leading-4 rounded-full aura-chip-primary dragging-item"
+                                class="inline-flex gap-1 items-center px-2 py-0.5 mr-2 mb-2 text-xs font-medium leading-4 rounded-full bg-primary-100 text-primary-800 dragging-item"
                                 x-ref="draggingItem">
                                 <template x-if="value[dragIndex] && selectedItemMarkup(value[dragIndex]) && selectedItemMarkup(value[dragIndex]).view_selected" :key="item">
                                     <span x-html="selectedItemMarkup(value[dragIndex]).view_selected"></span>
@@ -430,7 +431,7 @@
 
                                 <!-- Small x svg -->
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
-                                    class="-mr-1 w-4 h-4 cursor-pointer aura-chip-remove">
+                                    class="-mr-1 w-4 h-4 cursor-pointer text-primary-300">
                                     <path fill-rule="evenodd"
                                         d="M5.293 5.293a1 1 0 011.414 0L10 8.586l3.293-3.293a1 1 0 111.414 1.414L11.414 10l3.293 3.293a1 1 0 01-1.414 1.414L10 11.414l-3.293 3.293a1 1 0 01-1.414-1.414L8.586 10 5.293 6.707a1 1 0 010-1.414z"
                                         clip-rule="evenodd" />
@@ -440,32 +441,36 @@
 
                     </template>
 
-                    <x-aura::input.indicator />
+                    <div class="flex absolute inset-y-0 right-0 items-center pr-3 pointer-events-none shrink-0" aria-hidden="true">
+                        <x-aura::icon.caret direction="down" class="text-gray-500 size-4 dark:text-gray-400" />
+                    </div>
                 </div>
             </button>
 
             <template x-if="showListbox">
                 <ul x-ref="listbox" x-transition.origin.top x-cloak
-                    class="overflow-y-auto absolute left-0 z-10 p-1 mt-2 w-full max-h-96 bg-white aura-radius-panel ring-1 shadow-lg origin-top outline-none ring-gray-950/10 dark:bg-gray-800 dark:ring-white/10">
+                    class="overflow-y-auto absolute left-0 z-10 mt-2 w-full max-h-96 bg-white rounded-md border divide-y shadow-md origin-top outline-none divide-gray-500/30 border-gray-500/30 dark:border-gray-700 dark:bg-gray-900 dark:divide-gray-700">
                     <template x-if="searchable">
-                        <li class="pb-1">
-                            <input x-model.debounce.500ms="search" autofocus x-ref="searchField"
-                                class="block px-3 w-full text-sm border-0 aura-field aura-control-sm focus:outline-none"
-                                placeholder="{{ __('Search...')}}">
+                        <li class="border-none">
+                            <div>
+                                <input x-model.debounce.500ms="search" autofocus x-ref="searchField"
+                                    class="px-4 py-2.5 w-full placeholder-gray-500 text-gray-900 border-none focus:ring-primary-600 focus:outline-none"
+                                    placeholder="{{ __('Search…')}}">
+                            </div>
                         </li>
                     </template>
 
                     <template x-if="loading">
-                        <li role="status" class="px-3 py-2 text-sm text-gray-500 dark:text-gray-400">{{ __('Loading...') }}</li>
+                        <li role="status" class="px-4 py-3 text-sm text-gray-500">{{ __('Loading…') }}</li>
                     </template>
                     <template x-if="loadError">
-                        <li class="px-3 py-2 text-sm">
+                        <li class="px-4 py-3 text-sm">
                             <span role="alert">{{ __('Unable to load options.') }}</span>
                             <button type="button" @click="fetchApi()" class="underline">{{ __('Retry') }}</button>
                         </li>
                     </template>
                     <template x-if="!loading && !loadError && filteredItems.length === 0">
-                        <li class="px-3 py-2 text-sm text-gray-500 dark:text-gray-400">{{ __('No results found.') }}</li>
+                        <li class="px-4 py-3 text-sm text-gray-500">{{ __('No results found.') }}</li>
                     </template>
                     <template x-if="!loading">
                         <template x-for="item in filteredItems" :key="item.id">
@@ -473,11 +478,11 @@
                                 :class="{
                                     'dark:bg-primary-500/20 dark:hover:bg-primary-500/30 dark:focus:bg-primary-500/30 bg-primary-50 hover:bg-primary-100 focus:outline-none': isSelected(
                                         item),
-                                    'hover:bg-gray-100 focus:bg-gray-100 focus:outline-none dark:hover:bg-white/5 dark:focus:bg-white/5':
+                                    'dark:bg-gray-900 dark:hover:bg-gray-800 dark:focus:bg-gray-800 bg-white hover:bg-gray-50 focus:bg-gray-100 focus:outline-none':
                                         !isSelected(item),
                                     'opacity-50 cursor-not-allowed': isDisabled(item),
                                 }"
-                                class="flex gap-2 justify-between items-center px-3 py-2 w-full text-sm aura-dropdown-item transition-colors duration-150 cursor-pointer"
+                                class="flex gap-2 justify-between items-center px-4 py-2 w-full text-sm transition-colors cursor-pointer focus:ring-primary-600"
                                 tabindex="0" role="option" @click="selectItem(item)"
                                 @keydown.enter.stop.prevent="selectItem(item)"
                                 @keydown.space.stop.prevent="selectItem(item)">
@@ -497,7 +502,7 @@
                     </template>
                     <template x-if="api && hasMore && !loading && !loadError">
                         <li>
-                            <button type="button" @click="fetchApi(true)" class="px-3 py-2 w-full text-sm aura-dropdown-item text-primary-600 hover:bg-gray-100 dark:text-primary-400 dark:hover:bg-white/5">{{ __('Load more') }}</button>
+                            <button type="button" @click="fetchApi(true)" class="px-4 py-3 w-full text-sm text-primary-600">{{ __('Load more') }}</button>
                         </li>
                     </template>
                 </ul>

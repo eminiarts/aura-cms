@@ -94,7 +94,7 @@ describe('header settings', function () {
         $component = livewire(Table::class, ['model' => $this->post, 'settings' => ['header' => true]]);
 
         expect($component->settings)->toHaveKey('header', true);
-        $component->assertSeeHtml('<h1 class="aura-page-title">');
+        $component->assertSeeHtml('<h1 class="aura-page-title">')->assertSee('Posts');
         $component->assertSeeHtml('href="'.url('/admin/post/create').'"');
     });
 
@@ -371,7 +371,7 @@ describe('title settings', function () {
         $component = livewire(Table::class, ['model' => $this->post, 'settings' => ['title' => true]]);
 
         expect($component->settings)->toHaveKey('title', true);
-        $component->assertSeeHtml('<h1 class="aura-page-title">');
+        $component->assertSeeHtml('<h1 class="aura-page-title">')->assertSee('Posts');
     });
 
     test('title can be disabled', function () {

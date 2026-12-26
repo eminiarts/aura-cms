@@ -2,7 +2,7 @@
 
 Aura has separate commands for upgrading the package schema, moving data between storage models, and generating or synchronizing custom-table migrations.
 
-This page follows the current main branch's 1.0 baseline. The public `v1.0.0-beta.4` package predates some of the current command safeguards. Check the version installed in your application before applying the examples.
+This page covers the 1.0 baseline. Check the version installed in your application before applying the examples.
 
 Make a complete database backup and back up resource files before using a command that edits PHP or drops columns. Review the generated migration and the target schema on a staging copy before changing an application with data.
 

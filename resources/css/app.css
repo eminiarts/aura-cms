@@ -46,6 +46,81 @@
     }
 }
 
+/* Numbers line up in tables, stats and amounts everywhere. The bundled Inter applies tnum to the
+   figures only (see public/inter.css), so hyphens and periods in domains keep their normal width. */
+body {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Type scale. Page title > section title > body > meta. Weight 600 is
+   reserved for titles and the leading table column, 500 for labels,
+   buttons and nav, 400 for everything else. */
+.aura-page-title {
+    @apply text-2xl text-gray-900 dark:text-white;
+    font-weight: 650;
+    letter-spacing: -0.022em;
+}
+
+/* Stat value (dashboard cards): 28px, 600, tabular. Color stays on the element so a calm card can mute it. */
+.aura-stat-value {
+    @apply text-[1.75rem] font-semibold leading-none tabular-nums;
+    letter-spacing: var(--aura-tracking-display);
+}
+
+/* Display tracking for Inter at 24 to 30px. Inter's own metric lands at -0.02em there; Tailwind's
+   tracking-tight (-0.025em) pinches the round letters. Applies to page titles, stat values, fact numbers. */
+:root {
+    --aura-tracking-display: -0.02em;
+
+    /* Edges. --aura-edge outlines a surface (cards, tiles, record cards), --aura-hairline divides
+       inside one (table rows, section rules). Both derive from the gray palette's darkest step. */
+    --aura-edge: rgb(var(--gray-950) / 0.12);
+    --aura-hairline: rgb(var(--gray-950) / 0.08);
+
+    /* The mark: one leg of the wordmark's Λ, a 3px bar whose ends are cut at 60 degrees. It says
+       "here" (active nav item, selected row) and is the one shape that carries primary on its own. */
+    --aura-mark-clip: polygon(0 5.2px, 100% 0, 100% calc(100% - 5.2px), 0 100%);
+    /* The same leg lying down (3px tall, ends cut at 60 degrees): under the current page number. */
+    --aura-mark-clip-x: polygon(5.2px 0, 100% 0, calc(100% - 5.2px) 100%, 0 100%);
+}
+
+.dark {
+    --aura-edge: rgb(255 255 255 / 0.12);
+    --aura-hairline: rgb(255 255 255 / 0.08);
+}
+
+.aura-mark {
+    width: 3px;
+    clip-path: var(--aura-mark-clip);
+}
+
+.aura-mark-x {
+    height: 3px;
+    clip-path: var(--aura-mark-clip-x);
+}
+
+/* A number's unit ("CHF" in "CHF 84,500", "%" in "12%") sits a step smaller and quieter than the figure. */
+.aura-num-unit {
+    @apply font-normal text-gray-500 dark:text-gray-400;
+    font-size: 0.85em;
+    letter-spacing: 0;
+}
+
+/* Controls (inputs, selects, textareas, icon buttons drawn with rounded-lg) take the control radius
+   from Settings > Corner radius, like .aura-button. Element plus class, so an app's own .rounded-lg,
+   loaded after Aura's CSS, does not undo it. */
+:is(input, select, textarea, button).rounded-lg {
+    border-radius: var(--aura-control-radius, 0.375rem);
+}
+
+/* Form controls (input, native select, select and relation triggers) are 36px on desktop and 44px
+   touch targets on phones. min-height wins over their h-9, and the xs size does not carry the hook. */
+@media (max-width: 639px) {
+    .aura-touch-control {
+        min-height: 2.75rem;
+    }
+}
+
 /*
  * Token-driven properties: each one is set by exactly one rule below and never by a utility class
  * in the markup. The doubled class (specificity 0,2,0) keeps the token ahead of equal-specificity
@@ -54,12 +129,12 @@
  */
 .aura-card.aura-card {
     padding: var(--aura-panel-padding, 1.25rem);
-    border-radius: var(--aura-panel-radius, 0.75rem);
+    border-radius: var(--aura-panel-radius, 0.5rem);
 }
 
 .aura-card-small.aura-card-small {
     padding: var(--aura-panel-small-padding, 0.5rem);
-    border-radius: var(--aura-control-radius, 0.5rem);
+    border-radius: var(--aura-control-radius, 0.375rem);
 }
 
 .aura-button.aura-button,
@@ -75,7 +150,7 @@
 .aura-sidebar-team-switcher.aura-sidebar-team-switcher,
 .aura-sidebar-dropdown-container-expanded.aura-sidebar-dropdown-container-expanded,
 .aura-radius-control.aura-radius-control {
-    border-radius: var(--aura-control-radius, 0.5rem);
+    border-radius: var(--aura-control-radius, 0.375rem);
 }
 
 /*
@@ -84,7 +159,7 @@
  * chips that are not pills) take .aura-radius-control instead. Pills and avatars stay round.
  */
 .aura-radius-panel.aura-radius-panel {
-    border-radius: var(--aura-panel-radius, 0.75rem);
+    border-radius: var(--aura-panel-radius, 0.5rem);
 }
 
 /*
@@ -92,7 +167,7 @@
  * 4px, so "square" gives 0 and "rounded" does not turn a checkbox into a circle. Radios stay round.
  */
 .aura-radius-small.aura-radius-small {
-    border-radius: min(var(--aura-control-radius, 0.5rem), 0.25rem);
+    border-radius: min(var(--aura-control-radius, 0.375rem), 0.25rem);
 }
 
 /*
@@ -113,48 +188,28 @@
  * radius, the items inside it a radius 2px smaller so the corners stay concentric.
  */
 .aura-segmented.aura-segmented {
-    border-radius: var(--aura-control-radius, 0.5rem);
+    border-radius: var(--aura-control-radius, 0.375rem);
 }
 .aura-segmented-item.aura-segmented-item {
-    border-radius: max(0px, calc(var(--aura-control-radius, 0.5rem) - 0.125rem));
+    border-radius: max(0px, calc(var(--aura-control-radius, 0.375rem) - 0.125rem));
 }
 
 /* Items inside a dropdown panel (p-1): 4px less than the panel radius, so the corners stay concentric. */
 .aura-dropdown-item.aura-dropdown-item {
-    border-radius: max(0px, calc(var(--aura-panel-radius, 0.75rem) - 0.25rem));
+    border-radius: max(0px, calc(var(--aura-panel-radius, 0.5rem) - 0.25rem));
 }
 
 /* The modal is a bottom sheet on phones (top corners only) and a centred panel from sm on. */
 .aura-modal-panel.aura-modal-panel {
-    border-radius: var(--aura-panel-radius, 0.75rem) var(--aura-panel-radius, 0.75rem) 0 0;
+    border-radius: var(--aura-panel-radius, 0.5rem) var(--aura-panel-radius, 0.5rem) 0 0;
 }
 @media (min-width: 640px) {
     .aura-modal-panel.aura-modal-panel {
-        border-radius: var(--aura-panel-radius, 0.75rem);
+        border-radius: var(--aura-panel-radius, 0.5rem);
     }
 }
 
-/*
- * Layout gutters: a row of panels, fields or widgets whose items set their own percentage width
- * (the field "width" style). Each item is padded by half the layout gap and the row pulls itself
- * out by the same amount, so 50% + 50% still fits, neighbours sit --aura-layout-gap apart and the
- * outer content edges line up with the page title. Rows nest: fields inside a panel use the same
- * gutter, so they start exactly at the panel padding.
- */
-.aura-layout-row.aura-layout-row {
-    margin-left: calc(var(--aura-layout-gap, 1.5rem) / -2);
-    margin-right: calc(var(--aura-layout-gap, 1.5rem) / -2);
-    width: calc(100% + var(--aura-layout-gap, 1.5rem));
-}
-.aura-layout-cell.aura-layout-cell {
-    padding-left: calc(var(--aura-layout-gap, 1.5rem) / 2);
-    padding-right: calc(var(--aura-layout-gap, 1.5rem) / 2);
-}
-
-/* Space below a panel (Panel field) and between rows of widgets. */
-.aura-layout-panel.aura-layout-panel {
-    margin-bottom: var(--aura-layout-gap, 1.5rem);
-}
+/* Space between and below rows of widgets. */
 .aura-widget-grid.aura-widget-grid {
     row-gap: var(--aura-layout-gap, 1.5rem);
     margin-bottom: var(--aura-layout-gap, 1.5rem);
@@ -182,13 +237,13 @@
 .aura-group-section.aura-group-section {
     padding: var(--aura-panel-padding, 1.25rem);
     margin-bottom: var(--aura-section-gap, 1rem);
-    border-radius: var(--aura-panel-radius, 0.75rem);
+    border-radius: var(--aura-panel-radius, 0.5rem);
 }
 
 /* The login card: panel radius, 1.5x the panel padding on phones and 2x from the sm breakpoint on. */
 .aura-login-card.aura-login-card {
     padding: calc(var(--aura-panel-padding, 1.25rem) * 1.5);
-    border-radius: var(--aura-panel-radius, 0.75rem);
+    border-radius: var(--aura-panel-radius, 0.5rem);
 }
 @media (min-width: 640px) {
     .aura-login-card.aura-login-card {
@@ -270,19 +325,19 @@
  * than a body row. Horizontal padding stays in the markup.
  */
 .aura-table-cell.aura-table-cell {
-    padding-top: var(--aura-table-cell-padding-y, 0.75rem);
-    padding-bottom: var(--aura-table-cell-padding-y, 0.75rem);
+    padding-top: var(--aura-table-cell-padding-y, 0.625rem);
+    padding-bottom: var(--aura-table-cell-padding-y, 0.625rem);
 }
 .aura-table-heading-cell.aura-table-heading-cell {
-    padding-top: max(0px, calc(var(--aura-table-cell-padding-y, 0.75rem) - 0.125rem));
-    padding-bottom: max(0px, calc(var(--aura-table-cell-padding-y, 0.75rem) - 0.125rem));
+    padding-top: max(0px, calc(var(--aura-table-cell-padding-y, 0.625rem) - 0.125rem));
+    padding-bottom: max(0px, calc(var(--aura-table-cell-padding-y, 0.625rem) - 0.125rem));
 }
 
 /* Color field swatch (Pickr renders the button): a square base control beside the input. */
 .pickr .pcr-button.pcr-button {
     width: var(--aura-control-height, 2.25rem);
     height: var(--aura-control-height, 2.25rem);
-    border-radius: var(--aura-control-radius, 0.5rem);
+    border-radius: var(--aura-control-radius, 0.375rem);
 }
 .pickr .pcr-button.pcr-button::before,
 .pickr .pcr-button.pcr-button::after {
@@ -547,52 +602,12 @@
     @apply bg-red-500/10 text-red-300 ring-red-500/25;
 }
 
-
-.aura-card {
-    @apply bg-white shadow-sm ring-1 ring-gray-950/10;
+/* Group field, variant "section": the framed sub-panel on the Settings page. */
+.aura-group-section {
+    @apply border-gray-200/80 bg-gray-50/60;
 }
-
-.dark .aura-card {
-    @apply bg-gray-800 ring-white/10;
-}
-
-.aura-card-small {
-    @apply bg-white shadow-sm ring-1 ring-gray-950/10;
-}
-.dark .aura-card-small {
-    @apply bg-gray-800 ring-white/10;
-}
-
-/* ------------------------------------------------------------------------
-   Tables (ported from the CRM demo, feature/ui-climb)
-   ------------------------------------------------------------------------ */
-
-/* Display tracking for page titles at 24px. */
-:root {
-    --aura-tracking-display: -0.02em;
-}
-
-/* Page title with its record count ("Contacts 17"). */
-.aura-page-title {
-    @apply text-2xl font-semibold text-gray-900 dark:text-white;
-    letter-spacing: var(--aura-tracking-display);
-}
-
-.aura-page-count {
-    @apply ml-2 text-lg font-normal text-gray-500 dark:text-gray-400;
-}
-
-/* Relation tables on a record page: section title with its row count. */
-.aura-section-title {
-    @apply text-sm font-semibold text-gray-900 dark:text-white;
-}
-
-.aura-section-count {
-    @apply ml-1.5 text-sm font-normal text-gray-500 dark:text-gray-400;
-}
-
-.aura-meta {
-    @apply text-xs text-gray-500 dark:text-gray-400;
+.dark .aura-group-section {
+    @apply border-gray-700/80 bg-gray-900/40;
 }
 
 /* Toolbar button label (Columns, Filters): visually hidden on phones, where the
@@ -613,19 +628,276 @@
     }
 }
 
-/* Column headings: sentence case, 12px, with the column-type mark in front. */
-.aura-table-header {
-    @apply text-xs font-medium text-gray-500 dark:text-gray-400;
+/* Auth pages (layout/login): the inputs and the submit button share one 40px height; phones keep the
+   44px touch minimum above. The local "Log in as admin" shortcut stays smaller on purpose. */
+.aura-auth .aura-touch-control,
+.aura-auth .aura-button:not(.login-as-admin) {
+    height: 2.5rem;
 }
 
-/* Relation value (BelongsTo): the related record's 20px avatar and its title
-   as plain text, underlined on hover. */
+/* Native selects keep @tailwindcss/forms' size but draw the caret (icon/caret, down).
+   Zero added specificity, so bg-none and list boxes ([multiple], [size]) keep theirs. */
+select:where(:not([multiple], [size]:not([size="1"]))) {
+    /* The glyph's right end 16px from the edge, where the custom selects' 16px caret box (12px in) ends it. */
+    background-position: right 0.5625rem center;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='-4 -4 24 24'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M4 6C4 6 6.946 10 8 10C9.054 10 12 6 12 6'/%3e%3c/svg%3e");
+}
+
+/* Dark surfaces: the caret in gray-400, like the other functional icons there. */
+:where(.dark) select:where(:not([multiple], [size]:not([size="1"]))) {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='-4 -4 24 24'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M4 6C4 6 6.946 10 8 10C9.054 10 12 6 12 6'/%3e%3c/svg%3e");
+}
+
+.aura-eyebrow {
+    @apply text-[0.8125rem] leading-5 font-medium text-gray-500 dark:text-gray-300;
+}
+
+/* 16px/24px: a step under the 24px page title, a step over the 14px body. */
+.aura-section-title {
+    @apply text-base/6 font-semibold text-gray-900 dark:text-white;
+}
+
+.aura-body {
+    @apply text-sm text-gray-700 dark:text-gray-300;
+}
+
+.aura-meta {
+    @apply text-xs text-gray-500 dark:text-gray-300;
+}
+
+.aura-table-header {
+    @apply text-[0.8125rem] leading-5 font-medium text-gray-600 dark:text-gray-300;
+}
+
+/* Section count next to a section title ("Contacts 12"). */
+.aura-section-count {
+    @apply ml-1.5 text-sm font-normal tabular-nums text-gray-500 dark:text-gray-400;
+}
+
+/* Record count next to the page title ("Companies 14"), the page-level twin of the section count. */
+.aura-page-count {
+    @apply ml-2 text-lg font-normal tabular-nums text-gray-500 dark:text-gray-400;
+}
+
+/* Values on one line joined with " · ", wrapping only when they do not fit. Every item carries its dot
+   in front; the list is pulled 12px left inside a clipping box, so the dot of whichever item starts a
+   line falls outside and only the dots between values show. A value longer than the line truncates. */
+.aura-dot-list {
+    @apply flex flex-wrap;
+    margin-left: -0.75rem;
+    clip-path: inset(-0.25rem -0.25rem -0.25rem 0.75rem);
+}
+
+.aura-dot-list-item {
+    @apply flex h-5 min-w-0 max-w-full items-center whitespace-nowrap;
+}
+
+/* An item that takes a whole line (a relation chip or a tag in a phone row): it starts a line, so its dot
+   is clipped, and the next item starts the line after it. */
+.aura-dot-list-item.aura-dot-list-item-line {
+    flex-basis: 100%;
+}
+
+.aura-dot-list-item::before {
+    content: "·";
+    @apply w-3 shrink-0 text-center text-gray-400 dark:text-gray-500;
+}
+
+/* A list page's create button (table/create-button): "New company" while it fits beside the title, "New"
+   only when the full label would wrap the title. Both copies share one grid cell. The full one sits on a
+   one-line wrapping row behind a zero-width first item, so when it does not fit it wraps onto the second
+   line, which the row clips; the short copy under it then shows. The row contributes no size of its own
+   (zero width and height, cancelled padding), so the cell is as narrow as "New" allows and as wide as the
+   title leaves. The 4px padding keeps the focus ring inside the clip. */
+.aura-create-fit {
+    display: grid;
+    justify-items: end;
+    align-items: center;
+}
+
+.aura-create-fit > * {
+    grid-area: 1 / 1;
+}
+
+.aura-create-fit-full {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-content: flex-start;
+    /* The first line can be as short as the empty marker, so the gap alone must push line two out of the clip. */
+    row-gap: 10rem;
+    justify-self: stretch;
+    align-self: start;
+    width: 0;
+    min-width: calc(100% + 0.5rem);
+    height: 0;
+    min-height: calc(100% + 0.5rem);
+    margin: -0.25rem;
+    padding: 0.25rem;
+    overflow: hidden;
+}
+
+.aura-create-fit-full::before {
+    content: "";
+    width: 0;
+}
+
+/* Tag family. One 22px chip for every inline enum value: neutral (.aura-tag,
+   option values) and status (.aura-tag-status, tinted with a dot; the tint
+   comes from the option's own color classes). Same height, radius, 12px medium
+   text and padding. Fill and text sit in :where() so a status option's utility
+   classes override them. A relation is a chip of its own (.aura-record-link).
+   Used from PHP display() methods too, so it lives in CSS (src/Fields is
+   outside the content globs). */
+.aura-tag {
+    @apply inline-flex max-w-full items-center gap-1.5 whitespace-nowrap px-1.5 text-xs font-medium leading-none ring-1 ring-inset;
+    height: 1.375rem;
+    border-radius: calc(var(--aura-control-radius, 0.375rem) * 0.75);
+}
+
+:where(.aura-tag) {
+    @apply bg-gray-950/[0.05] text-gray-700;
+}
+
+:where(.dark .aura-tag) {
+    @apply bg-white/[0.07] text-gray-300;
+}
+
+/* Ring colors carry real specificity (a class plus :not()), not :where(): an app's own Tailwind build
+   loads after Aura's and resets --tw-ring-color on every element (*, ::before, ::after) to its blue
+   default, which beats any zero-specificity rule. An option that names its own ring utility (any class
+   containing "ring-") keeps it: these rules skip such tags.
+   Neutral tags get a hairline gray ring. Tinted tags get the option's own hue at -600/20% (dark:
+   -400/30%), keyed on the text color class the option already names, so a yellow state gets a yellow
+   ring where a mix of its brown -800 text read gray; other text colors fall back to their own color
+   at 22%. Status options use -100/-800 with a dot; Select options use the quieter -50/-700 without a
+   dot, so a category reads lighter than a state. */
+.aura-tag:not([class*='ring-']) {
+    @apply ring-gray-950/[0.06];
+}
+
+.dark .aura-tag:not([class*='ring-']) {
+    @apply ring-white/10;
+}
+
+.aura-tag-status:not([class*='ring-']) {
+    --tw-ring-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.dark .aura-tag-status:not([class*='ring-']) {
+    --tw-ring-color: color-mix(in srgb, currentColor 30%, transparent);
+}
+
+.aura-tag-status:not([class*='ring-']):where(.text-primary-600, .text-primary-700, .text-primary-800) { @apply ring-primary-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-gray-600, .text-gray-700, .text-gray-800) { @apply ring-gray-500/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-red-600, .text-red-700, .text-red-800) { @apply ring-red-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-orange-600, .text-orange-700, .text-orange-800) { @apply ring-orange-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-amber-600, .text-amber-700, .text-amber-800) { @apply ring-amber-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-yellow-600, .text-yellow-700, .text-yellow-800) { @apply ring-yellow-600/25; }
+.aura-tag-status:not([class*='ring-']):where(.text-lime-600, .text-lime-700, .text-lime-800) { @apply ring-lime-600/25; }
+.aura-tag-status:not([class*='ring-']):where(.text-green-600, .text-green-700, .text-green-800) { @apply ring-green-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-emerald-600, .text-emerald-700, .text-emerald-800) { @apply ring-emerald-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-teal-600, .text-teal-700, .text-teal-800) { @apply ring-teal-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-cyan-600, .text-cyan-700, .text-cyan-800) { @apply ring-cyan-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-sky-600, .text-sky-700, .text-sky-800) { @apply ring-sky-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-blue-600, .text-blue-700, .text-blue-800) { @apply ring-blue-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-indigo-600, .text-indigo-700, .text-indigo-800) { @apply ring-indigo-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-violet-600, .text-violet-700, .text-violet-800) { @apply ring-violet-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-purple-600, .text-purple-700, .text-purple-800) { @apply ring-purple-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-fuchsia-600, .text-fuchsia-700, .text-fuchsia-800) { @apply ring-fuchsia-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-pink-600, .text-pink-700, .text-pink-800) { @apply ring-pink-600/20; }
+.aura-tag-status:not([class*='ring-']):where(.text-rose-600, .text-rose-700, .text-rose-800) { @apply ring-rose-600/20; }
+
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-primary-300, .dark\:text-primary-400) { @apply ring-primary-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-gray-300, .dark\:text-gray-400) { @apply ring-gray-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-red-300, .dark\:text-red-400) { @apply ring-red-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-orange-300, .dark\:text-orange-400) { @apply ring-orange-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-amber-300, .dark\:text-amber-400) { @apply ring-amber-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-yellow-300, .dark\:text-yellow-400) { @apply ring-yellow-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-lime-300, .dark\:text-lime-400) { @apply ring-lime-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-green-300, .dark\:text-green-400) { @apply ring-green-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-emerald-300, .dark\:text-emerald-400) { @apply ring-emerald-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-teal-300, .dark\:text-teal-400) { @apply ring-teal-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-cyan-300, .dark\:text-cyan-400) { @apply ring-cyan-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-sky-300, .dark\:text-sky-400) { @apply ring-sky-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-blue-300, .dark\:text-blue-400) { @apply ring-blue-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-indigo-300, .dark\:text-indigo-400) { @apply ring-indigo-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-violet-300, .dark\:text-violet-400) { @apply ring-violet-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-purple-300, .dark\:text-purple-400) { @apply ring-purple-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-fuchsia-300, .dark\:text-fuchsia-400) { @apply ring-fuchsia-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-pink-300, .dark\:text-pink-400) { @apply ring-pink-400/30; }
+.dark .aura-tag-status:not([class*='ring-']):where(.dark\:text-rose-300, .dark\:text-rose-400) { @apply ring-rose-400/30; }
+
+/* Inline code chip for a path or command inside running text ("Run `php artisan config:cache`"):
+   monospace one step under the text, on the neutral tag fill with its hairline. */
+/* A path or command inside running text: an inline chip on every viewport. */
+.aura-code {
+    @apply rounded font-mono text-[0.8125em] text-gray-800 bg-gray-950/[0.05] dark:text-gray-200 dark:bg-white/[0.07];
+    padding: 0.125rem 0.375rem;
+    /* One box per chip: it moves to the next line as a whole instead of splitting mid-path; only a chip
+       wider than the whole line wraps inside its box. */
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: baseline;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    box-shadow: inset 0 0 0 1px rgb(var(--gray-950) / 0.06);
+}
+
+.dark .aura-code {
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+.aura-tag-dot {
+    @apply shrink-0 fill-current opacity-70;
+    width: 0.375rem;
+    height: 0.375rem;
+}
+
+/* A leading avatar sits 3px from the chip edge. */
+.aura-tag:has(> .aura-avatar:first-child) {
+    padding-left: 0.1875rem;
+}
+
+/* Relation value (BelongsTo in tables, record views, the facts strip): the related record as one
+   object, a 24px chip in its record's shape. Pill when it leads with a person's round avatar,
+   squared at the control radius for everything else. The 20px avatar or icon sits 2px from the
+   chip edge. Quiet fill at rest, a primary tint on hover. Without an href (phone list rows flatten
+   links to spans) it is plain text again: no fill, no padding. */
 .aura-record-link {
-    @apply inline-flex max-w-full items-center gap-1.5 align-middle text-sm text-gray-900 decoration-gray-400 underline-offset-[3px] transition-colors duration-150 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:rounded-sm dark:text-gray-100 dark:decoration-gray-500;
+    @apply inline-flex max-w-full items-center gap-1.5 align-middle font-medium leading-none text-gray-900 bg-gray-950/[0.04] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-gray-100 dark:bg-white/[0.06];
+    height: 1.5rem;
+    padding: 0 0.5rem 0 0.125rem;
+    font-size: 0.8125rem;
+    border-radius: var(--aura-control-radius, 0.375rem);
+}
+
+/* Only with a pointer that can hover: a tap on a touch screen leaves :hover stuck, which drew the chip
+   in primary on phones while desktop showed it neutral. */
+@media (hover: hover) {
+    a.aura-record-link:hover {
+        @apply bg-primary-500/10 text-primary-700 dark:bg-primary-400/15 dark:text-primary-200;
+    }
+}
+
+.aura-record-link:has(> .aura-avatar-circle) {
+    border-radius: 9999px;
+}
+
+.aura-record-link:not(:has(> .aura-avatar, > .aura-record-link-icon)) {
+    padding-left: 0.5rem;
+}
+
+.aura-record-link:not([href]) {
+    @apply bg-transparent dark:bg-transparent;
+    height: auto;
+    padding: 0;
+    font-size: inherit;
+    font-weight: inherit;
 }
 
 .aura-record-link-icon {
-    @apply shrink-0 text-gray-400 dark:text-gray-500;
+    @apply flex size-5 shrink-0 items-center justify-center text-gray-400 dark:text-gray-500;
 }
 
 .aura-record-link-icon svg {
@@ -637,41 +909,112 @@
     @apply truncate;
 }
 
-/* Entity avatar (x-aura::avatar): the record's image, or its initials on a
-   tint derived from the title. Square for organisations and things, circle
-   for people. Tones come from Resource::avatarTones(). */
+/* Inline link in a value cell (Text fields holding a URL show the host). Quiet at rest: body color,
+   no underline. On hover the underline and a small external-link mark appear; the mark keeps its
+   space at rest so nothing shifts. */
+.aura-link {
+    @apply text-gray-700 decoration-gray-400 underline-offset-[3px] transition-colors duration-150 hover:underline hover:text-gray-900 dark:text-gray-300 dark:decoration-gray-500 dark:hover:text-white;
+}
+
+.aura-link::after {
+    content: "";
+    display: inline-block;
+    width: 0.6875rem;
+    height: 0.6875rem;
+    margin-left: 0.25rem;
+    vertical-align: -0.0625rem;
+    background-color: currentColor;
+    opacity: 0;
+    transition: opacity 150ms ease-in-out;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3H4.5A1.5 1.5 0 0 0 3 4.5v7A1.5 1.5 0 0 0 4.5 13h7a1.5 1.5 0 0 0 1.5-1.5V9M9.5 3H13v3.5M13 3 7.5 8.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3H4.5A1.5 1.5 0 0 0 3 4.5v7A1.5 1.5 0 0 0 4.5 13h7a1.5 1.5 0 0 0 1.5-1.5V9M9.5 3H13v3.5M13 3 7.5 8.5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.aura-link:hover::after,
+.aura-link:focus-visible::after {
+    opacity: 0.7;
+}
+
+/* No external-link mark on mail and phone links, nor on a link flattened to a span (phone list rows). */
+.aura-link[href^="mailto:"]::after,
+.aura-link[href^="tel:"]::after,
+.aura-link:not([href])::after {
+    content: none;
+}
+
+/* Touch screens have no hover to reveal a link, so a value link (website, email, phone) keeps a quiet
+   underline there. */
+@media (hover: none) {
+    .aura-link[href] {
+        @apply underline decoration-gray-300 dark:decoration-gray-600;
+    }
+}
+
+/* Entity avatar. Initials on a tint picked from the record key, or the record's own
+   image. Square for organisations and things, circle for people. The eight tones a key
+   maps to (Resource::avatarTones) come from muted families the tags do not use (blue,
+   orange, teal, gray, yellow, green, red belong to status and category chips), so an
+   avatar never echoes the tag beside it. tone-primary follows the palette for apps that
+   return ['primary']; the other tone classes stay for callers that pass a tone. */
+/* Empty list page: the resource's icon on a 40px tile above the empty block's title (components/table/list-view). */
+.aura-empty-icon {
+    @apply inline-flex size-10 items-center justify-center rounded-control bg-gray-50 text-gray-500 ring-1 ring-inset ring-gray-950/[0.06] dark:bg-white/5 dark:text-gray-400 dark:ring-white/10;
+}
+
+.aura-empty-icon svg {
+    @apply size-5;
+}
+
 .aura-avatar {
-    @apply inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-semibold uppercase leading-none;
-    letter-spacing: 0.02em;
+    @apply inline-flex shrink-0 select-none items-center justify-center overflow-hidden uppercase leading-none;
+    font-weight: 650;
+    letter-spacing: 0;
+}
+
+/* A tinted tile carries a 1px inset edge in its own hue, so the -50 fill holds its shape on white. */
+.aura-avatar:not(.aura-avatar-image) {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent);
 }
 
 .aura-avatar img {
     @apply h-full w-full object-cover;
 }
 
+/* xs (20px, relation links) shows both initials at 10px, the same shape and tint as the 24px
+   row avatar one step smaller; sm is the table row size with 11px initials. */
 .aura-avatar-xs { width: 1.25rem; height: 1.25rem; font-size: 0.625rem; letter-spacing: 0; }
 .aura-avatar-sm { width: 1.5rem; height: 1.5rem; font-size: 0.6875rem; }
 .aura-avatar-md { width: 1.75rem; height: 1.75rem; font-size: 0.6875rem; }
 .aura-avatar-lg { width: 2.5rem; height: 2.5rem; font-size: 0.875rem; }
 
 .aura-avatar-circle { border-radius: 9999px; }
-.aura-avatar-square.aura-avatar-xs { border-radius: 0.25rem; }
-.aura-avatar-square.aura-avatar-sm { border-radius: 0.3125rem; }
-.aura-avatar-square.aura-avatar-md { border-radius: 0.375rem; }
-.aura-avatar-square.aura-avatar-lg { border-radius: 0.5rem; }
+/* Square tiles follow Settings > Corner radius: the small sizes one step inside the control radius,
+   md at the control radius, lg (record header) at the panel radius. */
+.aura-avatar-square.aura-avatar-xs,
+.aura-avatar-square.aura-avatar-sm { border-radius: max(0px, calc(var(--aura-control-radius, 0.375rem) - 2px)); }
+.aura-avatar-square.aura-avatar-md { border-radius: var(--aura-control-radius, 0.375rem); }
+.aura-avatar-square.aura-avatar-lg { border-radius: var(--aura-panel-radius, 0.5rem); }
 
 .aura-avatar-image { @apply bg-gray-100 ring-1 ring-inset ring-gray-950/[0.06] dark:bg-white/10 dark:ring-white/10; }
-.aura-avatar-tone-indigo { @apply bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300; }
-.aura-avatar-tone-purple { @apply bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-300; }
-.aura-avatar-tone-fuchsia { @apply bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-500/20 dark:text-fuchsia-300; }
-.aura-avatar-tone-pink { @apply bg-pink-100 text-pink-700 dark:bg-pink-500/20 dark:text-pink-300; }
-.aura-avatar-tone-rose { @apply bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300; }
-.aura-avatar-tone-violet { @apply bg-violet-100 text-violet-700 dark:bg-violet-500/20 dark:text-violet-300; }
-.aura-avatar-tone-lime { @apply bg-lime-100 text-lime-700 dark:bg-lime-500/20 dark:text-lime-300; }
-.aura-avatar-tone-cyan { @apply bg-cyan-100 text-cyan-700 dark:bg-cyan-500/20 dark:text-cyan-300; }
+.aura-avatar-tone-primary { @apply bg-primary-50 text-primary-700 dark:bg-primary-400/15 dark:text-primary-300; }
+.aura-avatar-tone-gray { @apply bg-gray-50 text-gray-600 dark:bg-white/[0.06] dark:text-gray-400; }
+.aura-avatar-tone-blue { @apply bg-blue-50 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300; }
+.aura-avatar-tone-green { @apply bg-green-50 text-green-700 dark:bg-green-400/15 dark:text-green-300; }
+.aura-avatar-tone-yellow { @apply bg-yellow-50 text-yellow-800 dark:bg-yellow-400/15 dark:text-yellow-300; }
+.aura-avatar-tone-indigo { @apply bg-indigo-50 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300; }
+.aura-avatar-tone-purple { @apply bg-purple-50 text-purple-700 dark:bg-purple-400/15 dark:text-purple-300; }
+.aura-avatar-tone-pink { @apply bg-pink-50 text-pink-700 dark:bg-pink-400/15 dark:text-pink-300; }
+.aura-avatar-tone-orange { @apply bg-orange-50 text-orange-700 dark:bg-orange-400/15 dark:text-orange-300; }
+.aura-avatar-tone-teal { @apply bg-teal-50 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300; }
+.aura-avatar-tone-violet { @apply bg-violet-50 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300; }
+.aura-avatar-tone-fuchsia { @apply bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-400/15 dark:text-fuchsia-300; }
+.aura-avatar-tone-rose { @apply bg-rose-50 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300; }
+.aura-avatar-tone-amber { @apply bg-amber-50 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300; }
+.aura-avatar-tone-lime { @apply bg-lime-50 text-lime-700 dark:bg-lime-400/15 dark:text-lime-300; }
+.aura-avatar-tone-cyan { @apply bg-cyan-50 text-cyan-700 dark:bg-cyan-400/15 dark:text-cyan-300; }
 
-/* Row actions (view, edit) stay hidden until the row is hovered or holds
-   focus, where a pointer can hover. The row itself opens the record. */
+/* Row actions (view, edit) sit at gray-500 and, where a pointer can hover, stay hidden until the row
+   is hovered or holds focus. The row itself opens the record (table/row), so they are a shortcut. */
 @media (hover: hover) and (pointer: fine) {
     .aura-row-actions {
         opacity: 0;
@@ -682,6 +1025,602 @@
     tr:focus-within .aura-row-actions {
         opacity: 1;
     }
+}
+
+/* Surfaces are flat: a 1px edge, no shadow (shadows stay on solid buttons and overlays). */
+.aura-card {
+    @apply p-5 bg-white ring-1;
+    --tw-ring-color: var(--aura-edge);
+    padding: var(--aura-panel-padding, 1.25rem);
+    border-radius: var(--aura-panel-radius, 0.5rem);
+}
+
+/* Record page.
+   Header: the same block on view, edit and create (avatar, eyebrow, H1, actions at one height), with
+   the promoted fields (first Status and first Number field by default, or the resource's
+   recordHeaderFields()) under the title as a facts strip, a number large and tabular, a status as its tag.
+   Body, two cases (RecordViewSections::formFrame() decides):
+   - Nothing beside the values (no embedded lists, no relation cards, no rail): the view mirrors its
+     form. Same width rule (a simple record at max-w-3xl, breadcrumb and header with it), same tab bar,
+     every panel the form's .aura-card with its .aura-section-title (a lone full-width panel without
+     title, plain values in one card), and the values in the read-only field grid (.aura-view-grid):
+     each at its field's form width, label above value. Switching between view and edit keeps title,
+     tab bar and card outline in place.
+   - Related records beside the values: an unboxed details column (every view panel a titled section of
+     label/value rows with hairlines, no card) and, from xl, related records on the right: embedded
+     lists, or small cards for BelongsTo relations when the record has no lists. A narrow panel (33% or
+     less) beside other values becomes a right rail instead. */
+.aura-record-facts {
+    @apply flex flex-wrap items-stretch gap-x-6 gap-y-3;
+}
+
+/* Record header row (view, edit, create): title block, then actions. From sm the actions sit right of
+   the title. On phones the row dissolves (display: contents) into the surrounding .aura-record-block,
+   a column with 12px gaps, so the actions become a quiet right-aligned row with natural button widths
+   that sorts last: under the facts strip on the view page, under the title on forms. */
+.aura-record-block {
+    @apply flex flex-col gap-3 sm:block;
+}
+
+.aura-record-header {
+    @apply contents sm:flex sm:items-center sm:justify-between sm:gap-4;
+}
+
+/* Narrow phones (below 400px): a record title is 22/28 so a two-word name keeps one line more often,
+   and the title row's buttons (Edit, the actions menu) align to the top of the title block, not to the
+   middle of a wrapped title. */
+@media (max-width: 399.98px) {
+    .aura-record-block .aura-page-title {
+        font-size: 1.375rem;
+        line-height: 1.75rem;
+    }
+
+    .aura-record-block .aura-record-title-action {
+        align-self: flex-start;
+    }
+}
+
+.aura-record-header-actions {
+    @apply order-last flex w-full items-center justify-end gap-2 sm:order-none sm:w-auto sm:shrink-0;
+}
+
+/* A row whose buttons all move elsewhere on phones (Edit into the title row, Save and Cancel into the
+   form bar) collapses there instead of leaving an empty band. */
+.aura-record-header-actions.aura-record-header-actions-sm {
+    display: none;
+}
+
+@screen sm {
+    .aura-record-header-actions.aura-record-header-actions-sm {
+        display: flex;
+    }
+}
+
+/* Phone form bar: Save and Cancel pinned to the bottom edge of create and edit forms, above the home
+   indicator. The spacer keeps the last field clear of it. */
+.aura-form-bar {
+    @apply fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-gray-200 bg-white px-5 pt-3 dark:border-white/10 dark:bg-gray-900;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.aura-form-bar-spacer {
+    height: calc(4.25rem + env(safe-area-inset-bottom));
+}
+
+@screen sm {
+    .aura-form-bar,
+    .aura-form-bar-spacer {
+        display: none;
+    }
+}
+
+.aura-record-fact {
+    @apply flex min-w-0 flex-col justify-center gap-1;
+}
+
+/* Facts are divided by a plain vertical hairline (--aura-edge). */
+.aura-record-fact + .aura-record-fact {
+    border-left: 1px solid var(--aura-edge);
+    padding-left: 1.5rem;
+}
+
+.aura-record-fact-value {
+    @apply flex min-h-[1.5rem] items-center text-sm font-medium text-gray-900 dark:text-gray-100;
+}
+
+.aura-record-fact-number {
+    @apply text-2xl font-semibold leading-none text-gray-900 dark:text-white;
+    letter-spacing: var(--aura-tracking-display);
+}
+
+/* Record meta line: created and updated time, and the author when the record has one, as one
+   quiet .aura-meta sentence under the details column (or under the related records when the
+   record has no details column). Each time carries its full timestamp as a tooltip. */
+.aura-record-meta {
+    @apply mt-5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[13px] leading-5 text-gray-600 dark:text-gray-300;
+}
+
+.aura-record-meta time,
+.aura-record-meta [data-record-meta-author] {
+    @apply text-gray-800 dark:text-gray-200;
+}
+
+.aura-record-meta-sep {
+    @apply text-gray-300 dark:text-gray-600;
+}
+
+/* Beside or under a narrow column (the Properties rail, phones) the meta is two lines, Created then Updated,
+   without the dot between them, so no line ends on a dangling "·". */
+.aura-record-meta.aura-record-meta-stacked {
+    @apply flex-col items-start gap-y-0.5;
+}
+
+.aura-record-meta-stacked .aura-record-meta-sep {
+    display: none;
+}
+
+/* A view panel: section title, then one row per value. */
+.aura-record-section {
+    @apply mb-6;
+}
+
+.aura-record-section-title {
+    @apply mb-1 border-b border-gray-200 pb-2 text-base/6 font-semibold text-gray-900 dark:border-white/10 dark:text-white;
+}
+
+.aura-record-section .aura-view-row {
+    @apply border-b border-gray-100 py-2.5 dark:border-white/[0.06];
+}
+
+/* fields.fields wraps the rows in one flex container (-mx-2) and each row in px-4: pull the
+   container out by the difference so the rows sit flush with the section title. The last row
+   closes without a hairline. */
+.aura-record-section-body > div {
+    margin-left: -1rem;
+    margin-right: -1rem;
+    width: calc(100% + 2rem);
+}
+
+.aura-record-section-body > div > div:last-child .aura-view-row {
+    border-bottom: 0;
+}
+
+/* Two-column record page: the details column is narrow, so sections fill it (a panel's own width
+   is for the single-column page), its label column is narrow too, and the related lists beside it
+   use tighter cell padding to fit their columns. */
+@media (min-width: 1280px) {
+    .aura-record-details > [data-record-section],
+    .aura-record-details > .aura-record-section {
+        width: 100% !important;
+    }
+
+    .aura-record-details .aura-view-row {
+        grid-template-columns: 7rem minmax(0, 1fr);
+        column-gap: 0.75rem;
+    }
+
+    .aura-record-columns [data-record-related] th,
+    .aura-record-columns [data-record-related] td {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    /* The first related list's title shares the line of the "Details" title beside it: its 32px header
+       row (title centred against the create button) starts 6px above the column, so both titles start
+       at the column top. */
+    .aura-record-columns [data-record-related] > :first-child [data-relation-header] {
+        margin-top: -0.375rem;
+    }
+}
+
+/* Record page with a right rail (a panel of 33% width or less, the form's sidebar card): sections fill
+   their column, and from lg the 20rem rail uses a narrow label column. */
+.aura-record-rail-layout [data-record-section] {
+    width: 100% !important;
+}
+
+@screen lg {
+    .aura-record-rail .aura-view-row {
+        grid-template-columns: 7rem minmax(0, 1fr);
+        column-gap: 0.75rem;
+    }
+}
+
+/* Record template (RecordViewSections::template(), data-record-template): company, contact, deal and task
+   pages share one frame. Header: a 40px tile (the avatar, or the resource icon on a tinted square), eyebrow,
+   title, then up to three facts, 13px label over a 20px/600 tabular value. */
+.aura-record-icon-tile {
+    @apply flex size-10 shrink-0 items-center justify-center bg-gray-50 text-gray-500 ring-1 ring-inset ring-gray-950/10 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10;
+    border-radius: var(--aura-panel-radius, 0.5rem);
+}
+
+.aura-record-icon-tile svg {
+    @apply size-5;
+}
+
+.aura-record-template .aura-record-fact-number,
+.aura-record-fact-text {
+    @apply text-xl font-semibold tabular-nums leading-7 text-gray-900 dark:text-white;
+}
+
+.aura-record-template .aura-record-fact-value {
+    min-height: 1.75rem;
+}
+
+/* Phones: the facts form equal columns with a hairline between them, no orphan on a row of its own. Three
+   facts share one row (values 18px, amounts compact: "CHF 84.5K", dates "Nov 27"); two or four form a 2x2
+   grid, a fourth under a horizontal hairline. */
+@media (max-width: 639.98px) {
+    .aura-record-template .aura-record-facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 1rem;
+        row-gap: 0.75rem;
+    }
+
+    .aura-record-template .aura-record-fact:nth-child(odd) {
+        border-left: 0;
+        padding-left: 0;
+    }
+
+    .aura-record-template .aura-record-fact:nth-child(even) {
+        padding-left: 1rem;
+    }
+
+    .aura-record-template .aura-record-fact:nth-child(n + 3) {
+        border-top: 1px solid var(--aura-edge);
+        padding-top: 0.75rem;
+    }
+
+    .aura-record-template .aura-record-facts:has(> .aura-record-fact:nth-child(3):last-child) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 0.75rem;
+    }
+
+    .aura-record-template .aura-record-facts:has(> .aura-record-fact:nth-child(3):last-child) > .aura-record-fact + .aura-record-fact {
+        border-top: 0;
+        border-left: 1px solid var(--aura-edge);
+        padding-top: 0;
+        padding-left: 0.75rem;
+    }
+
+    .aura-record-template .aura-record-facts:has(> .aura-record-fact:nth-child(3):last-child) .aura-record-fact-number,
+    .aura-record-template .aura-record-facts:has(> .aura-record-fact:nth-child(3):last-child) .aura-record-fact-text {
+        @apply truncate text-lg leading-7;
+    }
+}
+
+/* An empty body is one quiet link to the form. */
+.aura-record-body-add {
+    @apply inline-flex items-center gap-1.5 text-sm text-gray-500 transition-colors duration-150 hover:text-gray-900 focus:outline-none focus-visible:underline dark:text-gray-400 dark:hover:text-white;
+}
+
+/* Rail values wrap instead of truncating: the 20rem column has no room for a tooltip-only value. */
+.aura-record-template .aura-record-rail .aura-view-value {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+}
+
+/* Activity (components/resource/activity): one row per change, the actor's 24px avatar on a 1px line
+   that joins the avatars, the sentence in 14px, the time right in 13px (under the sentence on phones). */
+.aura-activity-item {
+    @apply relative flex gap-3 pb-4;
+}
+
+.aura-activity-item:not(:last-child)::before {
+    @apply absolute w-px bg-gray-200 dark:bg-white/10;
+    content: "";
+    left: 0.71875rem;
+    top: 1.75rem;
+    bottom: 0.25rem;
+}
+
+.aura-activity-item:last-child,
+.aura-activity-item-last {
+    padding-bottom: 0;
+}
+
+.aura-activity-item.aura-activity-item-last::before {
+    display: none;
+}
+
+.aura-activity-avatar {
+    @apply flex h-6 shrink-0 items-center;
+}
+
+.aura-activity-body {
+    @apply flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-start sm:justify-between sm:gap-6;
+}
+
+.aura-activity-text {
+    @apply min-w-0 text-sm leading-6 text-gray-600 dark:text-gray-300;
+}
+
+.aura-activity-strong {
+    @apply font-medium text-gray-900 dark:text-white;
+}
+
+.aura-activity-value {
+    @apply text-gray-900 dark:text-gray-100;
+}
+
+.aura-activity-time {
+    @apply shrink-0 whitespace-nowrap text-[13px] leading-5 tabular-nums text-gray-500 sm:leading-6 dark:text-gray-400;
+}
+
+.aura-activity-more {
+    @apply ml-9 mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-gray-900 focus:outline-none focus-visible:underline dark:text-gray-300 dark:hover:text-white;
+}
+
+/* Phones: the list toolbar's controls are 44px touch targets (search, icon buttons, labelled Filters, the
+   view switch), one row height. */
+@media (max-width: 639.98px) {
+    .aura-table-toolbar #table-search,
+    .aura-table-toolbar .aura-button {
+        height: 2.75rem;
+    }
+
+    .aura-table-toolbar .aura-button:is(.w-9, [class~="max-sm:w-9"]) {
+        width: 2.75rem;
+    }
+
+    .aura-table-toolbar [data-view-switch] > button {
+        padding: 0.625rem;
+    }
+}
+
+/* Rail properties are one 44px row each, label and value centred, whether the value is text, a tag or
+   an avatar link (baseline alignment made a tag row 46px and a text row 41px). */
+.aura-record-rail .aura-view-row {
+    min-height: 2.5rem;
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+    align-items: center;
+}
+
+/* Phones: the rail's short properties (status, priority, dates, people) stay label-left, value-right rows,
+   a property list rather than stacked label-over-value blocks. So do the details beside related records
+   (company, contact), as long as the value fits beside its 7rem label: a longer one (an email address, a
+   website, a sentence) wraps under the label at full width instead of breaking in a narrow column. */
+@media (max-width: 639.98px) {
+    .aura-record-details .aura-view-row {
+        display: flex;
+        flex-wrap: wrap;
+        column-gap: 0.75rem;
+        row-gap: 0.125rem;
+        align-items: center;
+        min-height: 2.75rem;
+        padding-top: 0.375rem;
+        padding-bottom: 0.375rem;
+    }
+
+    .aura-record-details .aura-view-row > :first-child {
+        flex: 0 0 7rem;
+        margin-bottom: 0;
+    }
+
+    .aura-record-details .aura-view-row > :last-child {
+        flex: 1 1 auto;
+    }
+
+    .aura-record-rail .aura-view-row {
+        display: grid;
+        grid-template-columns: 7rem minmax(0, 1fr);
+        column-gap: 0.75rem;
+    }
+
+    .aura-record-rail .aura-view-row > :first-child {
+        margin-bottom: 0;
+    }
+}
+
+/* Read-only field grid: a record view in its form's frame. Each value sits where its input sits on the
+   form (fields/wrapper keeps the field's width, full width on phones), the 13px muted label 2px above
+   the 14px value, 16px between rows, no hairlines. Denser than the form, which needs room for inputs. */
+.aura-view-grid .aura-view-row {
+    @apply flex flex-col gap-0.5 pb-1 pt-3;
+}
+
+.aura-view-grid .aura-view-row > :first-child {
+    margin-bottom: 0;
+}
+
+.aura-view-grid .aura-view-label {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+}
+
+/* The meta line sits one distance under the last card or list, with tabs or without: the last card
+   drops its 32px bottom margin and a tab panel its 16px bottom padding. */
+.aura-view-grid [role="tabpanel"] {
+    padding-bottom: 0;
+}
+
+.aura-view-grid > :last-child > .aura-card,
+.aura-view-grid [role="tabpanel"] > div > :last-child > .aura-card {
+    margin-bottom: 0;
+}
+
+/* Related-record card (a BelongsTo relation on a record without lists): avatar,
+   resource name, title, then up to three of the related record's own values. */
+.aura-record-card {
+    @apply block bg-white p-4 ring-1 transition duration-150 dark:bg-gray-800;
+    --tw-ring-color: var(--aura-edge);
+    border-radius: var(--aura-panel-radius, 0.5rem);
+}
+
+a.aura-record-card:hover {
+    @apply ring-gray-950/20 dark:ring-white/20;
+}
+
+a.aura-record-card:focus-visible {
+    @apply outline-none ring-2 ring-primary-500;
+}
+
+/* Form with a rail: a panel of 33% width or less beside other fields (the task's Properties card)
+   takes the view page's rail, 20rem from lg with the same gap, so edit and view read as one page.
+   The panels' own inline widths (75%, 25%) are for the plain flex-wrap form. */
+.aura-form-rail-layout [data-form-column] > [id$="-wrapper"] {
+    width: 100% !important;
+}
+
+/* Board (kanban). A column is a quiet panel (gray-50, dark white at 2%, the panel radius, 8px padding):
+   a title of dot, name and count, then cards. A card is a white tile with 16px padding, the panel radius
+   and the surface edge, no shadow; the edge darkens on hover. Title 14px at 500 and body 13px, two lines
+   each; from sm the text block keeps the height of both (.aura-board-card-text), so every card's meta row
+   sits at the same place. Meta row 24px (the assignee avatar is 24px). */
+.aura-board-column {
+    @apply bg-gray-50 p-2 dark:bg-white/[0.02];
+    border-radius: var(--aura-panel-radius, 0.5rem);
+}
+
+.aura-board-column-title {
+    @apply flex items-center gap-2 px-0.5 pb-2.5 text-sm font-semibold text-gray-900 dark:text-white;
+}
+
+.aura-board-column .aura-board-column-title {
+    @apply px-1.5 pt-1 pb-2;
+}
+
+.aura-board-column-count {
+    @apply text-[13px] font-normal tabular-nums text-gray-400 dark:text-gray-500;
+}
+
+/* A column title with a sum (kanban column_total) tightens its gaps, so "Proposal 4 CHF 329,700" fits a 13rem column. */
+.aura-board-column-title:has(.aura-board-column-total) {
+    gap: 0.375rem;
+}
+
+.aura-board-column-total {
+    @apply whitespace-nowrap text-[13px] font-medium tabular-nums text-gray-600 dark:text-gray-300;
+}
+
+.aura-board-card {
+    @apply block bg-white p-4 text-[13px] leading-5 ring-1 transition duration-150 dark:bg-gray-800;
+    --tw-ring-color: var(--aura-edge);
+    border-radius: var(--aura-panel-radius, 0.5rem);
+}
+
+a.aura-board-card:hover {
+    @apply ring-gray-950/[0.16] dark:ring-white/20;
+}
+
+a.aura-board-card:focus-visible {
+    @apply outline-none ring-2 ring-primary-500;
+}
+
+/* From sm, where columns sit side by side; a phone shows one column and sizes cards to their text. */
+@media (min-width: 640px) {
+    .aura-board-card-text {
+        min-height: 5.25rem;
+    }
+}
+
+.aura-board-card-title {
+    @apply line-clamp-2 text-sm font-medium text-gray-900 dark:text-gray-100;
+}
+
+.aura-board-card-body {
+    @apply mt-1 line-clamp-2 text-gray-500 dark:text-gray-300;
+}
+
+/* The meta row wraps instead of overflowing a narrow card: a second line rather than a value past the edge. */
+.aura-board-card-meta {
+    @apply mt-3 flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-gray-500 dark:text-gray-300;
+}
+
+/* A card footer with a person: the meta row takes the flexible column, the 24px avatar a fixed one, so the
+   avatar never leaves the card; the meta wraps beside it when it does not fit one line. */
+.aura-board-card-footer {
+    @apply mt-3 grid grid-cols-[minmax(0,1fr)_1.5rem] items-start gap-x-2;
+}
+
+.aura-board-card-footer > .aura-board-card-meta {
+    @apply mt-0;
+}
+
+.aura-board-empty {
+    @apply rounded-lg border border-dashed border-gray-200 py-5 text-center text-xs text-gray-400 dark:border-white/10 dark:text-gray-500;
+}
+
+/* Media tile (attachments grid, media library). The hairline sits in an overlay above the image
+   (an inset box-shadow on the box would hide under the <img>), so image and placeholder tiles get
+   the same edge; selected tiles draw a 2px primary ring inside the edge. No shadow, no zoom. The
+   ring takes the radius of the tile box it sits in. */
+.aura-tile-ring {
+    @apply pointer-events-none absolute inset-0 ring-1 ring-inset transition duration-150;
+    --tw-ring-color: var(--aura-edge);
+    border-radius: inherit;
+}
+
+@media (hover: hover) {
+    :root:not(.aura-pointer-still) .group:hover .aura-tile-ring:not(.aura-tile-ring-selected) {
+        @apply ring-gray-950/[0.16] dark:ring-white/20;
+    }
+}
+
+.aura-tile-ring-selected {
+    @apply ring-2 ring-primary-500 dark:ring-primary-400;
+}
+
+/* A tile caption never grows wider than its tile: min-width 0 and max-width 100% in any flex or grid
+   parent, and a wrapping name may break anywhere, not only at a hyphen. */
+.aura-tile-name {
+    @apply truncate text-[13px] font-medium leading-5 text-gray-900 dark:text-gray-100;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+/* Phones: a tile name may take two lines before x-file-name shortens it in the middle (extension kept);
+   the directive reads the line count from --aura-file-name-lines. */
+@media (max-width: 639.98px) {
+    .aura-tile-name {
+        --aura-file-name-lines: 2;
+        white-space: normal;
+        text-overflow: clip;
+        max-height: 2.5rem;
+    }
+}
+
+.aura-tile-meta {
+    @apply mt-0.5 flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-300;
+}
+
+.dark .aura-card {
+    @apply bg-gray-800;
+}
+
+/* Phones: a 12px card inset plus the 8px field gutter puts titles and
+   controls 20px from the card edge on both sides. */
+@media (max-width: 639.98px) {
+    .aura-card {
+        padding: 0.75rem;
+    }
+}
+
+.aura-card-small {
+    @apply p-2 bg-white ring-1;
+    --tw-ring-color: var(--aura-edge);
+    padding: var(--aura-panel-small-padding, 0.5rem);
+    border-radius: var(--aura-control-radius, 0.375rem);
+}
+.dark .aura-card-small {
+    @apply bg-gray-800;
+}
+
+.aura-button {
+    border-radius: var(--aura-control-radius, 0.375rem);
+}
+
+.aura-sidebar-item,
+.aura-sidebar-dropdown-button,
+.aura-sidebar-dropdown-button-expanded,
+.aura-sidebar-dropdown-collapsed,
+.aura-sidebar-search,
+.aura-sidebar-toggle {
+    border-radius: var(--aura-control-radius, 0.375rem);
 }
 
 .aura-sidebar .aura-sidebar-item,
@@ -704,32 +1643,16 @@
     margin-bottom: 0.125rem;
 }
 
-.aura-sidebar-groups.aura-sidebar-groups {
+.aura-sidebar-groups {
     gap: var(--aura-sidebar-group-gap, 0.25rem);
 }
 
 .aura-sidebar-size-dense .aura-sidebar-header {
-    height: 3.5rem;
+    height: 3rem;
 }
 
 .aura-sidebar-size-dense .aura-sidebar-footer {
     min-height: 3.75rem;
-}
-
-
-/*
- * Layouts that switch at a breakpoint or in dark mode use a component class instead of utility
- * pairs such as "flex-col md:flex-row" or "border-gray-200 dark:border-gray-700". A host stylesheet
- * loaded after Aura's re-declares the base utility (.flex-col, .w-full, .border-gray-200/80) with the
- * same specificity and would beat Aura's md: and dark: variant. See docs/themes.md.
- */
-
-/* Group field, variant "section": the framed sub-panel on the Settings page. */
-.aura-group-section {
-    @apply border-gray-200/80 bg-gray-50/60;
-}
-.dark .aura-group-section {
-    @apply border-gray-700/80 bg-gray-900/40;
 }
 
 
@@ -785,9 +1708,17 @@
     @apply hidden;
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 767.98px) {
     .closed-sidebar {
         display: none;
+    }
+}
+
+/* Touch screens keep :hover on the last tapped item, which reads as a second
+   active item in the drawer. Only devices that can hover get the hover fill. */
+@media (hover: none) {
+    .aura-sidebar .aura-sidebar-item.aura-sidebar-item:not(.is-active):hover {
+        background-color: transparent;
     }
 }
 
@@ -811,8 +1742,10 @@
 .aura-sidebar-type-light .aura-sidebar-bg {
     @apply text-gray-900 bg-gray-50 border-gray-950/10 shadow-gray-400 md:shadow-none;
 }
+/* The dark sidebar takes the deepest step of the chosen gray palette (slate sits cool next to a blue
+   primary, zinc stays neutral), not a fixed near-black, so it belongs to the theme. */
 .aura-sidebar-type-dark .aura-sidebar-bg {
-    @apply text-gray-300 bg-[#18181b] border-white/10 shadow-gray-400 md:shadow-none;
+    @apply text-gray-300 bg-gray-900 border-white/[0.08] shadow-gray-400 md:shadow-none;
 }
 /* Dark */
 .aura-sidebar-darkmode-type-primary .aura-sidebar-bg {
@@ -821,8 +1754,10 @@
 .aura-sidebar-darkmode-type-light .aura-sidebar-bg {
     @apply dark:text-gray-900 dark:border-gray-950/10 dark:bg-gray-50 dark:shadow-gray-400 md:dark:shadow-none;
 }
+/* In dark mode the canvas is gray-900 too, so the dark sidebar steps down to gray-950: the two
+   surfaces stay apart without relying on the hairline alone. */
 .aura-sidebar-darkmode-type-dark .aura-sidebar-bg {
-    @apply dark:text-gray-300 dark:border-white/10 dark:bg-[#18181b] dark:shadow-gray-400 md:dark:shadow-none;
+    @apply dark:text-gray-300 dark:border-white/[0.08] dark:bg-gray-950 dark:shadow-gray-400 md:dark:shadow-none;
 }
 
 
@@ -883,7 +1818,7 @@
     @apply scrollbar-thumb-gray-300 scrollbar-track-gray-50
 }
 .aura-sidebar-type-dark .aura-sidebar-scrollbar{
-    @apply scrollbar-thumb-white/10 scrollbar-track-[#18181b];
+    @apply scrollbar-thumb-white/10 scrollbar-track-gray-900;
 }
 /* Dark */
 .aura-sidebar-darkmode-type-primary .aura-sidebar-scrollbar{
@@ -893,7 +1828,7 @@
     @apply dark:scrollbar-thumb-gray-300 dark:scrollbar-track-gray-50
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-scrollbar{
-    @apply dark:scrollbar-thumb-white/10 dark:scrollbar-track-[#18181b];
+    @apply dark:scrollbar-thumb-white/10 dark:scrollbar-track-gray-950;
 }
 
 
@@ -909,7 +1844,7 @@
     @apply text-gray-400 hover:text-gray-700 hover:bg-gray-950/5 focus:ring-primary-500;
 }
 .aura-sidebar-type-dark .aura-sidebar-toggle{
-    @apply text-gray-500 hover:text-gray-200 hover:bg-white/[0.06] focus:ring-primary-500;
+    @apply text-gray-400 hover:text-gray-200 hover:bg-white/[0.06] focus:ring-primary-500;
 }
 /* Dark */
 .aura-sidebar-darkmode-type-primary .aura-sidebar-toggle{
@@ -919,7 +1854,7 @@
     @apply dark:text-gray-400 dark:hover:text-gray-700 dark:hover:bg-gray-950/5 dark:focus:ring-primary-500;
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-toggle {
-    @apply dark:text-gray-500 dark:hover:text-gray-200 dark:hover:bg-white/[0.06] dark:focus:ring-primary-500;
+    @apply dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-white/[0.06] dark:focus:ring-primary-500;
 }
 
 /* .aura-sidebar-search */
@@ -996,23 +1931,23 @@
 /* .aura-sidebar-team-name */
 .aura-sidebar-team-name {}
 .aura-sidebar-type-primary .aura-sidebar-team-name{
-    @apply text-white/60;
+    @apply text-white/70;
 }
 .aura-sidebar-type-light .aura-sidebar-team-name{
     @apply text-gray-500;
 }
 .aura-sidebar-type-dark .aura-sidebar-team-name {
-    @apply text-gray-500;
+    @apply text-gray-400;
 }
 /* Dark */
 .aura-sidebar-darkmode-type-primary .aura-sidebar-team-name{
-    @apply dark:text-white/60;
+    @apply dark:text-white/70;
 }
 .aura-sidebar-darkmode-type-light .aura-sidebar-team-name{
     @apply dark:text-gray-500;
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-team-name {
-    @apply dark:text-gray-500;
+    @apply dark:text-gray-400;
 }
 
 
@@ -1038,7 +1973,9 @@
 }
 
 
-/* .aura-sidebar-dropdown-button and .aura-sidebar-dropdown-container */
+/* .aura-sidebar-dropdown-button and .aura-sidebar-dropdown-container
+   An open group is not a selection: its button keeps the idle item color and the group gets no tint,
+   so only the active child reads as current. The children sit indented under it. */
 
 /* Base Styles */
 .aura-sidebar-dropdown-button,
@@ -1046,100 +1983,100 @@
     @apply bg-transparent focus:outline-none focus-visible:ring-2;
 }
 .aura-sidebar-dropdown-container-expanded {
-    @apply bg-transparent;
+    @apply bg-transparent rounded-lg;
 }
 
 /* Primary Sidebar Type */
 .aura-sidebar-type-primary .aura-sidebar-dropdown-button {
-    @apply text-white/70 bg-transparent hover:text-white hover:bg-white/10 focus-visible:ring-white/50;
+    @apply text-white/80 bg-transparent hover:text-white hover:bg-white/10 focus-visible:ring-white/50;
 }
 .aura-sidebar-type-primary .aura-sidebar-dropdown-button-expanded {
-    @apply text-white bg-transparent hover:bg-white/10 focus-visible:ring-white/50;
+    @apply text-white/80 bg-transparent hover:text-white hover:bg-white/10 focus-visible:ring-white/50;
 }
 .aura-sidebar-type-primary .aura-sidebar-dropdown-container-expanded {
-    @apply bg-sidebar-bg-dropdown/60;
+    @apply rounded-lg;
 }
 .aura-sidebar-type-primary .aura-sidebar-dropdown-collapsed {
-    @apply text-white/70 hover:text-white hover:bg-white/10;
+    @apply text-white/80 hover:text-white hover:bg-white/10;
 }
 
 /* Light Sidebar Type */
 .aura-sidebar-type-light .aura-sidebar-dropdown-button {
-    @apply text-gray-500 bg-transparent hover:text-gray-900 hover:bg-gray-950/5 focus-visible:ring-primary-500;
+    @apply text-gray-600 bg-transparent hover:text-gray-900 hover:bg-gray-950/5 focus-visible:ring-primary-500;
 }
 .aura-sidebar-type-light .aura-sidebar-dropdown-button-expanded {
-    @apply text-gray-900 bg-transparent hover:bg-gray-950/5 focus-visible:ring-primary-500;
+    @apply text-gray-600 bg-transparent hover:text-gray-900 hover:bg-gray-950/5 focus-visible:ring-primary-500;
 }
 .aura-sidebar-type-light .aura-sidebar-dropdown-container-expanded {
-    @apply bg-gray-950/[0.03];
+    @apply rounded-lg;
 }
 .aura-sidebar-type-light .aura-sidebar-dropdown-collapsed {
-    @apply text-gray-500 hover:text-gray-900 hover:bg-gray-950/5;
+    @apply text-gray-600 hover:text-gray-900 hover:bg-gray-950/5;
 }
 
 /* Dark Sidebar Type */
 .aura-sidebar-type-dark .aura-sidebar-dropdown-button {
-    @apply text-gray-400 bg-transparent hover:text-white hover:bg-white/[0.06] focus-visible:ring-primary-500;
+    @apply text-gray-300 bg-transparent hover:text-white hover:bg-white/[0.06] focus-visible:ring-primary-500;
 }
 .aura-sidebar-type-dark .aura-sidebar-dropdown-button-expanded {
-    @apply text-white bg-transparent hover:bg-white/[0.06] focus-visible:ring-primary-500;
+    @apply text-gray-300 bg-transparent hover:text-white hover:bg-white/[0.06] focus-visible:ring-primary-500;
 }
 .aura-sidebar-type-dark .aura-sidebar-dropdown-container-expanded {
-    @apply bg-white/[0.04];
+    @apply rounded-lg;
 }
 .aura-sidebar-type-dark .aura-sidebar-dropdown-collapsed {
-    @apply text-gray-400 hover:text-white hover:bg-white/[0.06];
+    @apply text-gray-300 hover:text-white hover:bg-white/[0.06];
 }
 
 /* Darkmode Primary Sidebar Type */
 .aura-sidebar-darkmode-type-primary .aura-sidebar-dropdown-button {
-    @apply dark:text-white/70 dark:bg-transparent dark:hover:text-white dark:hover:bg-white/10 dark:focus-visible:ring-white/50;
+    @apply dark:text-white/80 dark:bg-transparent dark:hover:text-white dark:hover:bg-white/10 dark:focus-visible:ring-white/50;
 }
 
 .aura-sidebar-darkmode-type-primary .aura-sidebar-dropdown-button-expanded {
-    @apply dark:text-white dark:bg-transparent dark:hover:bg-white/10 dark:focus-visible:ring-white/50;
+    @apply dark:text-white/80 dark:bg-transparent dark:hover:text-white dark:hover:bg-white/10 dark:focus-visible:ring-white/50;
 }
 
 .aura-sidebar-darkmode-type-primary .aura-sidebar-dropdown-container-expanded {
-    @apply dark:bg-sidebar-bg-dropdown/60;
+    @apply dark:rounded-lg;
 }
 
 .aura-sidebar-darkmode-type-primary .aura-sidebar-dropdown-collapsed {
-    @apply dark:text-white/70 dark:hover:text-white dark:hover:bg-white/10;
+    @apply dark:text-white/80 dark:hover:text-white dark:hover:bg-white/10;
 }
 
 /* Darkmode Light Sidebar Type */
 .aura-sidebar-darkmode-type-light .aura-sidebar-dropdown-button {
-    @apply dark:text-gray-500 dark:bg-transparent dark:hover:text-gray-900 dark:hover:bg-gray-950/5 dark:focus-visible:ring-primary-500;
+    @apply dark:text-gray-600 dark:bg-transparent dark:hover:text-gray-900 dark:hover:bg-gray-950/5 dark:focus-visible:ring-primary-500;
 }
 
 .aura-sidebar-darkmode-type-light .aura-sidebar-dropdown-button-expanded {
-    @apply dark:text-gray-900 dark:bg-transparent dark:hover:bg-gray-950/5 dark:focus-visible:ring-primary-500;
+    @apply dark:text-gray-600 dark:bg-transparent dark:hover:text-gray-900 dark:hover:bg-gray-950/5 dark:focus-visible:ring-primary-500;
 }
 
 .aura-sidebar-darkmode-type-light .aura-sidebar-dropdown-container-expanded {
-    @apply dark:bg-gray-950/[0.03];
+    @apply dark:rounded-lg;
 }
 
 .aura-sidebar-darkmode-type-light .aura-sidebar-dropdown-collapsed {
-    @apply dark:text-gray-500 dark:hover:text-gray-900 dark:hover:bg-gray-950/5;
+    @apply dark:text-gray-600 dark:hover:text-gray-900 dark:hover:bg-gray-950/5;
 }
 
 /* Darkmode Dark Sidebar Type */
 .aura-sidebar-darkmode-type-dark .aura-sidebar-dropdown-button {
-    @apply dark:text-gray-400 dark:bg-transparent dark:hover:text-white dark:hover:bg-white/[0.06] dark:focus-visible:ring-primary-500;
+    @apply dark:text-gray-300 dark:bg-transparent dark:hover:text-white dark:hover:bg-white/[0.06] dark:focus-visible:ring-primary-500;
 }
 
 .aura-sidebar-darkmode-type-dark .aura-sidebar-dropdown-button-expanded {
-    @apply dark:text-white dark:bg-transparent dark:hover:bg-white/[0.06] dark:focus-visible:ring-primary-500;
+    @apply dark:text-gray-300 dark:bg-transparent dark:hover:text-white dark:hover:bg-white/[0.06] dark:focus-visible:ring-primary-500;
 }
 
 .aura-sidebar-darkmode-type-dark .aura-sidebar-dropdown-container-expanded {
-    @apply dark:bg-white/[0.04];
+    @apply dark:rounded-lg;
 }
 
 .aura-sidebar-darkmode-type-dark .aura-sidebar-dropdown-collapsed {
-    @apply dark:text-gray-400 dark:hover:text-white dark:hover:bg-white/[0.06];
+    @apply dark:text-gray-300 dark:hover:text-white dark:hover:bg-white/[0.06];
 }
 
 
@@ -1153,11 +2090,11 @@
 }
 /* Light Sidebar Type */
 .aura-sidebar-type-light .aura-sidebar-icon {
-    @apply text-gray-400 group-hover:text-gray-500 group-[.is-active]:text-primary-600;
+    @apply text-gray-500 group-hover:text-gray-700 group-[.is-active]:text-primary-600;
 }
-/* Dark Sidebar Type */
+/* Dark Sidebar Type: the active item's icon is the one place this sidebar carries the primary color. */
 .aura-sidebar-type-dark .aura-sidebar-icon {
-    @apply text-gray-400 group-hover:text-gray-200 group-[.is-active]:text-white;
+    @apply text-gray-400 group-hover:text-gray-200 group-[.is-active]:text-primary-400;
 }
 /* Dark */
 .aura-sidebar-darkmode-type-primary .aura-sidebar-icon {
@@ -1165,20 +2102,20 @@
 }
 
 .aura-sidebar-darkmode-type-light .aura-sidebar-icon {
-    @apply dark:text-gray-400 dark:group-hover:text-gray-500 dark:group-[.is-active]:text-primary-600;
+    @apply dark:text-gray-500 dark:group-hover:text-gray-700 dark:group-[.is-active]:text-primary-600;
 }
 
 .aura-sidebar-darkmode-type-dark .aura-sidebar-icon {
-    @apply dark:text-gray-400 dark:group-hover:text-gray-200 dark:group-[.is-active]:text-white;
+    @apply dark:text-gray-400 dark:group-hover:text-gray-200 dark:group-[.is-active]:text-primary-400;
 }
 
-/* .aura-sidebar-heading */
+/* .aura-sidebar-heading (group label: 12px medium, sentence case) */
 .aura-sidebar-heading {}
 .aura-sidebar-type-primary .aura-sidebar-heading{
     @apply text-sidebar-text;
 }
 .aura-sidebar-type-light .aura-sidebar-heading{
-    @apply text-gray-400;
+    @apply text-gray-500;
 }
 .aura-sidebar-type-dark .aura-sidebar-heading {
     @apply text-gray-400;
@@ -1188,11 +2125,19 @@
     @apply dark:text-sidebar-text;
 }
 .aura-sidebar-darkmode-type-light .aura-sidebar-heading{
-    @apply dark:text-gray-400;
+    @apply dark:text-gray-500;
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-heading {
     @apply dark:text-gray-400;
 }
+
+/* .aura-sidebar-avatar (user card at the bottom) */
+.aura-sidebar-type-primary .aura-sidebar-avatar { @apply ring-white/20; }
+.aura-sidebar-type-light .aura-sidebar-avatar { @apply ring-gray-950/10; }
+.aura-sidebar-type-dark .aura-sidebar-avatar { @apply ring-white/10; }
+.aura-sidebar-darkmode-type-primary .aura-sidebar-avatar { @apply dark:ring-white/20; }
+.aura-sidebar-darkmode-type-light .aura-sidebar-avatar { @apply dark:ring-gray-950/10; }
+.aura-sidebar-darkmode-type-dark .aura-sidebar-avatar { @apply dark:ring-white/10; }
 
 /* .aura-sidebar-heading */
 .aura-sidebar-heading-border {}
@@ -1226,54 +2171,83 @@
 }
 
 .aura-sidebar-type-primary .aura-sidebar-item {
-    @apply text-white/70 bg-transparent hover:text-white hover:bg-white/10 focus-visible:ring-white/50;
+    @apply text-white/80 bg-transparent hover:text-white hover:bg-white/10 focus-visible:ring-white/50;
 }
+/* Active item, every sidebar type: the mark (one Λ leg, see --aura-mark-clip) plus a tint. The mark is
+   a bar of its own, 4px before the tinted pill (in the nav's gutter, which is at least 8px), so it never
+   reads as a clipped sliver of the pill's rounded edge. The mark carries the accent: white on the primary
+   sidebar, primary-600 on the light one, primary-400 on the dark one. */
+.aura-sidebar-item.is-active {
+    position: relative;
+}
+.aura-sidebar-item.is-active::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 0.375rem;
+    bottom: 0.375rem;
+    width: 3px;
+    clip-path: var(--aura-mark-clip);
+}
+
 .aura-sidebar-type-primary .aura-sidebar-item.is-active {
     @apply text-white bg-white/15 hover:bg-white/15;
 }
+.aura-sidebar-type-primary .aura-sidebar-item.is-active::before {
+    @apply bg-white;
+}
 
 .aura-sidebar-type-light .aura-sidebar-item {
-    @apply text-gray-500 bg-transparent hover:text-gray-900 hover:bg-gray-950/5 focus-visible:ring-primary-500;
+    @apply text-gray-600 bg-transparent hover:text-gray-900 hover:bg-gray-950/5 focus-visible:ring-primary-500;
 }
 .aura-sidebar-type-light .aura-sidebar-item.is-active {
-    @apply text-gray-900 bg-gray-950/5 hover:bg-gray-950/5;
+    @apply text-primary-700 bg-primary-50 hover:bg-primary-50;
+}
+.aura-sidebar-type-light .aura-sidebar-item.is-active::before {
+    @apply bg-primary-600;
 }
 
+/* Dark sidebar: a white tint with white text, the icon and the mark in primary-400 (no primary fill),
+   so the current item reads as "here", not as a second button. */
 .aura-sidebar-type-dark .aura-sidebar-item {
     @apply text-gray-300 bg-transparent hover:text-white hover:bg-white/[0.06] focus-visible:ring-primary-500;
 }
 .aura-sidebar-type-dark .aura-sidebar-item.is-active {
-    @apply relative text-white bg-white/[0.07] hover:bg-white/[0.08];
+    @apply text-white bg-white/10 hover:bg-white/10;
 }
 .aura-sidebar-type-dark .aura-sidebar-item.is-active::before {
-    content: "";
-    @apply absolute left-0 inset-y-1.5 w-0.5 rounded-full bg-primary-500;
+    @apply bg-primary-400;
 }
 
 /* Dark */
 .aura-sidebar-darkmode-type-primary .aura-sidebar-item {
-    @apply dark:text-white/70 dark:bg-transparent dark:hover:text-white dark:hover:bg-white/10 dark:focus-visible:ring-white/50;
+    @apply dark:text-white/80 dark:bg-transparent dark:hover:text-white dark:hover:bg-white/10 dark:focus-visible:ring-white/50;
 }
 .aura-sidebar-darkmode-type-primary .aura-sidebar-item.is-active {
     @apply dark:text-white dark:bg-white/15 dark:hover:bg-white/15;
 }
+.aura-sidebar-darkmode-type-primary .aura-sidebar-item.is-active::before {
+    @apply dark:bg-white;
+}
 
 .aura-sidebar-darkmode-type-light .aura-sidebar-item {
-    @apply dark:text-gray-500 dark:bg-transparent dark:hover:text-gray-900 dark:hover:bg-gray-950/5 dark:focus-visible:ring-primary-500;
+    @apply dark:text-gray-600 dark:bg-transparent dark:hover:text-gray-900 dark:hover:bg-gray-950/5 dark:focus-visible:ring-primary-500;
 }
 .aura-sidebar-darkmode-type-light .aura-sidebar-item.is-active {
-    @apply dark:text-gray-900 dark:bg-gray-950/5 dark:hover:bg-gray-950/5;
+    @apply dark:text-primary-700 dark:bg-primary-50 dark:hover:bg-primary-50;
+}
+.aura-sidebar-darkmode-type-light .aura-sidebar-item.is-active::before {
+    @apply dark:bg-primary-600;
 }
 
 .aura-sidebar-darkmode-type-dark .aura-sidebar-item {
     @apply dark:text-gray-300 dark:bg-transparent dark:hover:text-white dark:hover:bg-white/[0.06] dark:focus-visible:ring-primary-500;
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-item.is-active {
-    @apply dark:relative dark:text-white dark:bg-white/[0.07] dark:hover:bg-white/[0.08];
+    @apply dark:text-white dark:bg-white/10 dark:hover:bg-white/10;
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-item.is-active::before {
-    content: "";
-    @apply dark:absolute dark:left-0 dark:inset-y-1.5 dark:w-0.5 dark:rounded-full dark:bg-primary-500;
+    @apply dark:bg-primary-400;
 }
 
 /* .aura-sidebar-badge — theme-aware nav badge pill.
@@ -1364,4 +2338,46 @@
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-team-switcher {
     @apply dark:text-gray-200 dark:bg-transparent dark:hover:bg-white/[0.06] dark:focus-visible:ring-primary-500;
+}
+
+/* A related list on a record page (has-many and friends) sits in the main column beside the Properties rail:
+   8px cell gutters instead of 16px, and the record name (11rem), short texts (10rem), addresses (13rem) and
+   related records (7.5rem) end in an ellipsis, so its columns fit before it has to scroll. */
+.aura-relation-table th,
+.aura-relation-table td {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+
+.aura-relation-table .aura-record-link-title {
+    @apply block max-w-[7.5rem] truncate;
+}
+
+.aura-relation-table th:first-child,
+.aura-relation-table td:first-child {
+    padding-left: 1rem;
+}
+
+/* A list keeps no column for the row actions: they appear over the row's right end on hover or focus (where a pointer
+   can hover; touch screens keep the column), on the row's hover tone with a short fade in front, so the value columns get the width. */
+@media (hover: hover) and (pointer: fine) {
+    .aura-list-table th.table-row-actions,
+    .aura-list-table td.table-row-actions-cell {
+        position: relative;
+        width: 0;
+        padding: 0;
+    }
+
+    .aura-list-table td.table-row-actions-cell .aura-row-actions {
+        position: absolute;
+        top: 50%;
+        right: 0;
+        transform: translateY(-50%);
+        padding-left: 1.5rem;
+        background: linear-gradient(to right, transparent, rgb(var(--gray-50)) 1.25rem);
+    }
+
+    .dark .aura-list-table td.table-row-actions-cell .aura-row-actions {
+        background: linear-gradient(to right, transparent, color-mix(in srgb, rgb(var(--gray-900)), white 4%) 1.25rem);
+    }
 }

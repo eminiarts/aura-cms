@@ -214,13 +214,13 @@ test('default view rendering when no custom views are specified', function () {
     ];
     $model->save();
 
-    // Test index view: the selected entries render as chips (dark-mode aware .aura-chip)
+    // Test index view
     Livewire::test(Index::class)
-        ->assertSee('aura-chip');
+        ->assertSee('aura-tag');
 
     // Test view component
     Livewire::test(ResourceView::class, ['id' => $model->id])
-        ->assertSee('aura-chip');
+        ->assertSee('aura-tag');
 });
 
 test('thumbnail with missing image shows placeholder', function () {
@@ -235,9 +235,9 @@ test('thumbnail with missing image shows placeholder', function () {
     ];
     $model->save();
 
-    // Test the index view: the round placeholder of a chip without a thumbnail
+    // Without a thumbnail the chip falls back to the record's initials avatar
     Livewire::test(Index::class)
-        ->assertSee('aura-chip-avatar');
+        ->assertSee('aura-avatar');
 });
 
 test('multiple items render correctly in index view', function () {
@@ -254,5 +254,5 @@ test('multiple items render correctly in index view', function () {
 
     // Test the index view
     Livewire::test(Index::class)
-        ->assertSee('flex space-x-2');
+        ->assertSee('flex flex-wrap gap-1.5');
 });

@@ -23,8 +23,9 @@
         @if ($invalid) aria-invalid="true" @endif
         {{ $attributes->class([
             // Colours, ring and states come from .aura-field (resources/css/app.css).
-            'aura-field aura-control-'.$size.' block w-full appearance-none',
-            'pl-3 pr-9 text-sm' => in_array($size, ['sm', 'base'], true),
+            'aura-field aura-control-'.$size.' block w-full appearance-none bg-none',
+            'pl-3 pr-9 text-sm' => $size === 'sm',
+            'aura-touch-control pl-3 pr-9 text-base sm:text-sm' => $size === 'base',
             'pl-4 pr-10 text-base' => $size === 'lg',
             'pl-2 pr-7 text-xs' => $compact,
         ]) }}

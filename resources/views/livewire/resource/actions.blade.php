@@ -1,3 +1,5 @@
+{{-- No wrapper without actions: an empty flex item would still add a gap in the header action row. --}}
+@if(count($this->actions))
 <div class="flex flex-wrap gap-2">
 @if(count($this->actions))
     @if($this->model::$showActionsAsButtons)
@@ -43,10 +45,20 @@
 
         <x-aura::dropdown width="w-72">
             <x-slot name="trigger">
+                {{-- $iconTriggerOnPhones (the record title row on view and edit): a 36px outline "more" button on
+                     every viewport, as the list toolbars' overflow menu, named by its tooltip "Actions". Other
+                     callers keep the labelled button. --}}
+                @if ($iconTriggerOnPhones ?? false)
+                    <x-aura::button.border size="icon" aria-label="{{ __('Actions') }}" aria-haspopup="menu"
+                        x-init="tippy($el, { content: @js(__('Actions')), arrow: false, theme: 'aura', placement: 'bottom', offset: [0, 8] })">
+                        <x-aura::icon.dots class="size-4" aria-hidden="true" />
+                    </x-aura::button.border>
+                @else
                 <x-aura::button.transparent>
                     <x-aura::icon.dots class="mr-2 w-5 h-5" />
                     {{ __('Actions') }}
                 </x-aura::button.transparent>
+                @endif
             </x-slot>
             <x-slot name="content">
                 <div class="px-0">
@@ -152,3 +164,4 @@
 @endif
 
 </div>
+@endif

@@ -1,55 +1,64 @@
 <div>
     @section('title', __('Plugins'))
 
-    <div class="mb-6">
-        <x-aura::breadcrumbs>
-            <x-aura::breadcrumbs.li :href="route('aura.dashboard')" title="" icon="dashboard" iconClass="text-gray-500 w-6 h-6 mr-0" />
-            <x-aura::breadcrumbs.li :title="__('Plugins')" />
-        </x-aura::breadcrumbs>
-    </div>
+    {{-- Page header as on index pages: the trail "Settings / Plugins" from sm (a back link to Settings on
+         phones), title with the number of Aura plugins, the installed Aura CMS version under it. --}}
+    <x-aura::breadcrumbs>
+        <x-aura::breadcrumbs.li :href="route('aura.dashboard')" title="" icon="dashboard" />
+        @if (Route::has('aura.settings'))
+            <x-aura::breadcrumbs.li :href="route('aura.settings')" :title="__('Settings')" />
+        @endif
+        <x-aura::breadcrumbs.li :title="__('Plugins')" />
+    </x-aura::breadcrumbs>
 
-    <div class="mb-6">
-        <h1 class="mb-2 text-2xl font-semibold">{{ __('Plugins') }}</h1>
+    {{-- The title sits in the 54px band every page title shares; the version line goes under it. --}}
+    <div class="flex items-center mt-1 min-h-9 sm:mt-8 sm:items-end sm:min-h-[3.375rem]">
+        <h1 class="aura-page-title">
+            {{ __('Plugins') }}
+            @if ($pluginCount)
+                <span class="aura-page-count">{{ number_format($pluginCount) }}</span>
+            @endif
+        </h1>
     </div>
+    {{-- The core package is the CMS itself: its version is the page meta, not a plugin row. --}}
+    @if ($coreVersion)
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400" data-core-version>
+            {{ __('Aura CMS') }} <span class="font-mono text-[13px] tabular-nums text-gray-600 dark:text-gray-300">{{ $coreVersion }}</span>
+        </p>
+    @endif
 
-    <div class="mb-6 aura-alert aura-radius-control">
-        {{ __('Plugins are managed via Composer. Run') }}
-        <code class="px-1.5 py-0.5 text-xs font-semibold aura-chip aura-radius-control">composer require vendor/plugin</code>
-        {{ __('to install or update plugins.') }}
-    </div>
+    @php
+        $composerHint = strtr(e(__('Plugins are managed with Composer. Run :command to install or update one.')), [
+            ':command' => '<code class="aura-code">composer require vendor/plugin</code>',
+        ]);
+    @endphp
 
-    {{-- A framed table (panel radius, header row, row dividers); resource tables use the card-less list (table/list-view). --}}
-    <div class="aura-table-card aura-radius-panel overflow-hidden bg-white ring-1 shadow-xs dark:bg-gray-800 ring-gray-950/10 dark:ring-white/10" data-plugins-table>
-        <div class="overflow-x-auto min-w-full align-middle">
-            <table class="min-w-full">
-                <thead>
-                    <tr class="bg-gray-50/80 dark:bg-white/[0.03] border-b border-gray-200/80 dark:border-white/10">
-                        <x-aura::table.heading>{{ __('Package') }}</x-aura::table.heading>
-                        <x-aura::table.heading>{{ __('Version') }}</x-aura::table.heading>
-                        <x-aura::table.heading>{{ __('Description') }}</x-aura::table.heading>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100 dark:divide-white/5">
-                    @forelse ($installedPackages as $name => $package)
-                        <tr class="transition-colors duration-150 hover:bg-gray-50/80 dark:hover:bg-white/[0.04]">
-                            <td class="px-4 aura-table-cell text-sm font-medium text-gray-900 whitespace-nowrap dark:text-white">
-                                {{ $name }}
-                                @if (in_array('laravel', $package['keywords']))
-                                    <span class="inline-flex items-center px-2 py-0.5 ml-2 text-xs font-medium rounded-full aura-chip">Laravel</span>
-                                @endif
-                            </td>
-                            <td class="px-4 aura-table-cell text-sm whitespace-nowrap">
-                                <span class="inline-flex items-center px-2.5 py-0.5 text-xs font-medium whitespace-nowrap rounded-full aura-chip-primary">{{ $package['version'] }}</span>
-                            </td>
-                            <td class="px-4 aura-table-cell text-sm text-gray-600 dark:text-gray-300">{{ $package['description'] ?: __('No description available.') }}</td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="3" class="px-4 py-10 text-sm text-center text-gray-500 dark:text-gray-400">{{ __('No packages found.') }}</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
+    {{-- Aura's own plugins first, in the shared list look (components/table/list-view): hairline rows, fixed
+         column widths, descriptions clamped to two lines. Without plugins the section says so and how to add
+         one. The other Composer packages follow in a closed disclosure with their count. --}}
+    <section class="mt-6" data-plugins-section>
+        <h2 class="aura-section-title">{{ __('Aura plugins') }}</h2>
+
+        @if ($plugins === [])
+            <div class="py-5 mt-2 border-t border-b border-gray-200/80 dark:border-white/10" data-plugins-empty>
+                <p class="text-sm font-medium text-gray-900 dark:text-white">{{ __('No plugins installed') }}</p>
+                <p class="mt-1 text-sm text-gray-500 aura-code-note dark:text-gray-400">{!! $composerHint !!}</p>
+            </div>
+        @else
+            <p class="mt-1 text-sm text-gray-500 aura-code-note dark:text-gray-400">{!! $composerHint !!}</p>
+            @include('aura::livewire.plugins-page-table', ['packages' => $plugins, 'keyPrefix' => 'plugin'])
+        @endif
+    </section>
+
+    @if ($otherPackages !== [])
+        <details class="mt-8 group/other" data-other-packages>
+            <summary class="inline-flex gap-1.5 items-center -mx-1 px-1 rounded-md list-none cursor-pointer select-none [&::-webkit-details-marker]:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+                <x-aura::icon.caret direction="right" class="text-gray-500 transition-transform duration-150 size-4 group-open/other:rotate-90 dark:text-gray-400" />
+                <span class="aura-section-title">{{ __('Other packages') }}</span>
+                <span class="text-sm font-normal tabular-nums text-gray-500 dark:text-gray-400">{{ number_format(count($otherPackages)) }}</span>
+            </summary>
+
+            @include('aura::livewire.plugins-page-table', ['packages' => $otherPackages, 'keyPrefix' => 'package'])
+        </details>
+    @endif
 </div>

@@ -2,7 +2,7 @@
 
 This page covers failures caused by Aura's installer, resources, fields, teams, permissions, assets, and configuration. For Composer, PHP extensions, database drivers, and HTTP limits, use the Laravel documentation.
 
-This guide describes the current main branch unless a section specifies beta4. The public Composer release, v1.0.0-beta.4, has different installer and cache behavior. Check your installed version with `composer show eminiarts/aura-cms`. If it reports beta4, follow the release-specific steps in [Installation](/docs/installation).
+This guide covers Aura CMS 1.0 beta 5. Check your installed version with `composer show eminiarts/aura-cms`.
 
 <a id="common-issues"></a>
 <a id="common-issues-and-solutions"></a>
@@ -17,7 +17,7 @@ php -v
 php artisan about
 ```
 
-The current main branch requires PHP 8.4, Laravel 13, Livewire 4, and the GD extension used by Intervention Image3. The public beta4 release supports older versions of these dependencies. Check [Installation](/docs/installation) before applying an example from main to beta4.
+Aura CMS 1.0 beta 5 requires PHP 8.4 or newer, Laravel 13, Livewire 4, and the GD extension used by Intervention Image3.
 
 Then check the route, configuration, and migration state that match the failure:
 
@@ -33,11 +33,9 @@ php artisan config:clear
 
 ## Installation problems
 
-### The installer reports success after a child command failed
+### The installer stops partway through setup
 
-On the current main branch, the installer stops if it cannot update the user model, write configuration, run migrations, create the user, or link storage. These steps run through `aura:extend-user-model`, `aura:install-config`, `migrate`, `aura:user`, and `storage:link`. Find the first failed command in the output and fix that problem before rerunning the installer. Then check the admin route with `php artisan route:list --path=admin`.
-
-Beta4 can print its final installer message after a child command failed. Check each command's output and confirm that `/login` loads before treating beta4 installation as complete. The beta4 teams-off sequence is documented in [Installation](/docs/installation#without-teams).
+The installer stops if it cannot update the user model, write configuration, run migrations, create the user, or link storage. These steps run through `aura:extend-user-model`, `aura:install-config`, `migrate`, `aura:user`, and `storage:link`. Find the first failed command in the output and fix that problem before rerunning the installer. Then check the admin route with `php artisan route:list --path=admin`.
 
 ### Aura-owned tables already exist
 
@@ -55,7 +53,7 @@ Review a custom user model manually. It should extend `Aura\Base\Resources\User`
 
 ### Teams-off installation behaves like teams-on
 
-Choose whether to enable teams before creating the schema. On the current main branch, pass that choice to the installer for a non-interactive installation:
+Choose whether to enable teams before creating the schema. Pass that choice to the installer for a non-interactive installation:
 
 ```bash
 php artisan aura:install \
@@ -67,7 +65,7 @@ php artisan aura:install \
     --admin-password="replace-this-value"
 ```
 
-For beta4, follow the separate [teams-off sequence](/docs/installation#without-teams), where `aura:install-config` runs before `migrate` in a new PHP process. Changing `AURA_TEAMS` after the schema exists needs a planned schema migration.
+Changing `AURA_TEAMS` after the schema exists needs a planned schema migration.
 
 <a id="configuration-and-cache"></a>
 
@@ -82,13 +80,13 @@ php artisan config:clear
 php artisan cache:clear
 ```
 
-On the current main branch, `aura:install-config` clears both the configuration and application caches after writing your settings. Beta4 can leave a cached configuration file and writes literal values into the published config. Review the beta4 notes in [Installation](/docs/installation).
+`aura:install-config` clears both the configuration and application caches after writing your settings.
 
 The current layout component alias is `aura::layout.app`. If an older published config still contains `aura::layouts.app`, update the `views.layout` value and clear the config cache. The shipped component is `resources/views/components/layout/app.blade.php`.
 
 ### A new resource or permission is missing from the sidebar
 
-On the current main branch, adding a registered resource refreshes the relevant sidebar entry because the navigation cache key includes the resource list. A permission change can still leave the sidebar showing an older result. If reloading the page does not show the newly granted access, run `php artisan cache:clear`. Beta4 has a stale navigation cache after adding a resource. Use the beta4 instructions in [Installation](/docs/installation).
+Adding a registered resource refreshes the relevant sidebar entry because the navigation cache key includes the resource list. A permission change can still leave the sidebar showing an older result. If reloading the page does not show the newly granted access, run `php artisan cache:clear`.
 
 <a id="assets-and-media"></a>
 <a id="media--file-upload-problems"></a>
@@ -115,7 +113,7 @@ Aura stores media on the disk configured by `aura.media.disk`, which defaults to
 php artisan storage:link
 ```
 
-The current main branch creates the link during installation. Beta4 does not, so run this command after a beta4 installation. See the beta4 notes in [Installation](/docs/installation).
+The installer creates the link during installation. Run the command above if the link is missing.
 
 Check GD before investigating the upload record:
 
@@ -181,7 +179,7 @@ After adding a resource, generate its permissions so roles can be granted access
 php artisan aura:create-resource-permissions
 ```
 
-On the current main branch, adding a registered resource refreshes the relevant sidebar entry because the navigation cache key includes the resource list. A permission change can still leave the sidebar showing an older result. If reloading the page does not show the newly granted access, run `php artisan cache:clear`.
+Adding a registered resource refreshes the relevant sidebar entry because the navigation cache key includes the resource list. A permission change can still leave the sidebar showing an older result. If reloading the page does not show the newly granted access, run `php artisan cache:clear`.
 
 ### Resource Editor returns 404 or 403
 
@@ -268,7 +266,7 @@ When investigating a role mismatch, compare the role slug and the target team's 
 
 ### Teams-off mode has missing tables or resources
 
-When you set `aura.teams` to `false` before migration, Aura omits the teams table and does not register the team or team invitation resources. It also uses the schema for roles and memberships without teams and disables the team scope. Follow the version-specific [installation steps](/docs/installation), especially the [beta4 teams-off sequence](/docs/installation#without-teams), instead of changing the setting on an existing schema without a migration plan.
+When you set `aura.teams` to `false` before migration, Aura omits the teams table and does not register the team or team invitation resources. It also uses the schema for roles and memberships without teams and disables the team scope. Follow the version-specific [installation steps](/docs/installation), especially the [teams-off instructions](/docs/installation#without-teams), instead of changing the setting on an existing schema without a migration plan.
 
 ## Field storage
 
@@ -615,7 +613,7 @@ php artisan aura:publish
 php artisan config:clear
 ```
 
-Review [Installation](/docs/installation) when moving between beta4 and the current main branch. Review changed keys such as `views.layout`, `features.legacy_fields_append`, and the teams settings before copying an old published config over a new one.
+Review [Installation](/docs/installation) before upgrading. Check changed keys such as `views.layout`, `features.legacy_fields_append`, and the teams settings before copying an old published config over a new one.
 
 <a id="debugging-guide"></a>
 

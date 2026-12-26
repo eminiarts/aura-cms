@@ -156,14 +156,14 @@ final class ThemeTokens
                 '--aura-panel-small-padding' => '0.375rem',
                 '--aura-layout-gap' => '1rem',
                 '--aura-section-gap' => '0.75rem',
-                '--aura-table-cell-padding-y' => '0.5rem',
+                '--aura-table-cell-padding-y' => '0.375rem',
             ],
             default => [
                 '--aura-panel-padding' => '1.25rem',
                 '--aura-panel-small-padding' => '0.5rem',
                 '--aura-layout-gap' => '1.5rem',
                 '--aura-section-gap' => '1rem',
-                '--aura-table-cell-padding-y' => '0.75rem',
+                '--aura-table-cell-padding-y' => '0.625rem',
             ],
         };
 
@@ -176,9 +176,10 @@ final class ThemeTokens
                 '--aura-panel-radius' => '0.375rem',
                 '--aura-control-radius' => '0.25rem',
             ],
+            // Rounded: 8px panels, 6px controls (chips take three quarters of the control radius).
             default => [
-                '--aura-panel-radius' => '0.75rem',
-                '--aura-control-radius' => '0.5rem',
+                '--aura-panel-radius' => '0.5rem',
+                '--aura-control-radius' => '0.375rem',
             ],
         };
 
@@ -198,11 +199,11 @@ final class ThemeTokens
                 '--aura-sidebar-heading-gap' => '0.875rem',
             ],
             default => [
-                '--aura-sidebar-item-height' => '2.25rem',
-                '--aura-sidebar-item-padding-x' => '0.75rem',
-                '--aura-sidebar-icon-size' => '1.25rem',
+                '--aura-sidebar-item-height' => '2rem',
+                '--aura-sidebar-item-padding-x' => '0.625rem',
+                '--aura-sidebar-icon-size' => '1.125rem',
                 '--aura-sidebar-group-gap' => '0.25rem',
-                '--aura-sidebar-heading-gap' => '1.25rem',
+                '--aura-sidebar-heading-gap' => '1.125rem',
             ],
         };
 
@@ -326,6 +327,12 @@ final class ThemeTokens
         }
 
         return ltrim($stylesheet, '/');
+    }
+
+    /** @return list<string> */
+    public static function paletteNames(): array
+    {
+        return array_keys(self::PALETTE_EXPERT_COLORS);
     }
 
     /**

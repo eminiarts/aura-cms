@@ -110,7 +110,7 @@ class Settings extends Component
                 ],
             ],
             [
-                'name' => 'Logo Darkmode',
+                'name' => 'Logo (dark mode)',
                 'type' => 'Aura\\Base\\Fields\\Image',
                 'slug' => 'logo-darkmode',
                 'style' => [
@@ -132,7 +132,7 @@ class Settings extends Component
                 ],
             ],
             [
-                'name' => 'Size',
+                'name' => 'Sidebar size',
                 'type' => 'Aura\\Base\\Fields\\Radio',
                 'live' => true,
                 'options' => [
@@ -151,34 +151,48 @@ class Settings extends Component
                 ],
                 'slug' => 'sidebar-size',
                 'style' => [
-                    'width' => '25',
+                    'width' => '33',
                 ],
             ],
             [
-                'name' => 'Sidebar',
+                'name' => 'Sidebar color',
                 'type' => 'Aura\\Base\\Fields\\Radio',
                 'live' => true,
                 'options' => [
-                    [
-                        'key' => 'primary',
-                        'value' => 'Primary',
-                    ],
-                    [
-                        'key' => 'light',
-                        'value' => 'Light',
-                    ],
-                    [
-                        'key' => 'dark',
-                        'value' => 'Dark',
-                    ],
+                    ['key' => 'primary', 'value' => 'Primary', 'preview' => static::sidebarSample('primary', false)],
+                    ['key' => 'light', 'value' => 'Light', 'preview' => static::sidebarSample('light', false)],
+                    ['key' => 'dark', 'value' => 'Dark', 'preview' => static::sidebarSample('dark', false)],
                 ],
                 'slug' => 'sidebar-type',
                 'style' => [
-                    'width' => '25',
+                    'width' => '33',
                 ],
             ],
             [
-                'name' => 'Darkmode',
+                'name' => 'Sidebar color (dark mode)',
+                'type' => 'Aura\\Base\\Fields\\Radio',
+                'live' => true,
+                'options' => [
+                    ['key' => 'primary', 'value' => 'Primary', 'preview' => static::sidebarSample('primary', true)],
+                    ['key' => 'light', 'value' => 'Light', 'preview' => static::sidebarSample('light', true)],
+                    ['key' => 'dark', 'value' => 'Dark', 'preview' => static::sidebarSample('dark', true)],
+                ],
+                'slug' => 'sidebar-darkmode-type',
+                'style' => [
+                    'width' => '33',
+                ],
+            ],
+            // One Theme card: color mode and both palettes side by side, then the custom color groups of the one set to Custom.
+            [
+                'type' => 'Aura\\Base\\Fields\\Panel',
+                'name' => 'Theme',
+                'slug' => 'panel-theme-primary',
+                'style' => [
+                    'width' => '100',
+                ],
+            ],
+            [
+                'name' => 'Color mode',
                 'live' => true,
                 'type' => 'Aura\\Base\\Fields\\Radio',
                 'options' => [
@@ -197,96 +211,12 @@ class Settings extends Component
                 ],
                 'slug' => 'darkmode-type',
                 'style' => [
-                    'width' => '25',
+                    'width' => '33',
                 ],
             ],
 
             [
-                'name' => 'Sidebar Darkmode',
-                'type' => 'Aura\\Base\\Fields\\Radio',
-                'live' => true,
-                'options' => [
-                    [
-                        'key' => 'primary',
-                        'value' => 'Primary',
-                    ],
-                    [
-                        'key' => 'light',
-                        'value' => 'Light',
-                    ],
-                    [
-                        'key' => 'dark',
-                        'value' => 'Dark',
-                    ],
-                ],
-                'slug' => 'sidebar-darkmode-type',
-                'style' => [
-                    'width' => '25',
-                ],
-            ],
-            [
-                'type' => 'Aura\\Base\\Fields\\Panel',
-                'name' => 'Advanced Appearance',
-                'slug' => 'panel-theme-advanced',
-                'style' => [
-                    'width' => '100',
-                ],
-            ],
-            [
-                'name' => 'Interface Density',
-                'type' => 'Aura\\Base\\Fields\\Radio',
-                'live' => true,
-                'options' => [
-                    [
-                        'key' => 'comfortable',
-                        'value' => 'Comfortable',
-                    ],
-                    [
-                        'key' => 'compact',
-                        'value' => 'Compact',
-                    ],
-                ],
-                'slug' => 'interface-density',
-                'default' => 'comfortable',
-                'style' => [
-                    'width' => '50',
-                ],
-            ],
-            [
-                'name' => 'Corner Radius',
-                'type' => 'Aura\\Base\\Fields\\Radio',
-                'live' => true,
-                'options' => [
-                    [
-                        'key' => 'rounded',
-                        'value' => 'Rounded',
-                    ],
-                    [
-                        'key' => 'subtle',
-                        'value' => 'Subtle',
-                    ],
-                    [
-                        'key' => 'square',
-                        'value' => 'Square',
-                    ],
-                ],
-                'slug' => 'corner-radius',
-                'default' => 'rounded',
-                'style' => [
-                    'width' => '50',
-                ],
-            ],
-            [
-                'type' => 'Aura\\Base\\Fields\\Panel',
-                'name' => 'Theme',
-                'slug' => 'panel-theme-primary',
-                'style' => [
-                    'width' => '50',
-                ],
-            ],
-
-            [
-                'name' => 'Primary Color Palette',
+                'name' => 'Primary color palette',
                 'type' => 'Aura\\Base\\Fields\\Select',
                 'options' => [
                     'aura' => 'Aura',
@@ -333,11 +263,42 @@ class Settings extends Component
                     'custom' => 'Custom',
                 ],
                 'slug' => 'color-palette',
+                'swatches' => static::paletteSwatches(),
                 'live' => true,
+                'style' => [
+                    'width' => '33',
+                ],
+            ],
+            [
+                'name' => 'Gray color palette',
+                'type' => 'Aura\\Base\\Fields\\Select',
+                'options' => [
+                    'slate' => 'Slate',
+                    'dark-slate' => 'Dark Slate',
+                    'blackout' => 'Blackout',
+                    'obsidian' => 'Obsidian',
+                    'amethyst' => 'Amethyst',
+                    'opal' => 'Opal',
+                    'gray' => 'Gray',
+                    'zinc' => 'Zinc',
+                    'neutral' => 'Neutral',
+                    'stone' => 'Stone',
+                    'sandstone' => 'Sandstone',
+                    'rose-quartz' => 'Rose Quartz',
+                    'olive' => 'Olive',
+                    'smaragd' => 'Smaragd',
+                    'custom' => 'Custom',
+                ],
+                'slug' => 'gray-color-palette',
+                'swatches' => static::paletteSwatches(),
+                'live' => true,
+                'style' => [
+                    'width' => '33',
+                ],
             ],
             [
                 'type' => 'Aura\\Base\\Fields\\Group',
-                'name' => 'Custom Colors',
+                'name' => 'Custom colors',
                 'slug' => 'tab-primary-colors-lightmode',
                 'conditional_logic' => function ($model, $form) {
                     if ($form && $form['fields'] && $form['fields']['color-palette']) {
@@ -443,42 +404,11 @@ class Settings extends Component
             ],
 
             [
-                'type' => 'Aura\\Base\\Fields\\Panel',
-                'name' => 'Theme',
-                'slug' => 'panel-theme-gray',
-                'style' => [
-                    'width' => '50',
-                ],
-            ],
-
-            [
-                'name' => 'Gray Color Palette',
-                'type' => 'Aura\\Base\\Fields\\Select',
-                'options' => [
-                    'slate' => 'Slate',
-                    'dark-slate' => 'Dark Slate',
-                    'blackout' => 'Blackout',
-                    'obsidian' => 'Obsidian',
-                    'amethyst' => 'Amethyst',
-                    'opal' => 'Opal',
-                    'gray' => 'Gray',
-                    'zinc' => 'Zinc',
-                    'neutral' => 'Neutral',
-                    'stone' => 'Stone',
-                    'sandstone' => 'Sandstone',
-                    'rose-quartz' => 'Rose Quartz',
-                    'olive' => 'Olive',
-                    'smaragd' => 'Smaragd',
-                    'custom' => 'Custom',
-                ],
-                'slug' => 'gray-color-palette',
-                'live' => true,
-            ],
-
-            [
                 'type' => 'Aura\\Base\\Fields\\Group',
-                'name' => 'Custom Colors',
+                'name' => 'Custom colors',
                 'slug' => 'tab-gray-colors-custom-tab',
+                // A sibling of the primary custom colors group in the Theme panel, not nested in it.
+                'exclude_level' => 1,
                 'conditional_logic' => function ($model, $form) {
                     if ($form && $form['fields'] && $form['fields']['gray-color-palette']) {
                         return $form['fields']['gray-color-palette'] == 'custom';
@@ -583,6 +513,59 @@ class Settings extends Component
                 'slug' => 'gray-950',
             ],
 
+            // Advanced last: density, corner radius, then the expert toggle and its token groups.
+            [
+                'type' => 'Aura\\Base\\Fields\\Panel',
+                'name' => 'Advanced appearance',
+                'slug' => 'panel-theme-advanced',
+                'style' => [
+                    'width' => '100',
+                ],
+            ],
+            [
+                'name' => 'Interface density',
+                'type' => 'Aura\\Base\\Fields\\Radio',
+                'live' => true,
+                'options' => [
+                    [
+                        'key' => 'comfortable',
+                        'value' => 'Comfortable',
+                    ],
+                    [
+                        'key' => 'compact',
+                        'value' => 'Compact',
+                    ],
+                ],
+                'slug' => 'interface-density',
+                'default' => 'comfortable',
+                'style' => [
+                    'width' => '50',
+                ],
+            ],
+            [
+                'name' => 'Corner radius',
+                'type' => 'Aura\\Base\\Fields\\Radio',
+                'live' => true,
+                'options' => [
+                    [
+                        'key' => 'rounded',
+                        'value' => 'Rounded',
+                    ],
+                    [
+                        'key' => 'subtle',
+                        'value' => 'Subtle',
+                    ],
+                    [
+                        'key' => 'square',
+                        'value' => 'Square',
+                    ],
+                ],
+                'slug' => 'corner-radius',
+                'default' => 'rounded',
+                'style' => [
+                    'width' => '50',
+                ],
+            ],
         ];
 
         $fields = collect($fields)->map(function (array $field): array {
@@ -690,6 +673,14 @@ class Settings extends Component
         $this->model->setAttribute('value', $stored);
     }
 
+    /** 16px swatch per palette in the palette selects: the palette's primary (600) color. */
+    public static function paletteSwatches(): array
+    {
+        return collect(ThemeTokens::paletteNames())
+            ->mapWithKeys(fn (string $palette) => [$palette => ThemeTokens::expertPaletteColors(['color-palette' => $palette])['primary']])
+            ->all();
+    }
+
     public function render()
     {
         return view('aura::livewire.settings')->layout('aura::components.layout.app');
@@ -748,6 +739,15 @@ class Settings extends Component
         return app(SettingsRegistry::class)->page($this->page) ?? abort(404);
     }
 
+    /**
+     * 56x40 picture of the sidebar color option beside its radio, on a light or dark page. A view and its data,
+     * not HTML: the fields are built before the aura view namespace exists (the radio field renders it).
+     */
+    public static function sidebarSample(string $type, bool $dark): array
+    {
+        return ['aura::settings.sidebar-sample', ['type' => $type, 'dark' => $dark]];
+    }
+
     public function updated(string $property, mixed $value): void
     {
         if ($this->page !== 'general') {
@@ -790,12 +790,6 @@ class Settings extends Component
     {
         $condition = static fn ($model, $form): bool => (bool) ($form['fields']['appearance-expert-mode'] ?? false);
         $fields = [
-            [
-                'type' => 'Aura\\Base\\Fields\\Panel',
-                'name' => 'Expert Appearance',
-                'slug' => 'panel-theme-expert',
-                'style' => ['width' => '100'],
-            ],
             [
                 'name' => 'Expert mode',
                 'instructions' => 'Fine-tune shared design tokens. Disable this to use the selected presets unchanged.',
@@ -863,7 +857,7 @@ class Settings extends Component
             foreach ($names as $name) {
                 $slug = 'expert-'.$prefix.'-'.$name;
                 $fields[] = [
-                    'name' => str($name)->replace('-', ' ')->headline()->toString(),
+                    'name' => str($name)->replace('-', ' ')->ucfirst()->toString(),
                     'type' => 'Aura\\Base\\Fields\\Color',
                     'slug' => $slug,
                     'default' => $defaults[$slug],
@@ -892,18 +886,18 @@ class Settings extends Component
     private static function expertDefaults(): array
     {
         return [
-            'expert-panel-radius' => 12,
-            'expert-control-radius' => 8,
+            'expert-panel-radius' => 8,
+            'expert-control-radius' => 6,
             'expert-control-height' => 36,
             'expert-panel-padding' => 20,
             'expert-panel-small-padding' => 8,
             'expert-layout-gap' => 24,
             'expert-section-gap' => 16,
-            'expert-sidebar-item-height' => 36,
-            'expert-sidebar-item-padding-x' => 12,
+            'expert-sidebar-item-height' => 32,
+            'expert-sidebar-item-padding-x' => 10,
             'expert-sidebar-group-gap' => 4,
-            'expert-sidebar-heading-gap' => 20,
-            'expert-sidebar-icon-size' => 20,
+            'expert-sidebar-heading-gap' => 18,
+            'expert-sidebar-icon-size' => 18,
             'expert-light-sidebar-background' => '#1643d7',
             'expert-light-sidebar-hover' => '#1f55e9',
             'expert-light-sidebar-dropdown' => '#1236b9',
@@ -945,14 +939,14 @@ class Settings extends Component
         $radius = match ($this->form['fields']['corner-radius'] ?? 'rounded') {
             'square' => [0, 0],
             'subtle' => [6, 4],
-            default => [12, 8],
+            default => [8, 6],
         };
         [$values['expert-panel-radius'], $values['expert-control-radius']] = $radius;
 
         $sidebar = match ($this->form['fields']['sidebar-size'] ?? 'standard') {
             'dense' => [28, 6, 2, 10, 16],
             'compact' => [32, 8, 4, 14, 18],
-            default => [36, 12, 4, 20, 20],
+            default => [32, 10, 4, 18, 18],
         };
         [$values['expert-sidebar-item-height'], $values['expert-sidebar-item-padding-x'], $values['expert-sidebar-group-gap'], $values['expert-sidebar-heading-gap'], $values['expert-sidebar-icon-size']] = $sidebar;
 

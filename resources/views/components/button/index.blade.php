@@ -6,7 +6,7 @@
   'compact' => false,
   'block' => false,
   'size' => 'base',
-  'class' => 'text-white bg-primary-600 hover:bg-primary-500 active:bg-primary-700 focus-visible:ring-primary-500',
+  'class' => 'aura-btn-primary shadow-button focus-visible:ring-primary-500',
   'type' => 'button',
   'navigate' => true,
   'disabled' => false,
@@ -20,35 +20,29 @@ if ($block) {
   $class = 'inline-flex' . ' ' . $class;
 }
 
-// Height comes from the .aura-control-* rule (--aura-control-height-*); sizes set padding-x,
-// gap and text only. icon-xs is the square xs button.
+// The height comes from .aura-control-* (--aura-control-height-*), shared with inputs and selects;
+// a size sets horizontal padding, gap and text. icon-xs and icon are square, icon-only.
 $sizes = [
-  'icon-xs' => 'aura-control-xs gap-1 text-xs font-medium',
+  'icon-xs' => 'aura-control-xs aura-control-square text-xs font-medium',
+  'icon' => 'aura-control-base aura-control-square text-sm font-medium',
   'xs' => 'aura-control-xs gap-1.5 px-2.5 text-xs font-medium',
   'sm' => 'aura-control-sm gap-1.5 px-3 text-sm font-medium',
-  'base' => 'aura-control-base gap-2 px-4 text-sm font-medium',
-  'lg' => 'aura-control-lg gap-2 px-4 text-base font-medium',
-  'xl' => 'aura-control-xl gap-2.5 px-5 text-lg font-medium',
+  'base' => 'aura-control-base gap-2 px-3.5 text-sm font-medium',
+  'lg' => 'aura-control-lg gap-2 px-4 text-sm font-medium',
+  'xl' => 'aura-control-xl gap-2.5 px-5 text-base font-medium',
 ];
 $iconSizes = [
-  'icon-xs' => 'w-4',
-  'xs' => 'w-4',
-  'sm' => 'w-4',
-  'base' => 'w-5',
-  'lg' => 'w-5',
-  'xl' => 'w-6',
+  'icon-xs' => 'size-3.5',
+  'icon' => 'size-4',
+  'xs' => 'size-3.5',
+  'sm' => 'size-4',
+  'base' => 'size-4',
+  'lg' => 'size-4',
+  'xl' => 'size-5',
 ];
 
 if (!isset($sizes[$size])) {
   $size = 'base';
-}
-
-// Icon-only buttons (an icon and no visible text) are square at the control height.
-$visibleText = trim(strip_tags(preg_replace('/<span[^>]*\bsr-only\b[^>]*>.*?<\/span>/s', '', (string) $slot)));
-$hasIcon = ($icon ?? false) || str_contains((string) $slot, '<svg');
-$iconOnly = $size === 'icon-xs' || ($hasIcon && $visibleText === '');
-if ($iconOnly) {
-  $class .= ' aura-control-square';
 }
 
 $disabledClass = $disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : '';
@@ -62,16 +56,16 @@ $sharedClass = ' aura-button relative items-center justify-center whitespace-now
 @if(isset($href))
 <a
   @if(isset($id)) id="{{ $id }}" @endif
-  tabindex="{{ $disabled ? '-1' : '0' }}"
+  tabindex="{{ $disabled ? '-1' : ($attributes->has('tabindex') ? $attributes->get('tabindex') : '0') }}"
   href="{{ $disabled ? '#' : $href }}"
   @if($navigate && !$disabled) wire:navigate @endif
-  {{$attributes->merge([
+  {{$attributes->except('tabindex')->merge([
     'class' => $class . $sharedClass . $sizes[$size],
   ])}}
   @if($disabled) aria-disabled="true" @endif
 >
   @if ($icon ?? false)
-    <span class="inline-flex items-center justify-center shrink-0 {{ $iconOnly ? '' : '-ml-0.5' }} {{ $iconSizes[$size] }}">
+    <span class="inline-flex items-center justify-center shrink-0 -ml-0.5 [&_svg]:size-full {{ $iconSizes[$size] }}">
       {{ $icon }}
     </span>
   @endif
@@ -82,13 +76,13 @@ $sharedClass = ' aura-button relative items-center justify-center whitespace-now
   @if(isset($id)) id="{{ $id }}" @endif
   tabindex="{{ $disabled ? '-1' : ($attributes->has('tabindex') ? $attributes->get('tabindex') : '0') }}"
   type="{{ $type }}"
-  {{$attributes->merge([
+  {{$attributes->except('tabindex')->merge([
     'class' => $class . $sharedClass . $sizes[$size],
   ])}}
   @if($disabled) disabled aria-disabled="true" @endif
 >
   @if ($icon ?? false)
-    <span class="inline-flex items-center justify-center shrink-0 {{ $iconOnly ? '' : '-ml-0.5' }} {{ $iconSizes[$size] }}">
+    <span class="inline-flex items-center justify-center shrink-0 -ml-0.5 [&_svg]:size-full {{ $iconSizes[$size] }}">
       {{ $icon }}
     </span>
   @endif

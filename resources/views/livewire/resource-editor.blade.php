@@ -2,7 +2,7 @@
     @section('title', 'Edit ' . $model::getType() . ' Fields')
 
     <x-aura::breadcrumbs>
-        <x-aura::breadcrumbs.li :href="route('aura.dashboard')" title="" icon="dashboard" iconClass="text-gray-500 w-6 h-6 mr-0" />
+        <x-aura::breadcrumbs.li :href="route('aura.dashboard')" title="" icon="dashboard" />
         <x-aura::breadcrumbs.li :href="route('aura.resource.editor', $model::getSlug())" title="Resources" />
         <x-aura::breadcrumbs.li :title="$model::getType()" />
     </x-aura::breadcrumbs>
@@ -67,17 +67,17 @@
                 </div>
             @endif
 
-            <div class="flex flex-wrap aura-layout-row">
-                <div class="aura-layout-cell mb-0 w-full md:w-1/3">
+            <div class="flex flex-wrap -mx-4">
+                <div class="px-4 mb-0 w-full md:w-1/3">
                     <x-aura::input.text label="Name" placeholder="Name" value="{{ $resource['type'] }}" disabled></x-aura::input>
                 </div>
 
-                <div class="aura-layout-cell mb-0 w-full md:w-1/3">
+                <div class="px-4 mb-0 w-full md:w-1/3">
                     <x-aura::input.text label="Slug" placeholder="Slug" value="{{ $resource['slug'] }}" disabled></x-aura::input>
                 </div>
 
 
-                <div class="flex items-end aura-layout-cell mb-0 w-full md:w-1/3">
+                <div class="flex items-end px-4 mb-0 w-full md:w-1/3">
                     <div class="flex-1">
                         <x-aura::input.text label="Icon" placeholder="Icon" wire:model="resource.icon"></x-aura::input>
                     </div>
@@ -89,17 +89,17 @@
                     </div>
                 </div>
 
-                <div class="flex items-end aura-layout-cell mb-0 w-full md:w-1/3">
+                <div class="flex items-end px-4 mb-0 w-full md:w-1/3">
                     <div class="flex-1">
                         <x-aura::input.text label="Group" placeholder="Group" wire:model="resource.group"></x-aura::input>
                     </div>
                 </div>
-                <div class="flex items-end aura-layout-cell mb-0 w-full md:w-1/3">
+                <div class="flex items-end px-4 mb-0 w-full md:w-1/3">
                     <div class="flex-1">
                         <x-aura::input.text label="Dropdown" placeholder="Dropdown" wire:model="resource.dropdown"></x-aura::input>
                     </div>
                 </div>
-                <div class="flex items-end aura-layout-cell mb-0 w-full md:w-1/3">
+                <div class="flex items-end px-4 mb-0 w-full md:w-1/3">
                     <div class="flex-1">
                         <x-aura::input.number label="Sort" placeholder="Sort" wire:model="resource.sort" />
                     </div>
@@ -129,15 +129,16 @@
                         <template x-for="(tab, index) in tabs" :key="index">
                             <div
                                 :class="{
-                                    'aura-tab-active': activeTab === index
+                                    'border-primary-600 text-primary-700 dark:border-primary-500 dark:text-primary-400 whitespace-nowrap px-4 border-b-2 font-semibold text-sm': activeTab === index,
+                                    'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-500/30 dark:hover:text-gray-500 dark:hover:border-gray-600 whitespace-nowrap px-4 border-b-2 font-semibold text-sm' : activeTab !== index
                                 }"
-                                class="aura-tab flex px-4 py-1 whitespace-nowrap border-b-2 font-semibold text-sm focus:outline-none"
+                                class="flex px-2 py-1 focus:outline-none"
                                 :id="'resource-editor-tab-' + index"
                             >
                                 <button @click="activeTab = index">
                                     <span x-text="tab.name"></span>
                                 </button>
-                                <button class="ml-2 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300" @click="$wire.openSidebar(tab.slug, '{{ $model::getSlug() }}')">
+                                <button class="ml-2 text-gray-400 hover:text-gray-500 dark:text-gray-600 dark:hover:text-gray-500" @click="$wire.openSidebar(tab.slug, '{{ $model::getSlug() }}')">
                                     <x-aura::icon.edit class="w-4 h-4" />
                                 </button>
                             </div>
@@ -148,7 +149,7 @@
                         class="px-2 py-1 focus:outline-none"
                         wire:click="addNewTab()"
                         >
-                        <span class="inline-block px-2 ml-2 text-sm text-gray-500 whitespace-nowrap hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">+ Add Tab</span>
+                        <span class="inline-block px-2 ml-2 text-sm text-gray-500 whitespace-nowrap hover:text-gray-700 dark:text-gray-600 dark:hover:text-gray-500">+ Add Tab</span>
                     </button>
                 </div>
 
@@ -175,12 +176,12 @@
                 }">
                     @if($this->mappedFields)
                         @foreach($this->mappedFields as $tab)
-                        <div class="flex flex-wrap aura-layout-row draggable-container reorder-item focus:outline-none" id="field_{{ $tab['_id'] }}" x-show="activeTab === {{ $loop->index }}" wire:key="resource-tab-{{ $tab['_id'] }}">
+                        <div class="flex flex-wrap -mx-2 min-w-full draggable-container reorder-item focus:outline-none" id="field_{{ $tab['_id'] }}" x-show="activeTab === {{ $loop->index }}" wire:key="resource-tab-{{ $tab['_id'] }}">
 
                             @if ( optional($tab)['fields'] )
 
                             @foreach($tab['fields'] as $field)
-                                <div class="resource-field-{{ optional($field)['slug'] }}-wrapper aura-layout-cell reorder-item draggable-item" id="field_{{ $field['_id'] }}" wire:key="pt-field-{{ $field['_id'] }}">
+                                <div class="resource-field-{{ optional($field)['slug'] }}-wrapper px-2 reorder-item draggable-item" id="field_{{ $field['_id'] }}" wire:key="pt-field-{{ $field['_id'] }}">
                                     <style >
                                     .resource-field-{{ optional($field)['slug'] }}-wrapper {
                                         width: {{ optional(optional($field)['style'])['width'] ?? '100' }}%;
@@ -196,14 +197,14 @@
                                 </div>
 
                                 @if ($loop->last)
-                                    <div class="aura-layout-cell w-full">
+                                    <div class="px-2 w-full">
                                         <x-aura::resource.add-field :id="$field['_id']" :slug="$field['slug']" :type="$field['type']" :children="$this->countChildren($field)" :model="$this->slug"/>
                                     </div>
                                 @endif
                             @endforeach
 
                             @else
-                                <div x-cloak class="aura-layout-cell w-full">
+                                <div x-cloak class="px-2 w-full">
                                     <span class="text-sm font-semibold">Presets</span>
                                     <x-aura::button.transparent wire:click="insertTemplateFields({{ $tab['_id'] }}, '{{ $tab['slug'] }}', 'PanelWithSidebar')">Panel with Sidebar (70/30)</x-aura::button.transparent>
                                     <x-aura::button.transparent wire:click="insertTemplateFields({{ $tab['_id'] }}, '{{ $tab['slug'] }}', 'Plain')">Simple Panel with Text</x-aura::button.transparent>
@@ -235,7 +236,7 @@
 
             @if (count($this->mappedFields) > 0)
 
-                <div class="flex flex-wrap py-2 aura-layout-row draggable-container" x-data="{
+                <div class="flex flex-wrap py-2 draggable-container" x-data="{
                     init() {
                         Alpine.nextTick(() => {
                             const sortable = new window.Sortable(document.querySelectorAll('.draggable-container'), {
@@ -260,7 +261,7 @@
                 }" wire:key="resource2-fields">
 
                     @foreach($this->mappedFields as $field)
-                        <div class="aura-layout-cell reorder-item draggable-item resource-field-{{ optional($field)['slug'] }}-wrapper" id="field_{{ $field['_id'] }}" wire:key="pt-field-{{ $field['_id'] }}">
+                        <div class="px-2 reorder-item draggable-item resource-field-{{ optional($field)['slug'] }}-wrapper" id="field_{{ $field['_id'] }}" wire:key="pt-field-{{ $field['_id'] }}">
                             <style >
                                 .resource-field-{{ optional($field)['slug'] }}-wrapper {
                                     width: {{ optional(optional($field)['style'])['width'] ?? '100' }}%;
@@ -277,7 +278,7 @@
                         </div>
 
                         @if ($loop->last)
-                            <div class="aura-layout-cell w-full">
+                            <div class="px-2 w-full">
                                 <x-aura::resource.add-field :id="$field['_id']" :slug="$field['slug']" :type="$field['type']" :children="$this->countChildren($field)" :model="$this->slug"/>
                             </div>
                         @endif

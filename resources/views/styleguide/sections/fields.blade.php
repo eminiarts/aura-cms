@@ -13,7 +13,7 @@
 @foreach ($specimens as $group => $fields)
     <div class="mt-6 aura-card" data-field-group="{{ \Illuminate\Support\Str::slug($group) }}">
         <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">{{ $group }}</span>
-        <div class="mt-3 flex flex-wrap items-start aura-layout-row">
+        <div class="mt-3 flex flex-wrap items-start -mx-2">
             @foreach ($fields as $field)
                 <x-dynamic-component :component="$field['field']->edit()" :field="$field" :form="$form" />
             @endforeach

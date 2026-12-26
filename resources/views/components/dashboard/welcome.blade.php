@@ -1,4 +1,4 @@
-@props(['cols' => 'full'])
+@props(['cols' => 'full', 'empty' => false])
 
 @php
     $greeting = match (true) {
@@ -10,15 +10,14 @@
     $firstName = \Illuminate\Support\Str::before(trim(auth()->user()->name ?? ''), ' ');
 @endphp
 
+{{-- The date is the eyebrow, the greeting the title with the page's bookmark toggle. An empty workspace gets no extra line here: the
+     Recently edited section already says so. ($empty is kept for callers that still pass it.) --}}
 <div {{ $attributes->merge(['class' => 'col-span-12']) }}>
-    <div class="flex flex-wrap gap-4 justify-between items-end">
-        <div>
-            <h1 class="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white">
-                {{ $greeting }}{{ $firstName ? ', '.$firstName : '' }}
-            </h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                {{ now()->translatedFormat('l, j. F Y') }} &middot; {{ __("Here's what's happening in your CMS.") }}
-            </p>
-        </div>
+    <p class="aura-eyebrow">{{ now()->isoFormat('dddd, LL') }}</p>
+    <div class="flex gap-1 items-center mt-0.5 min-w-0">
+        <h1 class="aura-page-title">
+            {{ $greeting }}{{ $firstName ? ', '.$firstName : '' }}
+        </h1>
+        <x-aura::page-bookmark />
     </div>
 </div>

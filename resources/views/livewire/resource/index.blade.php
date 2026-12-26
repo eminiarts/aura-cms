@@ -1,23 +1,27 @@
 <div>
-    @section('title', __($resource->getPluralName()))
+    @section('title', $resource->pluralName())
 
     {{ app('aura')::injectView('index_before') }}
 
-    <x-aura::breadcrumbs>
-        <x-aura::breadcrumbs.li :href="route('aura.dashboard')" title="" icon="dashboard"
-            iconClass="text-gray-500 w-6 h-6 mr-0" />
-        <x-aura::breadcrumbs.li :title="__($resource->getPluralName())" />
-    </x-aura::breadcrumbs>
+    @php
+        // A list page is a top-level page: no trail (it would only repeat the title), the bookmark sits beside
+        // the title (components/table/header). A list under another page (Options under Settings) keeps the
+        // trail "Settings / Options". Phones hide the trail: the top bar and the page title orient there.
+        $breadcrumbParent = $resource->indexBreadcrumbParent();
+    @endphp
 
-    {{ app('aura')::injectView('widgets_before') }}
-
-    @if ($widgets = $resource->widgets())
-        @livewire('aura::widgets', ['widgets' => $widgets, 'model' => $resource])
+    @if ($breadcrumbParent)
+        <div class="hidden sm:block">
+            <x-aura::breadcrumbs>
+                <x-aura::breadcrumbs.li :href="route('aura.dashboard')" title="" icon="dashboard" />
+                <x-aura::breadcrumbs.li :href="$breadcrumbParent['href']" :title="$breadcrumbParent['title']" />
+                <x-aura::breadcrumbs.li :title="$resource->pluralName()" />
+            </x-aura::breadcrumbs>
+        </div>
     @endif
 
-    {{ app('aura')::injectView('widgets_after') }}
-
-
-    {{-- "Edit resource" lives in the table toolbar's "more" menu (components/table/resource-editor-button). --}}
-    <livewire:aura::table :model="$resource" :settings="array_merge(['resource_editor' => true], $resource->indexTableSettings())" />
+    {{-- The resource's widgets render inside the table, between the page header and the toolbar
+         (components/table/widgets), so the page reads title first. --}}
+    {{-- The resource page's table carries the "Edit resource" control in its toolbar (a resource may switch it off). --}}
+    <livewire:aura::table :model="$resource" :settings="array_merge(['resource_editor' => true, 'widgets' => true, 'page_bookmark' => ! $breadcrumbParent], $resource->indexTableSettings())" />
 </div>

@@ -1,12 +1,12 @@
 <div class="">
 
     <form wire:submit.prevent="save">
-        <x-aura::dialog.title>{{ __('Invite User') }}</x-aura::dialog.title>
+        <x-aura::dialog.title>{{ __('Invite user') }}</x-aura::dialog.title>
 
         <div class="flex flex-wrap">
 
             <div class="w-full">
-                <div class="flex flex-wrap items-start mb-4 aura-layout-row">
+                <div class="flex flex-wrap items-start -mx-4 mb-4">
                     @foreach ($this->fields as $key => $field)
 
                             <x-dynamic-component :component="$field['field']->edit()" mode="edit" :field="$field" :form="$form" />
@@ -26,7 +26,7 @@
                 <div wire:loading wire:target="save">
                     <x-aura::icon.loading />
                 </div>
-                {{ __('Invite') }}
+                {{ __('Send invite') }}
             </x-aura::button.primary>
         </x-aura::dialog.footer>
 

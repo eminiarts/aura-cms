@@ -1,10 +1,10 @@
 <div>
-    <x-aura::dialog.title>{{ __('Create Resource') }}</x-aura::dialog.title>
+    <x-aura::dialog.title>{{ __('Create resource') }}</x-aura::dialog.title>
 
     <x-aura::validation-errors />
 
     <form wire:submit="save">
-        <div class="mb-4 aura-layout-row">
+        <div class="-mx-4 mb-4">
             @foreach ($this->fields as $key => $field)
                 <style>
                     #resource-field-{{ optional($field)['slug'] }}-wrapper {

@@ -23,7 +23,7 @@
       </span>
     @endif
     <textarea {{ $attributes->merge(['class' => $class . ' aura-field block w-full appearance-none z-[1]' .
-    ($size === 'xs' ? ' px-2 py-1 text-xs' : ' px-3 py-2 text-sm'),
+    ($size === 'xs' ? ' px-2 py-1 text-xs' : ' px-3 py-2 text-base sm:text-sm'),
     'aria-invalid' => $invalid ? 'true' : null,
     ]) }}></textarea>
 

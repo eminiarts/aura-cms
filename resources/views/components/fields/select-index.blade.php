@@ -19,10 +19,13 @@
 @if (count($values))
     <div class="flex flex-wrap gap-1">
         @foreach ($values as $item)
-            {{-- Same pill as the Status field (status-index), so a colored option reads the same everywhere. --}}
-            <span class="inline-flex items-center px-2.5 py-1 text-xs font-medium whitespace-nowrap rounded-full ring-1 ring-inset ring-gray-950/10 dark:ring-white/10 {{ $colors[$item] ?? 'bg-gray-50 text-gray-600 dark:bg-white/5 dark:text-gray-300' }}">
-                {{ __($labels[$item] ?? $item) }}
-            </span>
+            @if (! empty($colors[$item]))
+                <span class="aura-tag aura-tag-status {{ $colors[$item] }}">
+                    {{ __($labels[$item] ?? $item) }}
+                </span>
+            @else
+                <span class="aura-tag">{{ __($labels[$item] ?? $item) }}</span>
+            @endif
         @endforeach
     </div>
 @endif
