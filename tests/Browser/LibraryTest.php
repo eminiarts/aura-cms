@@ -41,12 +41,15 @@ test('view switching, search, and the type and date filters narrow the library',
 
     $page->assertSee('sunset.jpg')->assertSee('report.pdf');
 
-    // Grid → list → grid (buttons carry sr-only labels).
-    $page->click('List View')->wait(1);
+    // The top bar names the page.
+    $page->assertSeeIn('[data-aura-topbar]', 'Media library');
+
+    // Grid → list → grid.
+    $page->click('[data-view-switch] button:first-child')->wait(1);
 
     $page->assertSee('sunset.jpg');
 
-    $page->click('Grid View')->wait(1);
+    $page->click('[data-view-switch] button:nth-child(2)')->wait(1);
 
     // Search narrows by name.
     $page->type('table-search', 'sunset')->wait(2);

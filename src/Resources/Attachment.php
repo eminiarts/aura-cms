@@ -487,7 +487,8 @@ class Attachment extends Resource
     /** Files are known by their name, in search as in the media library. */
     public function title()
     {
-        return $this->name ?: parent::title();
+        // Not $this->name: the class has a static property of that name.
+        return $this->__get('name') ?: parent::title();
     }
 
     /**
