@@ -132,7 +132,7 @@
         fetchApi() {
             this.loading = true;
 
-            fetch('/admin/api/fields/values', {
+            fetch(@js(route('aura.api.fields.values')), {
                     method: 'POST',
                     credentials: 'include',
                     headers: {

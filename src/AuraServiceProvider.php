@@ -78,9 +78,7 @@ use Aura\Base\Widgets\SparklineBar;
 use Aura\Base\Widgets\ValueWidget;
 use Aura\Base\Widgets\Widgets;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Octane\Events\RequestReceived;
@@ -497,27 +495,8 @@ class AuraServiceProvider extends PackageServiceProvider
             $this->dispatch('notify', message: $message, type: $type);
         });
 
-        // Search in multiple columns
         Builder::macro('searchIn', function ($columns, $search, $model) {
-            return $this->where(function ($query) use ($columns, $search, $model) {
-                foreach (Arr::wrap($columns) as $column) {
-                    if ($model->isMetaField($column)) {
-                        $metaTable = $model->getMetaTable();
-                        $metaForeignKey = $model->getMetaForeignKey();
-
-                        $query->orWhereExists(function ($subquery) use ($metaTable, $metaForeignKey, $column, $search, $model) {
-                            $subquery->select(DB::raw(1))
-                                ->from($metaTable)
-                                ->whereColumn($model->getQualifiedKeyName(), $metaTable.'.'.$metaForeignKey)
-                                ->where($metaTable.'.metable_type', $model->getMorphClass())
-                                ->where($metaTable.'.key', $column)
-                                ->where($metaTable.'.value', 'like', '%'.$search.'%');
-                        });
-                    } else {
-                        $query->orWhere($model->getTable().'.'.$column, 'like', '%'.$search.'%');
-                    }
-                }
-            });
+            return $model->constrainFieldSearch($this, $columns, $search);
         });
 
         // CheckCondition Blade Directive

@@ -12,8 +12,6 @@
 
             search: @entangle('search').live,
 
-            items: [],
-
             selectedIndex: -1,
 
             visitedPages: [],
@@ -23,7 +21,8 @@
                 this.loadVisitedPages();
 
                 this.$watch(() => this.search, () => {
-                    this.selectFirst();
+                    this.selectedIndex = 0;
+                    this.$refs.results.scrollTop = 0;
                 });
             },
 
@@ -33,21 +32,13 @@
             },
 
             openSearch($event) {
-                // Prevent search from opening when typing in input fields
+                if ($event.target?.closest?.('input, textarea, select, [contenteditable]')) return
 
-                // Check if the event target is defined and has a tagName property
-                if ($event.target && $event.target.tagName) {
-                    const tagName = $event.target.tagName.toLowerCase();
-
-                    if (tagName === 'input' || tagName === 'textarea') {
-                        return;
-                    }
-                }
-
+                $event.preventDefault();
                 this.show = !this.show;
-                setTimeout(() => {
-                    this.$refs.searchField.focus()
-                }, 50)
+                if (this.show) {
+                    this.$nextTick(() => this.$refs.searchField.focus());
+                }
             },
             closeSearch() {
                 this.show = false;
@@ -63,57 +54,51 @@
                 }
             },
 
-            selectFirst() {
-                this.selectedIndex = 0;
+            items() {
+                const list = this.search ? this.$refs.searchList : this.$refs.commandList;
+                return list?.querySelectorAll('.select-item') ?? [];
             },
 
-            selectPrevious() {
-                const items = this.search ? this.$refs.searchList.querySelectorAll('.select-item') : this.$refs.commandList.querySelectorAll('.select-item');
-                const length = items.length;
+            moveSelection(step) {
+                const items = this.items();
+                if (!items.length) return;
 
-                this.selectedIndex > 0 ? this.selectedIndex-- : this.selectedIndex = length - 1;
-            },
-
-            selectNext() {
-                const items = this.search ? this.$refs.searchList.querySelectorAll('.select-item') : this.$refs.commandList.querySelectorAll('.select-item');
-                const length = items.length;
-                this.selectedIndex < length - 1 ? this.selectedIndex++ : this.selectedIndex = 0;
-            },
-
-            openSelectedResult(e) {
-                if (this.selectedIndex > -1) {
-                    if (this.$refs.searchList.children.length > 0) {
-                        var link = this.$refs.searchList.querySelectorAll('.select-item')[this.selectedIndex].querySelector('a');
-                        link.click();
-                    } else {
-                        var link = this.$refs.commandList.querySelectorAll('.select-item')[this.selectedIndex].querySelector('a');
-                        link.click();
-                    }
+                if (this.selectedIndex < 0) {
+                    this.selectedIndex = step > 0 ? 0 : items.length - 1;
+                } else {
+                    this.selectedIndex = (this.selectedIndex + step + items.length) % items.length;
                 }
+                items[this.selectedIndex].scrollIntoView({ block: 'nearest' });
+            },
+
+            openSelectedResult() {
+                this.items()[this.selectedIndex]?.querySelector('a')?.click();
             },
 
             openBookmark(index) {
-                if (!this.$refs.commandList.querySelectorAll('.bookmark-item')[index - 1]) return;
-                const link = this.$refs.commandList.querySelectorAll('.bookmark-item')[index - 1].querySelector('a');
-                if (!link) return;
-                link.click();
+                this.$refs.commandList?.querySelectorAll('.bookmark-item')[index - 1]?.querySelector('a')?.click();
             },
 
-        }" x-ref="searchContainer" style="display: none;" @search.window="openSearch($event)" @keydown.escape.window="escapeSearch()" @keydown.cmd.1.prevent="openBookmark(1)" @keydown.cmd.2.prevent="openBookmark(2)" @keydown.cmd.3.prevent="openBookmark(3)" @keydown.cmd.4.prevent="openBookmark(4)" @keydown.cmd.5.prevent="openBookmark(5)" @keydown.cmd.6.prevent="openBookmark(6)" @keydown.cmd.7.prevent="openBookmark(7)" @keydown.cmd.8.prevent="openBookmark(8)" @keydown.cmd.9.prevent="openBookmark(9)">
+        }" x-ref="searchContainer" style="display: none;" @search.window="openSearch($event)"
+            @keydown.window.slash="openSearch($event)"
+            @keydown.window.cmd.k="openSearch($event)"
+            @keydown.window.ctrl.k="openSearch($event)"
+            @keydown.escape.window="escapeSearch()"
+            @keydown.cmd.1.prevent="openBookmark(1)" @keydown.cmd.2.prevent="openBookmark(2)" @keydown.cmd.3.prevent="openBookmark(3)" @keydown.cmd.4.prevent="openBookmark(4)" @keydown.cmd.5.prevent="openBookmark(5)" @keydown.cmd.6.prevent="openBookmark(6)" @keydown.cmd.7.prevent="openBookmark(7)" @keydown.cmd.8.prevent="openBookmark(8)" @keydown.cmd.9.prevent="openBookmark(9)">
             <div class="fixed inset-0 z-30">
                 <div class="absolute inset-0 backdrop-blur-sm bg-black/10 dark:bg-black/20"></div>
                 <div class="flex absolute inset-0 justify-center items-center">
-                    <div class="aura-search-panel aura-radius-panel overflow-hidden p-0 mx-5 w-full max-w-2xl bg-white ring-1 shadow-xl ring-gray-950/10 dark:bg-gray-800 dark:ring-white/10" @click.away="closeSearch()">
-                        <div class="flex items-center">
+                    <div class="aura-search-panel aura-radius-panel flex flex-col overflow-hidden p-0 mx-5 w-full max-w-2xl bg-white ring-1 shadow-xl ring-gray-950/10 dark:bg-gray-800 dark:ring-white/10" style="max-height: calc(100dvh - 2rem)" @click.away="closeSearch()">
+                        <div class="flex items-center shrink-0">
                             <div class="px-3">
                                 <x-aura::icon.search width="24" height="24" aria-hidden="true" />
                             </div>
 
-                            <input x-model.debounce.300ms="search" x-ref="searchField" class="py-4 px-2 focus:outline-none relative block w-full rounded-none bg-transparent focus:z-10 focus:border-0 focus:!border-none sm:text-sm [&::-webkit-search-cancel-button]:hidden" style="border: none; box-shadow: none;" aria-autocomplete="list" aria-labelledby="docsearch-label" id="docsearch-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="{{ __('Search') }}" maxlength="64" type="search"
+                            <input x-model.debounce.300ms="search" x-ref="searchField" class="py-4 px-2 focus:outline-none relative block w-full rounded-none bg-transparent focus:z-10 focus:border-0 focus:!border-none sm:text-sm [&::-webkit-search-cancel-button]:hidden" style="border: none; box-shadow: none;" aria-autocomplete="list" aria-label="{{ __('Search') }}" id="docsearch-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="{{ __('Search') }}" maxlength="64" type="search"
 
-                                   @keydown.arrow-up.prevent="selectPrevious()"
-                                   @keydown.arrow-down.prevent="selectNext()"
-                                   @keydown.enter="openSelectedResult()">
+                                   @keydown.arrow-up.prevent="moveSelection(-1)"
+                                   @keydown.arrow-down.prevent="moveSelection(1)"
+                                   @keydown.enter.prevent="openSelectedResult()">
 
                             <div class="relative mx-3 w-6 h-6">
 
@@ -131,7 +116,7 @@
                             </div>
                         </div>
 
-                        <div class="p-2 border-t border-gray-950/10 dark:border-white/10">
+                        <div x-ref="results" class="min-h-0 overflow-y-auto p-2 border-t border-gray-950/10 dark:border-white/10">
                             <div>
 
                                 {{-- Alpine template if $refs.searchField input length is 0 --}}
@@ -168,7 +153,7 @@
 
                                             @foreach ($this->bookmarks as $key => $bookmark)
                                                 <li class="flex px-2 py-2 aura-radius-control cursor-pointer bookmark-item select-item focus:bg-gray-100 dark:focus:bg-white/10"
-                                                    :class="{'bg-gray-100 dark:bg-white/10': 5 + {{ $key }} === selectedIndex, 'hover:bg-gray-50 dark:hover:bg-white/5': 5 + {{ $key }} != selectedIndex }">
+                                                    :class="{'bg-gray-100 dark:bg-white/10': visitedPages.length + {{ $key }} === selectedIndex, 'hover:bg-gray-50 dark:hover:bg-white/5': visitedPages.length + {{ $key }} != selectedIndex }">
                                                     <div class="flex justify-center items-center mr-3 rounded-full search-list-icon text-gray-500 dark:text-gray-400 shrink-0">
                                                         {{-- SVG Icon Circle --}}
                                                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -206,7 +191,7 @@
 
                                         @foreach ($group as $key => $result)
                                             <li
-                                                class="flex px-2 py-2 aura-radius-control cursor-default select-none focus:bg-gray-100 dark:focus:bg-white/10 select-item" id="option-1" role="option" tabindex="-1"
+                                                class="flex px-2 py-2 aura-radius-control cursor-default select-none focus:bg-gray-100 dark:focus:bg-white/10 select-item" role="option" :aria-selected="{{ $i }} === selectedIndex" tabindex="-1"
                                                 wire:key="search-result-{{ $i }}"
                                                 :class="{'bg-gray-100 dark:bg-white/10': {{ $i }} === selectedIndex, 'hover:bg-gray-50 dark:hover:bg-white/5': {{ $i }} != selectedIndex }">
 
@@ -232,7 +217,7 @@
                                         @endforeach
 
                                     @empty
-                                        @if ($search)
+                                        @if (filled($search))
                                             <li class="flex px-2 py-2 text-center text-gray-600 cursor-default select-none">
                                                 No results
                                             </li>

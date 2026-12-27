@@ -46,10 +46,10 @@
         @endImpersonating
 
         @if (config('aura.features.global_search'))
-            <button type="button" class="aura-topbar-search" x-data x-on:click="$dispatch('search')">
+            <button type="button" class="aura-topbar-search" aria-keyshortcuts="Meta+K Control+K /" x-data x-on:click="$dispatch('search')">
                 <x-aura::icon.search class="size-4 shrink-0" aria-hidden="true" />
                 <span class="flex-1 text-left">{{ __('Jump to…') }}</span>
-                <kbd>⌘K</kbd>
+                <kbd aria-hidden="true" x-text="/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'">⌘K</kbd>
             </button>
             <button type="button" class="{{ $iconButton }} lg:hidden" x-data x-on:click="$dispatch('search')">
                 <x-aura::icon.search class="size-[1.125rem]" aria-hidden="true" />

@@ -2,7 +2,9 @@
 
 use Aura\Base\Facades\Aura;
 use Aura\Base\Livewire\Table\Table;
+use Aura\Base\Models\Meta;
 use Aura\Base\Resource;
+use Aura\Base\Resources\User;
 
 use function Pest\Livewire\livewire;
 
@@ -38,6 +40,7 @@ class SearchTableModel extends Resource
                 'validation' => 'required',
                 'conditional_logic' => [],
                 'slug' => 'metafield',
+                'searchable' => true,
             ],
             [
                 'name' => 'Tags',
@@ -57,6 +60,31 @@ class SearchTableModel extends Resource
 }
 
 describe('search functionality', function () {
+    test('search ignores matching metadata owned by another resource with the same id', function () {
+        $post = SearchTableModel::create(['title' => 'Guide', 'metafield' => 'Guide code']);
+        Meta::create([
+            'metable_type' => (new User)->getMorphClass(),
+            'metable_id' => $post->id,
+            'key' => 'metafield',
+            'value' => 'User code',
+        ]);
+
+        livewire(Table::class, ['model' => $post])
+            ->set('search', 'Guide code')
+            ->assertViewHas('rows', fn ($rows) => $rows->total() === 1)
+            ->set('search', 'User code')
+            ->assertViewHas('rows', fn ($rows) => $rows->total() === 0);
+    });
+
+    test('searching for zero narrows the results', function () {
+        $post = SearchTableModel::create(['title' => 'Room 10']);
+        SearchTableModel::create(['title' => 'Room 11']);
+
+        livewire(Table::class, ['model' => $post])
+            ->set('search', '0')
+            ->assertViewHas('rows', fn ($rows) => $rows->total() === 1 && $rows->first()->is($post));
+    });
+
     test('search by exact title matches single post', function () {
         $post = SearchTableModel::create([
             'title' => 'Test Post 1',

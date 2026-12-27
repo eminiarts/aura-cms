@@ -62,6 +62,13 @@ class GlobalSearchModel extends Resource
     }
 }
 
+class GlobalSearchProduct extends GlobalSearchModel
+{
+    public static ?string $slug = 'product';
+
+    public static string $type = 'Product';
+}
+
 class GlobalSearchCustomTableModel extends Resource
 {
     public static $customTable = true;
@@ -151,6 +158,48 @@ test('can find models by title', function () {
         ->set('search', 'Test')
         ->assertSee('First Test Post')
         ->assertSee('Second Test Post');
+});
+
+test('finds products by title and links to the matching record', function () {
+    Aura::registerResources([GlobalSearchProduct::class]);
+    Aura::setModel(new GlobalSearchProduct);
+    $product = GlobalSearchProduct::create(['title' => 'Folding travel mug']);
+
+    Livewire::test(GlobalSearch::class)
+        ->set('search', 'travel')
+        ->assertSee('Folding travel mug')
+        ->assertSeeHtml('href="'.route('aura.product.view', $product).'"');
+});
+
+test('zero is a search term', function () {
+    GlobalSearchModel::create(['title' => 'Room 10']);
+    GlobalSearchModel::create(['title' => 'Room 11']);
+
+    Livewire::test(GlobalSearch::class)
+        ->set('search', '0')
+        ->assertSee('Room 10')
+        ->assertDontSee('Room 11');
+});
+
+test('only loads the first fifteen matching records across resources', function () {
+    Aura::registerResources([GlobalSearchProduct::class]);
+    Aura::setModel(new GlobalSearchProduct);
+    GlobalSearchModel::create(['title' => 'Canvas guide']);
+    foreach (range(1, 20) as $number) {
+        GlobalSearchProduct::create(['title' => 'Canvas bag '.$number]);
+    }
+
+    $loaded = 0;
+    GlobalSearchProduct::retrieved(function () use (&$loaded) {
+        $loaded++;
+    });
+
+    Livewire::test(GlobalSearch::class)
+        ->set('search', 'Canvas')
+        ->assertSee('Canvas guide')
+        ->assertSee('Canvas bag');
+
+    expect($loaded)->toBe(14);
 });
 
 test('respects searchable field configuration', function () {

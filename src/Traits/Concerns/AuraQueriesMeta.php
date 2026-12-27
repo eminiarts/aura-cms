@@ -3,10 +3,34 @@
 namespace Aura\Base\Traits\Concerns;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
 trait AuraQueriesMeta
 {
+    public function constrainFieldSearch(Builder $query, array|string $columns, ?string $search): Builder
+    {
+        return $query->where(function (Builder $query) use ($columns, $search): void {
+            foreach (Arr::wrap($columns) as $column) {
+                if (! $this->isMetaField($column)) {
+                    $query->orWhere($this->qualifyColumn($column), 'like', '%'.$search.'%');
+
+                    continue;
+                }
+
+                $metaTable = $this->getMetaTable();
+                $query->orWhereExists(function ($subquery) use ($metaTable, $column, $search): void {
+                    $subquery->selectRaw('1')
+                        ->from($metaTable)
+                        ->whereColumn($this->getQualifiedKeyName(), $metaTable.'.'.$this->getMetaForeignKey())
+                        ->where($metaTable.'.metable_type', $this->getMorphClass())
+                        ->where($metaTable.'.key', $column)
+                        ->where($metaTable.'.value', 'like', '%'.$search.'%');
+                });
+            }
+        });
+    }
+
     public function scopeOrWhereMeta($query, ...$args)
     {
         if (count($args) === 3) {

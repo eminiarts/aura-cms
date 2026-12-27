@@ -80,7 +80,7 @@
                     let currentId = this.value;
                     let vm = this;
 
-                    fetch('/admin/api/fields/values', {
+                    fetch(@js(route('aura.api.fields.values')), {
                             method: 'POST',
                             credentials: 'include',
                             headers: {
