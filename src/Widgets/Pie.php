@@ -32,7 +32,7 @@ class Pie extends Widget
     #[Locked]
     public $widget;
 
-    public function getValue(Carbon|DateTimeInterface|string $start, Carbon|DateTimeInterface|string $end): array
+    public function getValue(DateTimeInterface|string|null $start, DateTimeInterface|string|null $end): array
     {
         $column = optional($this->widget)['column'];
 
@@ -43,12 +43,13 @@ class Pie extends Widget
 
         if ($this->canUseAggregateEngine($column)) {
             $operation = $this->aggregateOperation();
+            $range = $start === null || $end === null ? null : new DateRange(Carbon::parse($start), Carbon::parse($end));
 
             if (! $column) {
                 return ['Total' => $this->scalarFromAggregate(app(AggregateEngine::class)->run(new AggregateDefinition(
                     resource: $this->model::class,
                     operation: AggregateOperation::Count,
-                    range: new DateRange($start, $end),
+                    range: $range,
                     queryScope: is_string($this->widget['queryScope'] ?? null) ? $this->widget['queryScope'] : null,
                 ))->value)];
             }
@@ -58,7 +59,7 @@ class Pie extends Widget
                 operation: $operation,
                 metric: $operation === AggregateOperation::Count ? null : $column,
                 groupBy: $column,
-                range: new DateRange($start, $end),
+                range: $range,
                 queryScope: is_string($this->widget['queryScope'] ?? null) ? $this->widget['queryScope'] : null,
             ))->points)
                 ->mapWithKeys(fn ($point): array => [$point->label => $this->scalarFromAggregate($point->value)])
@@ -70,27 +71,18 @@ class Pie extends Widget
 
     public function getValuesProperty(): array
     {
-        $currentStart = $this->start instanceof Carbon ? $this->start : Carbon::parse($this->start);
-        $currentEnd = $this->end instanceof Carbon ? $this->end : Carbon::parse($this->end);
+        return cache()->remember($this->getCacheKeyProperty(), $this->getCacheDurationProperty(), function (): array {
+            if ($this->start === null && $this->end === null) {
+                return ['current' => $this->getValue(null, null), 'previous' => []];
+            }
 
-        // Calculate the duration between start and end dates
-        $duration = $currentStart->diffInDays($currentEnd);
+            $start = Carbon::parse($this->start);
+            $end = Carbon::parse($this->end);
+            $previousStart = $start->copy()->subDays($start->diffInDays($end));
+            $current = $this->getValue($start, $end);
+            $previous = $this->getValue($previousStart, $start);
 
-        // Calculate previousStart and previousEnd based on the duration
-        $previousStart = $currentStart->copy()->subDays($duration);
-        $previousEnd = $currentStart;
-
-        return cache()->remember($this->getCacheKeyProperty(), $this->getCacheDurationProperty(), function () use ($currentStart, $currentEnd, $previousStart, $previousEnd) {
-            $current = $this->getValue($currentStart, $currentEnd);
-            $previous = $this->getValue($previousStart, $previousEnd);
-
-            // $change = ($previous != 0) ? (($current - $previous) / $previous) * 100 : 0;
-
-            return [
-                'current' => $current,
-                'previous' => $previous,
-                // 'change' => $change,
-            ];
+            return ['current' => $current, 'previous' => $previous];
         });
     }
 
@@ -107,7 +99,7 @@ class Pie extends Widget
     }
 
     #[On('dateFilterUpdated')]
-    public function updateDateRange(Carbon|DateTimeInterface|string $start, Carbon|DateTimeInterface|string $end): void
+    public function updateDateRange(DateTimeInterface|string|null $start, DateTimeInterface|string|null $end): void
     {
         $this->start = $start;
         $this->end = $end;
@@ -167,13 +159,16 @@ class Pie extends Widget
             || $fieldClass instanceof Text;
     }
 
-    protected function legacyValue(Carbon|DateTimeInterface|string $start, Carbon|DateTimeInterface|string $end, ?string $column): array
+    protected function legacyValue(DateTimeInterface|string|null $start, DateTimeInterface|string|null $end, ?string $column): array
     {
         $table = $this->model->getTable();
 
-        $posts = $this->model->query()
-            ->where($table.'.created_at', '>=', $start)
-            ->where($table.'.created_at', '<', $end);
+        $posts = $this->model->query();
+
+        if ($start !== null && $end !== null) {
+            $posts->where($this->model->qualifyColumn('created_at'), '>=', $start)
+                ->where($this->model->qualifyColumn('created_at'), '<', $end);
+        }
 
         if (! $column) {
             return ['Total' => $posts->count()];

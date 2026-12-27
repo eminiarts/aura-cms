@@ -61,9 +61,9 @@
         @else
             <div class="flex flex-wrap gap-2 justify-end items-center mt-4" wire:key="widgets-filter">
                 @if($selected === 'custom')
-                    <input type="date" id="widgets-date-start" wire:model.live="start" class="{{ $dateInput }}">
+                    <input type="date" id="widgets-date-start" wire:model.live="start" aria-label="{{ __('Start date') }}" class="{{ $dateInput }}">
                     <span class="text-sm text-gray-400">&ndash;</span>
-                    <input type="date" id="widgets-date-end" wire:model.live="end" class="{{ $dateInput }}">
+                    <input type="date" id="widgets-date-end" wire:model.live="end" aria-label="{{ __('End date') }}" class="{{ $dateInput }}">
                 @endif
 
                 <label for="widgets-date-range" class="sr-only">{{ __('Date range') }}</label>
@@ -74,6 +74,10 @@
                     @endforeach
                 </select>
             </div>
+        @endif
+
+        @if ($selected === 'custom' && $errors->hasAny(['start', 'end']))
+            <p class="mt-2 text-sm text-red-700 dark:text-red-300" role="alert">{{ $errors->first('start') ?: $errors->first('end') }}</p>
         @endif
 
         @if ($cardWidgets->isNotEmpty())

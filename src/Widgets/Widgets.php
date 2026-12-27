@@ -20,8 +20,6 @@ class Widgets extends Component
 
     public $start;
 
-    public $test = 'bajram';
-
     public $widgets;
 
     public function mount($widgets, $model, $compact = false)
@@ -39,33 +37,63 @@ class Widgets extends Component
         return view('aura::components.widgets.index');
     }
 
-    public function updatedSelected()
+    public function updated(string $property): void
     {
-        if ($this->selected === 'custom') {
-            $this->start = Carbon::now()->subDays(30);
-            $this->end = Carbon::now();
-        } else {
-            $this->updateDates();
+        if ($this->selected === 'custom' && in_array($property, ['start', 'end'], true)) {
+            $this->dispatchCustomRange();
         }
+    }
+
+    public function updatedSelected(): void
+    {
+        $this->resetValidation();
+
+        if ($this->selected === 'custom') {
+            $this->start = today()->subDays(29)->toDateString();
+            $this->end = today()->toDateString();
+            $this->dispatchCustomRange();
+
+            return;
+        }
+
+        $today = today()->toImmutable();
+        $tomorrow = $today->addDay();
+
+        // Reporting ranges include the first midnight and exclude the next one.
+        [$this->start, $this->end] = match ($this->selected) {
+            'all' => [null, null],
+            'ytd' => [$today->startOfYear(), $tomorrow],
+            'qtd' => [$today->startOfQuarter(), $tomorrow],
+            'mtd' => [$today->startOfMonth(), $tomorrow],
+            'wtd' => [$today->startOfWeek(), $tomorrow],
+            'last-month' => [$today->startOfMonth()->subMonth(), $today->startOfMonth()],
+            'last-week' => [$today->startOfWeek()->subWeek(), $today->startOfWeek()],
+            'last-quarter' => [$today->startOfQuarter()->subQuarter(), $today->startOfQuarter()],
+            'last-year' => [$today->startOfYear()->subYear(), $today->startOfYear()],
+            default => [$tomorrow->subDays(max(1, (int) $this->selected)), $tomorrow],
+        };
 
         $this->dispatch('dateFilterUpdated', $this->start, $this->end);
     }
 
-    protected function updateDates()
+    private function dispatchCustomRange(): void
     {
-        $now = now()->endOfDay();
+        $this->validate([
+            'start' => ['required', 'date_format:Y-m-d'],
+            'end' => ['required', 'date_format:Y-m-d', 'after_or_equal:start'],
+        ]);
 
-        [$this->start, $this->end] = match ($this->selected) {
-            'all' => [null, null],
-            'ytd' => [$now->copy()->startOfYear(), $now->copy()],
-            'qtd' => [$now->copy()->startOfQuarter(), $now->copy()],
-            'mtd' => [$now->copy()->startOfMonth(), $now->copy()],
-            'wtd' => [$now->copy()->startOfWeek(), $now->copy()],
-            'last-month' => [$now->copy()->subMonth()->startOfMonth(), $now->copy()->subMonth()->endOfMonth()],
-            'last-week' => [$now->copy()->subWeek()->startOfWeek(), $now->copy()->subWeek()->endOfWeek()],
-            'last-quarter' => [$now->copy()->subQuarter()->startOfQuarter(), $now->copy()->subQuarter()->endOfQuarter()],
-            'last-year' => [$now->copy()->subYear()->startOfYear(), $now->copy()->subYear()->endOfYear()],
-            default => [$now->copy()->subDays(intval(preg_replace('/[^0-9]/', '', $this->selected))), $now->copy()],
-        };
+        $start = Carbon::parse($this->start);
+        $end = Carbon::parse($this->end)->addDay();
+
+        if ($start->diffInDays($end) > 400 && collect($this->widgets)->contains(
+            fn (array $widget): bool => is_a($widget['type'], Sparkline::class, true),
+        )) {
+            $this->addError('end', __('Choose at most 400 days for a daily chart.'));
+
+            return;
+        }
+
+        $this->dispatch('dateFilterUpdated', $start, $end);
     }
 }

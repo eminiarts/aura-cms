@@ -60,7 +60,7 @@ class Sparkline extends Widget
                 ->all();
 
             $dateRange = [];
-            for ($date = Carbon::parse($start); $date->lte($end); $date->addDay()) {
+            for ($date = Carbon::parse($start); $date->lt($end); $date->addDay()) {
                 $dateRange[$date->format('Y-m-d')] = 0;
             }
 
@@ -72,12 +72,12 @@ class Sparkline extends Widget
 
     public function getValuesProperty(): array
     {
-        $currentStart = $this->getCarbonDate($this->start ?? now()->subDays(30)->startOfDay())->copy()->addDay();
-        $currentEnd = $this->getCarbonDate($this->end ?? now()->endOfDay());
-        $diff = round($currentStart->diffInDays($currentEnd));
-
-        $previousStart = $currentStart->copy()->subDays($diff + 1);
-        $previousEnd = $currentStart->copy()->subDay();
+        $start = $this->getCarbonDate($this->start ?? today()->subDays(29))->copy();
+        $end = $this->getCarbonDate($this->end ?? today()->addDay())->copy();
+        $currentStart = $start->isStartOfDay() ? $start : $start->addDay()->startOfDay();
+        $currentEnd = $end->isStartOfDay() ? $end : $end->addDay()->startOfDay();
+        $previousStart = $currentStart->copy()->subDays($currentStart->diffInDays($currentEnd));
+        $previousEnd = $currentStart;
 
         // Keep uncached evaluation for sparkline tests and dashboards that
         // omit widget slugs; ValueWidget may still use the cache key path.
@@ -105,7 +105,7 @@ class Sparkline extends Widget
     }
 
     #[On('dateFilterUpdated')]
-    public function updateDateRange(Carbon|DateTimeInterface|string $start, Carbon|DateTimeInterface|string $end): void
+    public function updateDateRange(DateTimeInterface|string|null $start, DateTimeInterface|string|null $end): void
     {
         $this->start = $start;
         $this->end = $end;
@@ -178,7 +178,7 @@ class Sparkline extends Widget
 
         // Generate a date range between $start and $end
         $dateRange = [];
-        for ($date = $start; $date->lte($end); $date->addDay()) {
+        for ($date = $start->copy(); $date->lt($end); $date->addDay()) {
             $dateRange[$date->format('Y-m-d')] = 0;
         }
 

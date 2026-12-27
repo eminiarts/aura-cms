@@ -1,6 +1,6 @@
+<div class="{{ $compact ? 'flex flex-col justify-center px-3 py-3 h-full min-w-0 sm:px-4' : 'aura-card h-full' }}"
+    @if (!$isCached) wire:init="loadWidget" @endif wire:key="value-widget-{{ $widget['slug'] ?? '' }}">
 @if ($compact)
-{{-- Compact (index strip): 12px name over a 20px value, the change as quiet colored text. --}}
-<div class="flex flex-col justify-center px-3 py-3 h-full min-w-0 sm:px-4" @if (!$isCached) wire:init="loadWidget" @endif wire:key="value-widget-{{ $widget['slug'] ?? '' }}">
     @if($loaded)
         @php
             $hasPrevious = optional($widget)['previous'] !== false
@@ -29,9 +29,7 @@
             <div class="mt-2 w-12 h-6 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>
         </div>
     @endif
-</div>
 @else
-<div class="aura-card h-full" @if (!$isCached) wire:init="loadWidget" @endif wire:key="value-widget-{{ $widget['slug'] ?? '' }}">
 
     @if($loaded)
         @php
@@ -96,7 +94,7 @@
             @endif
         </div>
     @else
-        <div class="animate-pulse" aria-hidden="true">
+        <div aria-hidden="true">
             <div class="flex justify-between items-center">
                 <div class="w-1/3 h-4 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>
                 <div class="w-12 h-5 bg-gray-100 rounded-full dark:bg-gray-700/60"></div>
@@ -104,5 +102,5 @@
             <div class="mt-4 w-24 h-9 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>
         </div>
     @endif
-</div>
 @endif
+</div>

@@ -28,7 +28,7 @@ class ValueWidget extends Widget
     #[Locked]
     public $widget;
 
-    public function getValue(Carbon|DateTimeInterface|string $start, Carbon|DateTimeInterface|string $end): int|float|string|null
+    public function getValue(DateTimeInterface|string|null $start, DateTimeInterface|string|null $end): int|float|string|null
     {
         $column = optional($this->widget)['column'];
 
@@ -39,12 +39,13 @@ class ValueWidget extends Widget
 
         if ($this->canUseAggregateEngine($column)) {
             $operation = $this->aggregateOperation();
+            $range = $start === null || $end === null ? null : new DateRange(Carbon::parse($start), Carbon::parse($end));
 
             return $this->scalarFromAggregate(app(AggregateEngine::class)->run(new AggregateDefinition(
                 resource: $this->model::class,
                 operation: $operation,
                 metric: $operation === AggregateOperation::Count ? null : $column,
-                range: new DateRange($start, $end),
+                range: $range,
                 queryScope: is_string($this->widget['queryScope'] ?? null) ? $this->widget['queryScope'] : null,
             ))->value);
         }
@@ -54,26 +55,21 @@ class ValueWidget extends Widget
 
     public function getValuesProperty(): array
     {
-        $currentStart = $this->start instanceof Carbon ? $this->start : Carbon::parse($this->start);
-        $currentEnd = $this->end instanceof Carbon ? $this->end : Carbon::parse($this->end);
+        return cache()->remember($this->getCacheKeyProperty(), $this->getCacheDurationProperty(), function (): array {
+            if ($this->start === null && $this->end === null) {
+                return ['current' => $this->format($this->getValue(null, null)), 'previous' => null, 'change' => null];
+            }
 
-        // Calculate the duration between start and end dates
-        $duration = $currentStart->diffInDays($currentEnd);
-
-        // Calculate previousStart and previousEnd based on the duration
-        $previousStart = $currentStart->copy()->subDays($duration);
-        $previousEnd = $currentStart;
-
-        return cache()->remember($this->getCacheKeyProperty(), $this->getCacheDurationProperty(), function () use ($currentStart, $currentEnd, $previousStart, $previousEnd) {
-            $current = $this->getValue($currentStart, $currentEnd);
-            $previous = $this->getValue($previousStart, $previousEnd);
-
-            $change = ($previous != 0) ? (($current - $previous) / $previous) * 100 : 0;
+            $start = Carbon::parse($this->start);
+            $end = Carbon::parse($this->end);
+            $previousStart = $start->copy()->subDays($start->diffInDays($end));
+            $current = $this->getValue($start, $end);
+            $previous = $this->getValue($previousStart, $start);
 
             return [
                 'current' => $this->format($current),
                 'previous' => $this->format($previous),
-                'change' => $this->format($change),
+                'change' => $this->format($previous != 0 ? (($current - $previous) / $previous) * 100 : 0),
             ];
         });
     }
@@ -96,7 +92,7 @@ class ValueWidget extends Widget
     }
 
     #[On('dateFilterUpdated')]
-    public function updateDateRange(Carbon|DateTimeInterface|string $start, Carbon|DateTimeInterface|string $end): void
+    public function updateDateRange(DateTimeInterface|string|null $start, DateTimeInterface|string|null $end): void
     {
         $this->start = $start;
         $this->end = $end;
@@ -135,13 +131,16 @@ class ValueWidget extends Widget
             && $this->model->fieldClassBySlug($column) instanceof Number;
     }
 
-    protected function legacyValue(Carbon|DateTimeInterface|string $start, Carbon|DateTimeInterface|string $end, ?string $column): int|float|string|null
+    protected function legacyValue(DateTimeInterface|string|null $start, DateTimeInterface|string|null $end, ?string $column): int|float|string|null
     {
         $isMetaColumn = $column && $this->model->isMetaField($column);
 
-        $posts = $this->model->query()
-            ->where('created_at', '>=', $start)
-            ->where('created_at', '<', $end);
+        $posts = $this->model->query();
+
+        if ($start !== null && $end !== null) {
+            $posts->where($this->model->qualifyColumn('created_at'), '>=', $start)
+                ->where($this->model->qualifyColumn('created_at'), '<', $end);
+        }
 
         // Apply the query scope only if it maps to a real Eloquent scope on the model.
         $queryScope = optional($this->widget)['queryScope'];
