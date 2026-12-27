@@ -1,5 +1,6 @@
 <?php
 
+use Composer\InstalledVersions;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 
@@ -37,5 +38,6 @@ test('a flush layout renders its slot without padding and version line', functio
         ->not->toContain('https://aura-cms.com/');
 
     expect($render(false))->toContain('<div class="p-5 md:p-8">')
-        ->toContain('https://aura-cms.com/');
+        ->toContain('https://aura-cms.com/')
+        ->toContain(InstalledVersions::getPrettyVersion('eminiarts/aura-cms'));
 });
