@@ -122,3 +122,13 @@ test('an id owned by another team is not attached', function () {
 
     expect($model->refresh()->tags)->toHaveCount(0);
 })->skip(fn () => ! config('aura.teams'), 'Teams are disabled.');
+
+test('whereHas scopes a related tag separately from the owning resource on the shared posts table', function () {
+    $tag = Tag::create(['title' => 'Laravel', 'slug' => 'laravel']);
+    $match = TagsSaveModel::create(['tags' => [$tag->id]]);
+    TagsSaveModel::create(['tags' => ['Another tag']]);
+
+    $posts = TagsSaveModel::whereHas('tags', fn ($query) => $query->where($query->qualifyColumn('slug'), 'laravel'))->get();
+
+    expect($posts->modelKeys())->toBe([$match->id]);
+});

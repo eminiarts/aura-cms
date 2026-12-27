@@ -156,7 +156,7 @@
     {{-- Be aware that this file opens a div which closes at the end --}}
     @include('aura::components.table.context-menu')
 
-    <main class="" x-data="{
+    <div x-data="{
         showFilters: false,
         toggleFilters() {
             this.showFilters = !this.showFilters;
@@ -317,6 +317,6 @@
                 @include('aura::components.table.filters')
             </x-aura::sidebar>
         @endif
-    </main>
+    </div>
 </div> {{-- This closes the context menu --}}
 </div>

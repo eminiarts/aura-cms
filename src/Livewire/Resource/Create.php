@@ -3,6 +3,7 @@
 namespace Aura\Base\Livewire\Resource;
 
 use Aura\Base\Facades\Aura;
+use Aura\Base\Fields\BelongsTo;
 use Aura\Base\Models\Post;
 use Aura\Base\Traits\InteractsWithFields;
 use Aura\Base\Traits\MediaFields;
@@ -80,41 +81,17 @@ class Create extends Component
         // Initialize the post fields with defaults
         $this->initializeFieldsWithDefaults();
 
-        // Get all URL parameters
-        $urlParameters = request()->query();
-
-        // Process each URL parameter
-        foreach ($urlParameters as $key => $value) {
-            // Check if this parameter corresponds to a form field
-            if (array_key_exists($key, $this->form['fields'])) {
-                // If the value is already an array, use it directly
-                if (is_array($value)) {
-                    $this->form['fields'][$key] = array_map(function ($v) {
-                        return is_numeric($v) ? (int) $v : $v;
-                    }, $value);
-                } else {
-                    // If it's a single value, convert to integer if numeric
-                    $this->form['fields'][$key] = is_numeric($value) ? (int) $value : $value;
-                }
+        $prefill = (is_array($this->params) ? $this->params : []) + request()->query();
+        foreach (array_intersect_key($prefill, $this->form['fields']) as $key => $value) {
+            // Older related-list URLs used a one-element array even for a single BelongsTo.
+            if (is_array($value) && array_is_list($value) && count($value) === 1
+                && $this->model->fieldClassBySlug($key) instanceof BelongsTo) {
+                $value = $value[0];
             }
-        }
 
-        // Process modal params (for modal usage) - similar to URL parameters
-        if (isset($this->params) && is_array($this->params)) {
-            foreach ($this->params as $key => $value) {
-                // Check if this parameter corresponds to a form field
-                if (array_key_exists($key, $this->form['fields'])) {
-                    // If the value is already an array, use it directly
-                    if (is_array($value)) {
-                        $this->form['fields'][$key] = array_map(function ($v) {
-                            return is_numeric($v) ? (int) $v : $v;
-                        }, $value);
-                    } else {
-                        // If it's a single value, convert to integer if numeric
-                        $this->form['fields'][$key] = is_numeric($value) ? (int) $value : $value;
-                    }
-                }
-            }
+            $this->form['fields'][$key] = is_array($value)
+                ? array_map(fn ($item) => is_numeric($item) ? (int) $item : $item, $value)
+                : (is_numeric($value) ? (int) $value : $value);
         }
     }
 

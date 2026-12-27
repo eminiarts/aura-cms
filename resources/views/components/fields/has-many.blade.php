@@ -17,11 +17,12 @@
                 'default_view' => 'list',
             ];
 
-            if(optional($field)['foreign_key']) {
-                $createUrl = app($field['resource'])->createUrl();
-
-                if ($createUrl) {
-                    $defaultSettings['create_url'] = $createUrl . '?' . http_build_query([$field['foreign_key'] => [$this->model->id]]);
+            $related = app($field['resource']);
+            if ($foreignKey = $field['foreign_key'] ?? null) {
+                if ($createUrl = $related->createUrl()) {
+                    $id = $this->model->getKey();
+                    $selection = $related->fieldClassBySlug($foreignKey) instanceof \Aura\Base\Fields\BelongsTo ? $id : [$id];
+                    $defaultSettings['create_url'] = url()->query($createUrl, [$foreignKey => $selection]);
                 }
             }
 
@@ -29,7 +30,7 @@
         @endphp
 
         <livewire:aura::table
-            :model="app($field['resource'])"
+            :model="$related"
             :field="$field"
             :settings="$mergedSettings"
             :parent="$this->model"

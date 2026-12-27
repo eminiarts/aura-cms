@@ -1,3 +1,4 @@
+@aware(['mode' => 'edit'])
 @php
 $slug = $field['slug'];
 if (!isset($this->form['fields'][$slug])) {
@@ -37,7 +38,7 @@ $model = $this->model;
       @if(optional($field)['fields'])
       @foreach($field['fields'] as $key => $field)
           @checkCondition($this->model, $field, $this->form)
-            <x-dynamic-component :component="$field['field']->edit()" mode="edit" :field="$field" :form="$form" />
+            <x-dynamic-component :component="$field['field']->{$mode}()" :mode="$mode" :field="$field" :form="$form" />
           @endcheckCondition
         @endforeach
         @else

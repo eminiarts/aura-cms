@@ -2,6 +2,7 @@
 
 use Aura\Base\Facades\Aura;
 use Aura\Base\Livewire\Resource\Edit;
+use Aura\Base\Livewire\Resource\View;
 use Aura\Base\Resource;
 use Livewire\Livewire;
 
@@ -54,6 +55,23 @@ class FlatRepeaterModel extends Resource
                 'type' => 'Aura\\Base\\Fields\\Text',
                 'exclude_level' => 1,
             ],
+        ];
+    }
+}
+
+class LineItemResource extends Resource
+{
+    public static ?string $slug = 'invoice';
+
+    public static string $type = 'Invoice';
+
+    public static function getFields(): array
+    {
+        return [
+            ['name' => 'Items', 'slug' => 'items', 'type' => 'Aura\\Base\\Fields\\Repeater'],
+            ['name' => 'Product', 'slug' => 'product', 'type' => 'Aura\\Base\\Fields\\Text'],
+            ['name' => 'Price', 'slug' => 'price', 'type' => 'Aura\\Base\\Fields\\Number', 'prefix' => '€', 'decimals' => 2],
+            ['name' => 'Internal note', 'slug' => 'note', 'type' => 'Aura\\Base\\Fields\\Text', 'on_view' => false],
         ];
     }
 }
@@ -178,6 +196,23 @@ test('flat-sibling Repeater renders the edit form without error', function () {
         ->assertSee('Answer');
 });
 
+test('record views show formatted repeater values without editing controls or hidden fields', function () {
+    Aura::setModel(new LineItemResource);
+    $invoice = LineItemResource::create(['items' => [
+        ['product' => 'Linen <shirt>', 'price' => 79.99, 'note' => 'Wholesale only'],
+        ['product' => 'Gift card', 'price' => 0],
+    ]]);
+
+    Livewire::test(View::class, ['slug' => 'invoice', 'id' => $invoice->id])
+        ->assertSee('Linen <shirt>')
+        ->assertSee('€79.99')
+        ->assertSee('Gift card')
+        ->assertSee('€0.00')
+        ->assertDontSee('Wholesale only')
+        ->assertDontSee('Add row')
+        ->assertDontSeeHtml('wire:model="form.fields.items.');
+});
+
 test('nested-fields Repeater children never receive a field instance', function () {
     $fields = (new NestedRepeaterModel)->editFields();
 
@@ -223,6 +258,16 @@ test('flat-sibling Group renders the edit form without error', function () {
         ->assertOk()
         ->assertSee('Street')
         ->assertSee('City');
+});
+
+test('record views show group children in view mode', function () {
+    Aura::setModel(new FlatGroupModel);
+    $post = FlatGroupModel::create(['street' => 'Main St', 'city' => 'Zurich']);
+
+    Livewire::test(View::class, ['slug' => 'flat-group', 'id' => $post->id])
+        ->assertSeeText('Main St')
+        ->assertSeeText('Zurich')
+        ->assertDontSeeHtml('wire:model="form.fields.city"');
 });
 
 test('nested-fields Group crashes when rendering children', function () {

@@ -10,7 +10,8 @@
 
     // A field the user cannot change (disabled or read-only) shows no required mark: there is nothing to fill in.
     $locked = optional($field)['disabled'] === true || optional($field)['readonly'] === true;
-    $required = ! $locked && is_string(optional($field)['validation']) && str(optional($field)['validation'])->contains('required');
+    $rules = $field['validation'] ?? [];
+    $required = ! $locked && in_array('required', is_string($rules) ? explode('|', $rules) : \Illuminate\Support\Arr::wrap($rules), true);
 
     // View pages read like a record: small meta label above a body-sized value.
     $isView = $mode === 'view';

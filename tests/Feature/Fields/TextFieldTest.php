@@ -6,6 +6,7 @@ use Aura\Base\Facades\Aura;
 use Aura\Base\Fields\Text;
 use Aura\Base\Livewire\Resource\Create;
 use Aura\Base\Resource;
+use Dom\HTMLDocument;
 use Livewire\Livewire;
 
 class TextFieldModel extends Resource
@@ -92,8 +93,28 @@ describe('Text Field Rendering', function () {
             ['component' => $fieldClass->edit(), 'field' => $field, 'form' => []]
         );
 
-        expect((string) $view)->toContain('>Text for Test</label>');
+        $label = HTMLDocument::createFromString((string) $view, LIBXML_NOERROR)->querySelector('label');
+        expect($label?->textContent)->toBe('Text for Test');
     });
+
+    test('marks required fields with array validation rules', function (bool $readOnly): void {
+        $field = [
+            'name' => 'Headline',
+            'slug' => 'headline',
+            'type' => Text::class,
+            'field' => new Text,
+            'validation' => ['required', 'string', static fn () => null],
+            'readonly' => $readOnly,
+        ];
+
+        $html = (string) $this->withViewErrors([])->blade(
+            '<x-aura::fields.text :field="$field" :form="$form" />',
+            ['field' => $field, 'form' => []],
+        );
+
+        $label = HTMLDocument::createFromString($html, LIBXML_NOERROR)->querySelector('label');
+        expect($label?->textContent)->toBe($readOnly ? 'Headline' : 'Headline*');
+    })->with([false, true]);
 
     test('renders placeholder attribute', function () {
         $field = [

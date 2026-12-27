@@ -111,3 +111,25 @@ test('fields passed directly are saved if defined', function () {
         ->and($savedModel->fields)->not->toHaveKey('text3')
         ->and($savedModel->fields)->not->toHaveKey('text4');
 });
+
+class VoidSetterResource extends SaveRessourceFieldsTestModel
+{
+    public static string $type = 'VoidSetterResource';
+
+    public function setText1Field(string $value): void
+    {
+        $this->meta()->updateOrCreate(['key' => 'text1'], ['value' => strtoupper($value)]);
+    }
+}
+
+test('a void field setter persists its value and subsequent meta fields on the same resource', function () {
+    $model = VoidSetterResource::create([
+        'title' => 'Guide',
+        'fields' => ['text1' => 'first', 'text2' => 'second'],
+    ]);
+
+    $saved = $model->fresh();
+
+    expect($saved->text1)->toBe('FIRST')
+        ->and($saved->text2)->toBe('second');
+});

@@ -65,6 +65,18 @@ describe('BelongsTo Field Display', function () {
 });
 
 describe('BelongsTo Field Resolve', function () {
+    test('search keeps matching options when the previously selected record no longer exists', function () {
+        $this->postJson(route('aura.api.fields.values'), [
+            'model' => User::class,
+            'field' => BelongsTo::class,
+            'slug' => 'author_id',
+            'search' => $this->user->email,
+            'id' => $this->user->id + 1000,
+        ])->assertOk()->assertExactJson([
+            ['id' => $this->user->id, 'title' => $this->user->title()],
+        ]);
+    });
+
     test('valuesForApi returns id/title pairs for the resource', function () {
         User::factory()->count(2)->create();
 

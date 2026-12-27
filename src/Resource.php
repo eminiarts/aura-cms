@@ -324,9 +324,14 @@ class Resource extends Model implements DefinesFields, TableResource
         return in_array($key, $this->baseFillable);
     }
 
-    // Override isRelation
     public function isRelation($key)
     {
+        // The display title often reads $this->title. Calling it to probe an
+        // unset column on a new resource would read that same property again.
+        if ($key === 'title') {
+            return false;
+        }
+
         $modelMethods = get_class_methods($this);
 
         $possibleRelationMethods = [$key, Str::camel($key)];

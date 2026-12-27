@@ -24,7 +24,7 @@ trait SaveMetaFields
                 $method = 'set'.Str::studly($key).'Field';
 
                 if (method_exists($post, $method)) {
-                    $post = $post->{$method}($value);
+                    $post->{$method}($value);
 
                     continue;
                 }

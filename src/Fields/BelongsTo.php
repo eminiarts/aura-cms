@@ -73,20 +73,13 @@ class BelongsTo extends Field implements PreloadsTableDisplay
 
         }
 
-        // Fetch the model instance using the ID from $request->value
-        if ($request->id) {
-
-            $modelInstance = $model->find($request->id);
-
-            // Append the model instance to the results
+        // A selection can be deleted or outside the current team by the next search.
+        if ($request->id && ($modelInstance = $model->find($request->id)) instanceof Resource) {
             $results[] = [
                 'id' => $modelInstance->id,
                 'title' => $modelInstance->title(),
             ];
-
         }
-
-        // $results = app($request->model)->searchIn($searchableFields, $request->search)->take(20)->get();
 
         return collect($results)->unique('id')->values()->toArray();
     }

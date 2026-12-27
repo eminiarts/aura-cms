@@ -15,7 +15,7 @@ class Repeater extends Field
     // public bool $showChildrenOnIndex = false;
     // TODO: $showChildrenOnIndex should be applied to children
 
-    // public $view = 'components.fields.repeater';
+    public $view = 'aura::fields.repeater-view';
 
     public function get($class, $value, $field = null)
     {
