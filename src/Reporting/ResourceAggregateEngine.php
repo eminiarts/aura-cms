@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use LogicException;
+use Pdo\Sqlite;
 use RuntimeException;
 
 final class ResourceAggregateEngine implements AggregateEngine
@@ -472,7 +473,9 @@ final class ResourceAggregateEngine implements AggregateEngine
 
     private function registerSqliteScaler(Connection $connection): void
     {
-        $connection->getPdo()->sqliteCreateFunction('aura_reporting_scaled', fn (mixed $value): ?int => $this->scaledInteger($value), 1, true);
+        /** @var Sqlite $pdo */
+        $pdo = $connection->getPdo();
+        $pdo->createFunction('aura_reporting_scaled', fn (mixed $value): ?int => $this->scaledInteger($value), 1, Sqlite::DETERMINISTIC);
     }
 
     private function resource(string $class): Resource

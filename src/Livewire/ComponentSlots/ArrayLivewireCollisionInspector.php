@@ -92,7 +92,6 @@ final class ArrayLivewireCollisionInspector implements LivewireCollisionInspecto
 
         $finder = app('livewire.finder');
         $property = new ReflectionProperty($finder, 'classComponents');
-        $property->setAccessible(true);
         $components = $property->getValue($finder);
 
         if (! is_array($components)) {

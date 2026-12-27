@@ -7,6 +7,7 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use InvalidArgumentException;
+use Pdo\Sqlite;
 
 final class ExactDecimal
 {
@@ -89,17 +90,19 @@ final class ExactDecimal
             return;
         }
 
-        $connection->getPdo()->sqliteCreateFunction(
+        /** @var Sqlite $pdo */
+        $pdo = $connection->getPdo();
+        $pdo->createFunction(
             'aura_decimal_sort_key',
             self::sortableKey(...),
             1,
-            true,
+            Sqlite::DETERMINISTIC,
         );
-        $connection->getPdo()->sqliteCreateFunction(
+        $pdo->createFunction(
             'aura_number_sort_key',
             self::configuredSortableKey(...),
             4,
-            true,
+            Sqlite::DETERMINISTIC,
         );
     }
 
