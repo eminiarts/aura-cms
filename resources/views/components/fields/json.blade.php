@@ -16,22 +16,6 @@
             wire:ignore
             x-data="{ fieldSlug: @js($fieldSlug), minHeight: {{ $minHeight }}, maxHeight: {{ $maxHeight }}, error: null }"
             x-init="
-                // The bundled Monaco build ships without web workers, so keep the
-                // JSON language features that run on the main thread and validate
-                // with JSON.parse below instead of the worker-backed diagnostics.
-                monaco.languages.json.jsonDefaults.setModeConfiguration({
-                    tokens: true,
-                    colors: false,
-                    completionItems: false,
-                    hovers: false,
-                    documentSymbols: false,
-                    documentFormattingEdits: false,
-                    documentRangeFormattingEdits: false,
-                    foldingRanges: false,
-                    diagnostics: false,
-                    selectionRanges: false,
-                });
-
                 const editor = monaco.editor.create($refs.editor, {
                     value: @js($content),
                     language: 'json',

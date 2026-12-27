@@ -10,9 +10,8 @@
                 }"
                 x-ref="editor_{{ $uniqueId }}"
                 x-init="
-                    console.log('Initializing editor for: ' + editorId);
                     const editor = monaco.editor.create($refs['editor_' + editorId], {
-                        value: @js($form['fields'][$field['slug']]),
+                        value: @js($form['fields'][$field['slug']] ?? ''),
                         language: '{{ $field['language'] ?? 'html' }}',
                         automaticLayout: true,
                         minimap: {
@@ -57,8 +56,7 @@
                     // Listen for changes in the editor and update Livewire model
                     editor.onDidChangeModelContent(() => {
                         const content = editor.getValue();
-                        console.log('content for ' + editorId + ': ', content);
-                        $wire.$set('form.fields.' + fieldSlug, content);
+                        $wire.$set('form.fields.' + fieldSlug, content, false);
                     });
                 "
                 wire:ignore

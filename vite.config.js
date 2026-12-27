@@ -4,8 +4,9 @@ import laravel from 'laravel-vite-plugin';
 export default defineConfig(({ command, mode }) => {
     if (command === 'build' && mode === 'lib') {
         return {
+            // Libraries move to public/vendor/aura/libs in the consuming application.
+            base: './',
             build: {
-                sourcemap: true,
                 emptyOutDir: true,
                 copyPublicDir: true,
             },
@@ -28,7 +29,6 @@ export default defineConfig(({ command, mode }) => {
 
     return {
         build: {
-            sourcemap: true,
             emptyOutDir: true,
             copyPublicDir: true,
         },
