@@ -24,6 +24,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\HtmlString;
@@ -60,6 +61,48 @@ class Aura
     protected array $resources = [];
 
     protected array $widgets = [];
+
+    /** @return array{logo?: string, logo-darkmode?: string} */
+    public function appearanceLogos(): array
+    {
+        $guest = auth()->guest();
+        if ($guest && (config('aura.media.disk', 'public') !== 'public' || config('filesystems.disks.public.visibility', 'public') !== 'public')) {
+            return [];
+        }
+
+        $settings = $this->appearanceSettings();
+        $ids = [];
+
+        foreach (['logo', 'logo-darkmode'] as $key) {
+            $id = data_get($settings, $key.'.0');
+            if (is_int($id) || (is_string($id) && ctype_digit($id))) {
+                $ids[$key] = (int) $id;
+            }
+        }
+
+        if (! $ids) {
+            return [];
+        }
+
+        $query = app(config('aura.resources.attachment'))->newQuery()->whereKey(array_values($ids));
+
+        if ($guest && config('aura.teams')) {
+            // Guest queries have no TeamScope. Match only the single team whose
+            // saved appearance is eligible for the login screen.
+            $query->whereIn('team_id', app(config('aura.resources.team'))->newQuery()->select('id'));
+        }
+
+        $images = $query->get()->keyBy('id');
+        $logos = [];
+        foreach ($ids as $key => $id) {
+            $image = $images->get($id);
+            if ($image && $image->isImage() && filled($image->url) && ($guest || Gate::allows('view', $image))) {
+                $logos[$key] = $image->path();
+            }
+        }
+
+        return $logos;
+    }
 
     /**
      * Saved settings for the shared layouts (theme tokens, palette, dark mode).

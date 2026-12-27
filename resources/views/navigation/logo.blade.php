@@ -1,37 +1,22 @@
 @php
-    $logo = $darkLogo = null;
-    $settings = $this->settings;
-
+    $logos = app('aura')::appearanceLogos();
     $compact = $this->compact;
-
-    if($settings && (isset($settings['logo'][0]) || isset($settings['logo-darkmode'][0]))) {
-        $logo = isset($settings['logo'][0]) ? $settings['logo'][0] : null;
-        $darkLogo = isset($settings['logo-darkmode'][0]) ? $settings['logo-darkmode'][0] : null;
-    }
-    // Debugging: Dump the logo variables
-
+    $alt = $team->name ?? config('app.name', 'Aura CMS');
 @endphp
 
-@if($logo || $darkLogo)
-    <div class="pr-3 {{ ($compact ? 'w-40' : 'w-48') }}">
-    @if($logo && $darkLogo)
-        <x-aura::image class="object-contain object-left w-full h-10 aura-sidebar-logo" :id="$logo"></x-aura::image>
-        <x-aura::image class="object-contain object-left w-full h-10 aura-sidebar-logo-dark" :id="$darkLogo"></x-aura::image>
-        {{-- @dump('1') --}}
-    @elseif(isset($darklogo) && $darklogo)
-        <x-aura::image class="object-contain object-left w-full h-10" :id="$darklogo" alt="{{ $settings['title'] ?? '' }}"></x-aura::image>
-    @else
-        <x-aura::image class="object-contain object-left w-full h-10" :id="$logo" alt="{{ $settings['title'] ?? '' }}"></x-aura::image>
-    @endif
+@if ($logos)
+    <div class="pr-3 {{ $compact ? 'w-40' : 'w-48' }}">
+        @if (isset($logos['logo'], $logos['logo-darkmode']))
+            <img src="{{ $logos['logo'] }}" alt="{{ $alt }}" class="object-contain object-left w-full h-10 aura-sidebar-logo">
+            <img src="{{ $logos['logo-darkmode'] }}" alt="{{ $alt }}" class="object-contain object-left w-full h-10 aura-sidebar-logo-dark">
+        @else
+            <img src="{{ $logos['logo'] ?? $logos['logo-darkmode'] }}" alt="{{ $alt }}" class="object-contain object-left w-full h-10">
+        @endif
     </div>
+@elseif ($team ?? null)
+    <span class="text-[13px] truncate aura-sidebar-user-name">{{ $team->name }}</span>
 @else
-    @if($this->sidebarType == 'light')
-        <div class="{{ $this->compact ? 'px-2 w-28' : 'pl-3 w-[8.25rem]' }}">
-            <x-aura::application-logo class="w-full {{ $this->compact ? 'h-8' : 'h-auto' }} text-gray-700 fill-current" />
-        </div>
-    @else
-        <div class="{{ $this->compact ? 'px-2 w-28' : 'pl-3 w-[8.25rem]' }}">
-            <x-aura::application-logo class="w-full {{ $this->compact ? 'h-8' : 'h-auto' }} text-white fill-current dark:text-white" />
-        </div>
-    @endif
+    <div class="{{ $compact ? 'px-2 w-28' : 'pl-3 w-[8.25rem]' }}">
+        <x-dynamic-component :component="config('aura.views.logo')" class="w-full {{ $compact ? 'h-8' : 'h-auto' }} {{ $this->sidebarType === 'light' ? 'text-gray-700' : 'text-white' }} {{ $this->sidebarDarkmodeType === 'light' ? 'dark:text-gray-700' : 'dark:text-white' }} fill-current" />
+    </div>
 @endif

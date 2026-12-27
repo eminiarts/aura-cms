@@ -12,44 +12,26 @@
     @include('aura::components.layout.favicon')
 
     @php
-        $loginBgUrl = $appSettings['theme']['login-bg'] ?? null;
-        $loginBgDarkUrl = $appSettings['theme']['login-bg-darkmode'] ?? null;
-        $hasCustomBg = $loginBgUrl || $loginBgDarkUrl;
+        $loginBgUrl = config('aura.theme.login-bg');
+        $loginBgDarkUrl = config('aura.theme.login-bg-darkmode');
+        $loginLogos = config('aura.views.logo') === 'aura::application-logo' ? app('aura')::appearanceLogos() : null;
     @endphp
 
 </head>
 <body class="font-sans antialiased text-gray-800 bg-gray-50 dark:bg-gray-900 dark:text-gray-100">
 
-    @if ($loginBgUrl && $loginBgDarkUrl)
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                const images = document.querySelectorAll('[data-darkmode-image]')
-
-                images.forEach(image => {
-                    if (document.documentElement.classList.contains('dark')) {
-                        image.style.backgroundImage = `url(${image.dataset.darkmodeImage})`
-                    }
-                })
-            })
-        </script>
-    @endif
-
-    @if ($hasCustomBg)
-        <div class="isolate relative bg-bottom bg-no-repeat bg-cover"
+    @if ($loginBgUrl || $loginBgDarkUrl)
+        <div class="isolate relative">
+            <img src="{{ $loginBgUrl ?: $loginBgDarkUrl }}" alt=""
+                @class(['absolute inset-0 -z-10 w-full h-full object-cover object-bottom', 'dark:hidden' => $loginBgUrl && $loginBgDarkUrl])>
             @if ($loginBgUrl && $loginBgDarkUrl)
-                style="background-image: url('{{ $loginBgUrl }}');"
-                data-darkmode-image="{{ $loginBgDarkUrl }}"
-            @elseif ($loginBgUrl)
-                style="background-image: url('{{ $loginBgUrl }}');"
-            @elseif ($loginBgDarkUrl)
-                style="background-image: url('{{ $loginBgDarkUrl }}');"
+                <img src="{{ $loginBgDarkUrl }}" alt="" class="hidden absolute inset-0 -z-10 w-full h-full object-cover object-bottom dark:block">
             @endif
-        >
             <main class="flex relative flex-col justify-center items-center px-6 py-12 min-h-screen">
                 <div class="w-full sm:max-w-md">
                     <div class="flex justify-center">
                         <a href="/" class="block w-32 aura-radius-control focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
-                            <x-dynamic-component :component="config('aura.views.logo')" />
+                            <x-dynamic-component :component="config('aura.views.logo')" :logos="$loginLogos" />
                         </a>
                     </div>
 
@@ -67,15 +49,13 @@
         @php
             // From lg the page is split: a brand panel in the sidebar's own colors (sidebar type and its
             // dark-mode type from Settings) and the form beside it, no card. Below lg: wordmark, then form.
-            $themeSettings = app('aura')::getOption('settings') ?? [];
+            $themeSettings = app('aura')::appearanceSettings();
             $sidebarType = $themeSettings['sidebar-type'] ?? config('aura.theme.sidebar-type', 'dark');
             $sidebarDarkType = $themeSettings['sidebar-darkmode-type'] ?? config('aura.theme.sidebar-darkmode-type', 'dark');
             $panelOnLight = $sidebarType === 'light';
             $panelOnLightDark = $sidebarDarkType === 'light';
             // The Λ outline repeats Aura's own wordmark: with a custom logo it would be a stranger's mark.
-            $customLogo = config('aura.views.logo') !== 'aura::application-logo'
-                || filled($themeSettings['logo'] ?? null)
-                || filled($themeSettings['logo-darkmode'] ?? null);
+            $customLogo = config('aura.views.logo') !== 'aura::application-logo' || filled($loginLogos);
             // aura.theme.login-line: null shows the default line, a string replaces it, false hides it.
             $loginLine = config('aura.theme.login-line');
             $loginLine = $loginLine === false ? null : __(is_string($loginLine) && $loginLine !== '' ? $loginLine : 'Every record in one place.');
@@ -101,7 +81,7 @@
                         $wordmarkColor = ($panelOnLight ? 'text-gray-900' : 'text-white').' '.($panelOnLightDark ? 'dark:text-gray-900' : 'dark:text-white');
                     @endphp
                     <a href="/" class="relative block w-[7.5rem] aura-radius-small focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
-                        <x-dynamic-component :component="config('aura.views.logo')" class="block w-full h-auto {{ $wordmarkColor }}" />
+                        <x-dynamic-component :component="config('aura.views.logo')" :logos="$loginLogos" class="block w-full h-auto {{ $wordmarkColor }}" />
                     </a>
 
                     {{-- The line (and its subline) in the top third; with a product image the image follows 48px
@@ -152,7 +132,7 @@
             <main class="flex flex-col px-6 py-6 min-h-screen sm:px-10 sm:py-8 lg:col-span-7">
                 <div class="lg:hidden">
                     <a href="/" class="block w-[7.5rem] aura-radius-small focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
-                        <x-dynamic-component :component="config('aura.views.logo')" class="block w-full h-auto text-gray-900 dark:text-white" />
+                        <x-dynamic-component :component="config('aura.views.logo')" :logos="$loginLogos" class="block w-full h-auto text-gray-900 dark:text-white" />
                     </a>
                 </div>
 

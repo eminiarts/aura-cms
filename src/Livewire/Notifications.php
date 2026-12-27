@@ -3,6 +3,7 @@
 namespace Aura\Base\Livewire;
 
 use Aura\Base\Traits\InputFields;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 class Notifications extends Component
@@ -87,6 +88,14 @@ class Notifications extends Component
     public function markAllAsRead()
     {
         auth()->user()->unreadNotifications()->update(['read_at' => now()]);
+    }
+
+    #[On('openSlideOver')]
+    public function openSlideOver(string $target, array $parameters = []): void
+    {
+        if ($target === 'notifications') {
+            $this->activate($parameters);
+        }
     }
 
     public function render()
