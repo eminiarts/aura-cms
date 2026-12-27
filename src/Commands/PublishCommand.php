@@ -53,7 +53,7 @@ class PublishCommand extends Command
                 File::copyDirectory($packageRoot.'/resources/public', $staging.'/public');
             }
 
-            if (! PublishedAssets::verify($staging)) {
+            if (! PublishedAssets::areCurrent($staging)) {
                 $this->error('Aura assets failed integrity verification after staging. Previous publish left intact.');
                 File::deleteDirectory($staging);
 

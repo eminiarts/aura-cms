@@ -33,6 +33,7 @@ function seedPublishedAssets(string $root, ?array $manifest = null, bool $withFi
 
     if ($manifest === null) {
         File::copyDirectory($packageDist, $root);
+        File::copyDirectory(dirname($packageDist).'/libs', $root.'/libs');
 
         if (! $withFiles) {
             File::deleteDirectory($root.'/assets');
@@ -165,11 +166,27 @@ it('leaves the previous valid bundle intact when staging verification fails', fu
 
     expect(PublishedAssets::verify($staging))->toBeFalse();
 
-    // PublishCommand deletes the staging tree and returns failure before swap.
+    // A failed staging check leaves the live tree untouched.
     File::deleteDirectory($staging);
 
     expect(File::exists($this->publishedRoot))->toBeTrue();
     expect(File::get($this->publishedRoot.'/manifest.json'))->toBe($before);
     expect(PublishedAssets::verify($this->publishedRoot))->toBeTrue();
     expect(File::exists($staging))->toBeFalse();
+});
+
+it('detects a missing editor dependency and restores it when publishing again', function (): void {
+    $this->artisan('aura:publish')->assertSuccessful();
+
+    $library = $this->publishedRoot.'/libs';
+    $manifest = PublishedAssets::decodeManifest($library.'/manifest.json');
+    $editor = $manifest['resources/js/monaco.js'];
+    $dependency = $editor['assets'][0];
+    File::delete($library.'/'.$dependency);
+
+    expect(PublishedAssets::areCurrent($this->publishedRoot, $this->packageDist))->toBeFalse();
+
+    $this->artisan('aura:publish')->assertSuccessful();
+    expect(File::isFile($library.'/'.$dependency))->toBeTrue()
+        ->and(PublishedAssets::areCurrent($this->publishedRoot, $this->packageDist))->toBeTrue();
 });

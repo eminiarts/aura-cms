@@ -100,7 +100,7 @@ If the resource is missing from `php artisan route:list` too, check [resource di
 
 ### The admin page is unstyled or JavaScript does not run
 
-If the admin panel has no styling or its JavaScript does not run, republish the package assets. Aura checks that the asset manifest at `public/vendor/aura/manifest.json` and all files it references are present:
+If the admin panel has no styling, or an editor or chart fails to load, republish the package assets. Aura checks both `public/vendor/aura/manifest.json` and `public/vendor/aura/libs/manifest.json` and the files they reference.
 
 ```bash
 php artisan aura:publish
@@ -108,7 +108,7 @@ php artisan aura:publish
 
 `aura:publish` has no `--force` option. It stages a complete asset tree, verifies the manifest references, and replaces the previous tree only after verification. You do not need to run `npm install` or rebuild the host application's Vite bundle to publish Aura's compiled assets. Run it after every package update.
 
-If the command fails, inspect its error and the package installation. Confirm that `public/vendor/aura/manifest.json` exists after a successful publish.
+If the command fails, inspect its error and the package installation. Confirm that both manifests exist after a successful publish. The library manifest includes the code editor’s font and language workers.
 
 ### Uploaded files or images return 404
 

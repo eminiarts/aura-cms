@@ -8,8 +8,8 @@ use RuntimeException;
 class PublishedAssets
 {
     /**
-     * Determine whether the published Aura asset tree matches the package
-     * dist and contains every file referenced by the Vite manifest.
+     * The admin and its on-demand field libraries are separate Vite builds.
+     * A matching main bundle alone cannot detect an incomplete editor publish.
      */
     public static function areCurrent(?string $publishedRoot = null, ?string $packageDist = null): bool
     {
@@ -28,13 +28,18 @@ class PublishedAssets
         }
 
         $publishedManifest = self::decodeManifest($publishedManifestPath);
-        $packageManifest = self::decodeManifest($packageManifestPath);
-
-        if (File::get($publishedManifestPath) !== File::get($packageManifestPath)) {
+        if (File::get($publishedManifestPath) !== File::get($packageManifestPath)
+            || ! self::verify($publishedRoot, $publishedManifest)) {
             return false;
         }
 
-        return self::referencedFilesExist($publishedRoot, $publishedManifest);
+        $library = $publishedRoot.'/libs';
+        $packageLibrary = dirname($packageDist).'/libs/manifest.json';
+
+        return File::isFile($library.'/manifest.json')
+            && File::isFile($packageLibrary)
+            && File::get($library.'/manifest.json') === File::get($packageLibrary)
+            && self::verify($library);
     }
 
     /**

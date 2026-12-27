@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Account lookup handles case differences and ambiguous legacy addresses. Invitation controls follow permissions, and stored user preferences and aggregate widget results are isolated by team and user.
 - Table and global search match the intended resource and metadata, including zero values. Relationship links prefill singular fields correctly and read-only records display repeater content without edit controls.
 - Custom widget dates refresh the displayed values. Unbounded counts and grouped charts include older records.
-- The notifications button, saved logos, favicons and the installed package version appear correctly in the new admin. Editor fonts and language workers load from the published assets.
+- The notifications button, saved logos, favicons and the installed package version appear correctly in the new admin. Editor fonts and language workers load from the published assets. Publishing verifies the main and on-demand library manifests before replacing a previous build.
 
 ### Added
 
