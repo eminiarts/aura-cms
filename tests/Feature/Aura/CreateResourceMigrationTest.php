@@ -1,6 +1,7 @@
 <?php
 
 use Aura\Base\Resources\User;
+use Aura\Base\Tests\Resources\Post;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 
@@ -9,6 +10,7 @@ uses(RefreshDatabase::class);
 afterEach(function () {
     // Clean up any created migration files
     collect(File::glob(database_path('migrations/*_create_users_table.php')))
+        ->merge(File::glob(database_path('migrations/*_create_posts_table.php')))
         ->merge(File::glob(database_path('migrations/*_create_blog_posts_table.php')))
         ->each(fn ($file) => File::delete($file));
 
@@ -58,9 +60,29 @@ it('generates migration with basic columns', function () {
 
     $content = File::get($migrationFile);
 
-    expect($content)
-        ->toContain('user_id')
-        ->toContain('team_id');
+    expect($content)->toContain('user_id')
+        ->and(str_contains($content, "'team_id'"))->toBe((bool) config('aura.teams'));
+});
+
+it('preserves an existing create migration including application columns', function () {
+    $path = database_path('migrations/0001_01_01_000000_create_users_table.php');
+    $existing = <<<'PHP'
+<?php
+return new class extends Migration {
+    public function up(): void
+    {
+        Schema::create('users', function (Blueprint $table) {
+            $table->string('account_reference');
+        });
+    }
+};
+PHP;
+    File::put($path, $existing);
+
+    $this->artisan('aura:create-resource-migration', ['resource' => User::class])
+        ->assertFailed();
+
+    expect(File::get($path))->toBe($existing);
 });
 
 it('shows success message', function () {
@@ -79,6 +101,14 @@ it('fails when resource class does not exist', function () {
         ->assertExitCode(1);
 });
 
+it('refuses to create the shared posts table again', function () {
+    $this->artisan('aura:create-resource-migration', ['resource' => Post::class])
+        ->expectsOutputToContain('shared posts table')
+        ->assertFailed();
+
+    expect(File::glob(database_path('migrations/*_create_posts_table.php')))->toBeEmpty();
+});
+
 it('fails when resource has no getFields method', function () {
     // Create a mock class that exists but has no getFields method
     eval('class InvalidMigrationResource {}');
@@ -86,7 +116,7 @@ it('fails when resource has no getFields method', function () {
     $this->artisan('aura:create-resource-migration', [
         'resource' => 'InvalidMigrationResource',
     ])
-        ->expectsOutput("Method 'getFields' not found in the 'InvalidMigrationResource' class.")
+        ->expectsOutput("Expected an Aura resource, got 'InvalidMigrationResource'.")
         ->assertExitCode(1);
 });
 

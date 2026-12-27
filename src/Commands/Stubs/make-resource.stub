@@ -1,18 +1,18 @@
 <?php
 
-namespace App\Aura\Resources;
+namespace {{ namespace }};
 
 use Aura\Base\Resource;
 
-class PostName extends Resource
+class {{ class }} extends Resource
 {
-    public static string $type = 'PostName';
+    public static string $type = '{{ class }}';
 
-    public static ?string $slug = 'PostSlug';
+    public static ?string $slug = '{{ slug }}';
 
-    public static $singularName = 'PostSingularName';
+    public static $singularName = '{{ singular }}';
 
-    public static $pluralName = 'PostPluralName';
+    public static $pluralName = '{{ plural }}';
 
     public static function getWidgets(): array
     {

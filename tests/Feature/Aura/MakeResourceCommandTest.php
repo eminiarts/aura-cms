@@ -1,6 +1,7 @@
 <?php
 
 use App\Aura\Resources\StubWidget;
+use Aura\Base\Facades\Aura;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -47,22 +48,34 @@ it('generates a resource file with correct path', function () {
     expect(File::exists($this->resourcePath.'/TestResource.php'))->toBeTrue();
 });
 
-it('generates resource class with correct namespace and structure', function () {
-    $this->artisan('aura:resource', ['name' => 'Resource'])
-        ->assertExitCode(0);
+it('generates a discoverable resource under the configured namespace and path', function (bool $custom) {
+    config(['aura-settings.paths.resources' => [
+        'namespace' => 'App\\Catalog\\Resources',
+        'path' => app_path('Catalog/Resources'),
+    ]]);
 
-    $resourceClass = File::get($this->resourcePath.'/Resource.php');
+    $name = $custom ? 'CatalogEntry' : 'BlogEntry';
 
-    expect($resourceClass)
-        ->toContain("namespace App\Aura\Resources;")
-        ->toContain('use Aura\Base\Resource;')
-        ->toContain('class Resource extends Resource')
-        ->toContain('public static string $type = \'Resource\';')
-        ->toContain('public static ?string $slug = \'resource\';')
-        ->toContain('public function getIcon()')
-        ->toContain('public static function getFields()')
-        ->toContain('public static function getWidgets(): array');
-});
+    try {
+        $this->artisan('aura:resource', ['name' => 'Media/'.lcfirst($name), '--custom' => $custom])
+            ->assertSuccessful();
+
+        require_once app_path("Catalog/Resources/Media/{$name}.php");
+        $class = "App\\Catalog\\Resources\\Media\\{$name}";
+
+        expect(Aura::getAppResources())->toContain($class)
+            ->and($class::$type)->toBe($name)
+            ->and($class::$slug)->toBe($custom ? 'catalog-entry' : 'blog-entry')
+            ->and((new $class)->getTable())->toBe($custom ? 'catalog_entries' : 'posts');
+    } finally {
+        File::deleteDirectory(app_path('Catalog'));
+    }
+})->with([true, false]);
+
+it('rejects invalid resource class names', function (string $name) {
+    $this->artisan('aura:resource', ['name' => $name])->assertFailed();
+    expect(File::exists($this->resourcePath.'/'.$name.'.php'))->toBeFalse();
+})->with(['Resource', '1Title', 'Blog-Post', 'Class', 'String']);
 
 it('generates resource with --custom option for custom table', function () {
     $this->artisan('aura:resource', ['name' => 'MyCustomResource', '--custom' => true])
@@ -83,7 +96,7 @@ it('stores a custom table resource field in its own column instead of meta', fun
     $path = $this->resourcePath.'/StubWidget.php';
 
     File::put($path, str_replace(
-        '            // Fields are plain arrays. Uncomment to get started:',
+        '            // Define one field for each custom table column.',
         "            ['name' => 'Title', 'slug' => 'title', 'type' => 'Aura\\\\Base\\\\Fields\\\\Text', 'conditional_logic' => []],",
         File::get($path)
     ));
@@ -151,14 +164,11 @@ it('generates resource with SVG icon', function () {
         ->toContain('</svg>');
 });
 
-it('does not overwrite existing resource without force', function () {
-    // Create first resource
-    $this->artisan('aura:resource', ['name' => 'TestResource'])
-        ->assertExitCode(0);
+it('reports an existing resource without overwriting it', function () {
+    $path = $this->resourcePath.'/TestResource.php';
+    File::put($path, '<?php // Custom resource');
 
-    // Try to create again - Laravel's GeneratorCommand should handle this
-    $this->artisan('aura:resource', ['name' => 'TestResource'])
-        ->assertExitCode(0);
+    $this->artisan('aura:resource', ['name' => 'TestResource'])->assertFailed();
 
-    expect(File::exists($this->resourcePath.'/TestResource.php'))->toBeTrue();
+    expect(File::get($path))->toBe('<?php // Custom resource');
 });

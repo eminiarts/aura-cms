@@ -1,5 +1,7 @@
 <?php
 
+use App\Livewire\ViewArticle;
+use Aura\Base\RecordLayout\RecordLayout;
 use Aura\Base\Resources\User;
 use Illuminate\Support\Facades\File;
 
@@ -48,27 +50,23 @@ it('generates component, view and hook in full mode', function () {
     $this->artisan('aura:customize', ['resource' => $class, 'type' => ['view'], '--mode' => 'full'])
         ->assertSuccessful();
 
-    // Component extends the package component and renders the copied view
-    $component = File::get(app_path('Livewire/ViewArticle.php'));
-    expect($component)
-        ->toContain('namespace App\Livewire;')
-        ->toContain('use Aura\Base\Livewire\Resource\View as BaseView;')
-        ->toContain('class ViewArticle extends BaseView')
-        ->toContain('public function mount($id, $slug = null)')
-        ->toContain("parent::mount(\$id, \$slug ?? 'article');")
-        ->toContain("return view('aura.article.view')->layout('aura::components.layout.app');");
+    require_once app_path('Livewire/ViewArticle.php');
+    $component = new ViewArticle;
+    $component->model = new $class;
+    expect($component->render()->getData()['recordLayout'])->toBeInstanceOf(RecordLayout::class);
 
     // Blade view is a copy of the package view
     $blade = resource_path('views/aura/article/view.blade.php');
     expect(File::exists($blade))->toBeTrue();
     expect(File::get($blade))->toBe(File::get(dirname(__DIR__, 3).'/resources/views/livewire/resource/view.blade.php'));
 
-    // Resource declares the component; view resolution stays with render()
+    // The resource class was already loaded when the generator added its hooks.
     $resource = File::get(app_path('Aura/Resources/Article.php'));
     expect($resource)
         ->toContain('public static function viewComponent(): string')
         ->toContain('return \App\Livewire\ViewArticle::class;')
-        ->not->toContain('viewView');
+        ->toContain('public function viewView()')
+        ->toContain("return 'aura.article.view';");
 });
 
 it('copies only the blade view in view mode', function () {

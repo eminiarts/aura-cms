@@ -2,9 +2,7 @@
 
 namespace VendorName\Skeleton;
 
-use Aura\Base\Resource;
-
-class Skeleton extends Resource
+class Skeleton extends \Aura\Base\Resource
 {
     public static ?string $slug = 'skeleton';
 

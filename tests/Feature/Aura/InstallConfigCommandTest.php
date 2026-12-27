@@ -44,7 +44,12 @@ function publishedAuraConfig(): string
 }
 
 describe('config installation command', function () {
-    it('clears cached configuration after saving settings', function () {
+    it('clears cached configuration before the application cache table exists', function () {
+        config([
+            'cache.default' => 'database',
+            'cache.stores.database' => ['driver' => 'database', 'table' => 'cache_not_migrated_yet'],
+        ]);
+
         withTemporaryAuraConfig(publishedAuraConfig(), function (string $path) {
             File::ensureDirectoryExists(dirname(app()->getCachedConfigPath()));
             File::put(app()->getCachedConfigPath(), '<?php return [];');

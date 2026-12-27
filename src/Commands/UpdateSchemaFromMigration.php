@@ -128,7 +128,7 @@ class UpdateSchemaFromMigration extends Command
         $migration = file_get_contents($migrationFile);
 
         if ($migration === false || ! preg_match(
-            '/Schema::create\(\s*([\'\"])[a-zA-Z0-9_-]+\1\s*,\s*function\s*\(\s*Blueprint\s+\$table\s*\)\s*\{(?<schema>[\s\S]*?)^\s*\}\);/m',
+            '/Schema::create\(\s*([\'\"])[a-zA-Z0-9_-]+\1\s*,\s*function\s*\(\s*Blueprint\s+\$table\s*\)(?:\s*:\s*void)?\s*\{(?<schema>[\s\S]*?)^\s*\}\);/m',
             $migration,
             $matches
         )) {

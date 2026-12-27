@@ -71,6 +71,16 @@ it('creates a factory for a resource', function () {
     expect(File::exists($factoryPath))->toBeTrue();
 });
 
+it('preserves the application user factory', function () {
+    $path = database_path('factories/UserFactory.php');
+    File::ensureDirectoryExists(dirname($path));
+    File::put($path, '<?php // Application user factory');
+
+    $this->artisan('aura:create-resource-factory', ['resource' => User::class])->assertFailed();
+
+    expect(File::get($path))->toBe('<?php // Application user factory');
+});
+
 it('generates factory with correct namespace and class', function () {
     $factoryPath = database_path('factories/UserFactory.php');
 

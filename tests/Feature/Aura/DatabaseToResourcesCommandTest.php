@@ -84,6 +84,7 @@ describe('system tables filtering', function () {
             'password_resets',
             'personal_access_tokens',
             'sessions',
+            'aura_activities',
             'aura_migration_ownership',
             'meta',
             'options',

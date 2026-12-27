@@ -5,7 +5,6 @@ namespace Aura\Base\Commands;
 use Aura\Base\Facades\Aura;
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Support\Facades\Artisan;
 
 use function Laravel\Prompts\search;
 
@@ -23,7 +22,7 @@ class CreateResourceFactory extends Command
         $this->files = $files;
     }
 
-    public function handle()
+    public function handle(): int
     {
         $resourceClass = $this->argument('resource');
 
@@ -59,25 +58,16 @@ class CreateResourceFactory extends Command
         $modelName = class_basename($resourceClass);
         $factoryName = "{$modelName}Factory";
 
-        // Create the factory file
-        Artisan::call('make:factory', [
-            'name' => $factoryName,
-            '--model' => $modelName,
-        ]);
-
         $factoryPath = database_path("factories/{$factoryName}.php");
 
-        if (! $this->files->exists($factoryPath)) {
-            $this->error("Unable to create factory file '{$factoryName}'.");
+        if ($this->files->exists($factoryPath)) {
+            $this->error("Factory '{$factoryName}' already exists.");
 
-            return 1;
+            return self::FAILURE;
         }
 
-        // Generate factory content
-        $factoryContent = $this->generateFactoryContent($resourceClass, $modelName);
-
-        // Update the factory file
-        $this->files->put($factoryPath, $factoryContent);
+        $this->files->ensureDirectoryExists(dirname($factoryPath));
+        $this->files->put($factoryPath, $this->generateFactoryContent($resourceClass, $modelName));
 
         $this->info("Factory '{$factoryName}' created successfully.");
 
@@ -89,10 +79,11 @@ class CreateResourceFactory extends Command
      */
     protected static function newFactory()
     {
-        return {$factoryName}::new();
+        return \\Database\\Factories\\{$factoryName}::new();
     }
         ");
 
+        return self::SUCCESS;
     }
 
     protected function generateFactoryContent($resource, $modelName)

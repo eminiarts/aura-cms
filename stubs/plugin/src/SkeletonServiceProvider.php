@@ -17,7 +17,7 @@ class SkeletonServiceProvider extends PackageServiceProvider
          */
         $package
             ->name('skeleton')
-            ->hasConfigFile()
+            ->hasConfigFile('skeleton')
             ->hasViews()
             ->hasMigration('create_skeleton_table')
             ->hasCommand(SkeletonCommand::class);

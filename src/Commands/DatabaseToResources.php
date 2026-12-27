@@ -11,16 +11,25 @@ class DatabaseToResources extends Command
 
     protected $signature = 'aura:database-to-resources';
 
-    public function handle()
+    public function handle(): int
     {
         $tables = $this->getAllTables();
+        $failed = [];
 
         foreach ($tables as $table) {
             if ($this->isSystemTable($table)) {
                 continue;
             }
 
-            $this->transformTable($table);
+            if ($this->transformTable($table) !== self::SUCCESS) {
+                $failed[] = $table;
+            }
+        }
+
+        if ($failed) {
+            $this->error('Unable to generate resources for: '.implode(', ', $failed).'.');
+
+            return self::FAILURE;
         }
 
         $this->info('Resources generated successfully');
@@ -52,7 +61,8 @@ class DatabaseToResources extends Command
             'password_resets',
             'personal_access_tokens',
             'sessions',
-            // Aura (database/migrations/create_aura_tables.php.stub)
+            // Aura
+            'aura_activities',
             'aura_migration_ownership',
             'meta',
             'options',

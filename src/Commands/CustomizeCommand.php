@@ -82,7 +82,7 @@ class CustomizeCommand extends Command
         $this->components->info("Copied view: {$this->relativePath($target)}");
     }
 
-    protected function createComponent(string $componentType, string $componentClass, string $slug, ?string $viewName): void
+    protected function createComponent(string $componentType, string $componentClass, string $slug): void
     {
         $target = app_path("Livewire/{$componentClass}.php");
 
@@ -108,15 +108,6 @@ PHP
     }
 PHP;
 
-        if ($viewName) {
-            $methods .= "\n\n".<<<PHP
-    public function render()
-    {
-        return view('{$viewName}')->layout('aura::components.layout.app');
-    }
-PHP;
-        }
-
         $stub = File::get(__DIR__.'/Stubs/customize.stub');
         $stub = str_replace(
             ['{{ baseClass }}', '{{ type }}', '{{ class }}', '{{ methods }}'],
@@ -138,20 +129,21 @@ PHP;
 
         if ($mode !== 'component') {
             $this->copyBladeView($type, $slug);
-        }
 
-        if ($mode === 'view') {
+            // Keep the parent renderer so the copied view receives its record layout.
             $this->injectMethod($resourceFile, "{$type}View", <<<PHP
     public function {$type}View()
     {
         return '{$viewName}';
     }
 PHP);
+        }
 
+        if ($mode === 'view') {
             return;
         }
 
-        $this->createComponent($componentType, $componentClass, $slug, $mode === 'full' ? $viewName : null);
+        $this->createComponent($componentType, $componentClass, $slug);
 
         $this->injectMethod($resourceFile, "{$type}Component", <<<PHP
     public static function {$type}Component(): string

@@ -3,123 +3,131 @@
 namespace Aura\Base\Commands;
 
 use Aura\Base\Facades\Aura;
+use Aura\Base\Resource;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use ReflectionClass;
+use RuntimeException;
 
 use function Laravel\Prompts\confirm;
-use function Laravel\Prompts\error;
-use function Laravel\Prompts\info;
 use function Laravel\Prompts\select;
 
 class MigrateFromPostsToCustomTable extends Command
 {
-    protected $description = 'Switch a resource to its own table: set $customTable, generate the migration and optionally run it and copy the data';
+    protected $description = 'Switch a posts resource to its own table, generate its migration and optionally copy records';
 
     protected $signature = 'aura:migrate-from-posts-to-custom-table {resource? : The fully qualified resource class, e.g. "App\\Aura\\Resources\\Article"}';
 
-    public function handle()
+    public function handle(): int
     {
-        $resourceClass = $this->argument('resource');
+        $class = $this->argument('resource');
 
-        if ($resourceClass && ! class_exists($resourceClass)) {
-            error("Resource class '{$resourceClass}' not found.");
+        if (! $class && $this->input->isInteractive()) {
+            $resources = collect(Aura::getAppResources())
+                ->reject(fn (string $class): bool => $class::usesCustomTable())
+                ->values()->all();
+
+            if ($resources) {
+                $class = select('Which resource do you want to migrate?', $resources);
+            }
+        }
+
+        if (! $class || ! is_subclass_of($class, Resource::class) || $class::usesCustomTable()) {
+            $this->error('Choose an application resource stored in posts.');
 
             return self::FAILURE;
         }
 
-        if (! $resourceClass) {
-            $resourceOptions = [];
+        $reflection = new ReflectionClass($class);
+        $file = $reflection->getFileName();
+        $root = realpath(app_path());
 
-            foreach (Aura::getResources() as $class) {
-                $resourceOptions[app($class)->name ?? class_basename($class)] = $class;
+        if (! $file || ! $root || ! str_starts_with($file, $root.DIRECTORY_SEPARATOR)) {
+            $this->error('Only resource classes inside the application directory can be edited.');
+
+            return self::FAILURE;
+        }
+
+        $name = $reflection->getShortName();
+        $table = Str::snake(Str::pluralStudly($name));
+        $resource = app($class);
+
+        if ($resource->getTable() !== 'posts' || Schema::hasTable($table)) {
+            $this->error("Conversion requires the posts table as source and a new target table, {$table}.");
+
+            return self::FAILURE;
+        }
+
+        $contents = File::get($file);
+        $updated = $this->withCustomTable($reflection, $contents, $table);
+
+        if ($updated === null) {
+            $this->error('This resource has custom storage declarations or a nonstandard class definition. Update it manually.');
+
+            return self::FAILURE;
+        }
+
+        $transfer = new ResourceTableTransfer($resource, $table);
+
+        try {
+            $transfer->checkSource();
+
+            if ($this->call('aura:create-resource-migration', ['resource' => $class, '--table' => $table]) !== self::SUCCESS) {
+                return self::FAILURE;
             }
 
-            $resourceClass = $resourceOptions[select(
-                'Which resource do you want to migrate?',
-                array_keys($resourceOptions)
-            )];
-        }
+            $migration = File::glob(database_path("migrations/*_create_{$table}_table.php"))[0];
+            $this->info("Generated {$migration}.");
 
-        info('Generating migration for resource: '.$resourceClass);
+            if (confirm('Do you want to run the migration now?', false)) {
+                if ($this->call('migrate', ['--path' => [$migration], '--realpath' => true]) !== self::SUCCESS) {
+                    return self::FAILURE;
+                }
 
-        if ($this->generateMigration($resourceClass) === self::FAILURE) {
+                if (confirm('Do you want to transfer data from posts and meta tables?', false)) {
+                    $count = $transfer->copy();
+                    $this->info("Copied {$count} records to {$table}. Original posts and meta were kept.");
+                }
+            }
+        } catch (RuntimeException $exception) {
+            $this->error('Conversion stopped. '.$exception->getMessage());
+
             return self::FAILURE;
         }
 
-        if (confirm('Do you want to run the migration now?', true)) {
-            $this->call('migrate');
+        if (File::get($file) !== $contents) {
+            $this->error("{$file} changed while the command was running. Update the storage declarations manually.");
+
+            return self::FAILURE;
         }
 
-        if (confirm('Do you want to transfer data from posts and meta tables?', true)) {
-            $this->call('aura:transfer-from-posts-to-custom-table', [
-                'resource' => $resourceClass,
-            ]);
-        }
-
-        info('Migration process completed.');
+        File::replace($file, $updated);
+        $this->info("Updated {$file} to use {$table}.");
 
         return self::SUCCESS;
     }
 
-    protected function generateMigration($resourceClass)
+    private function withCustomTable(ReflectionClass $reflection, string $contents, string $table): ?string
     {
-        $reflection = new ReflectionClass($resourceClass);
-        $filePath = $reflection->getFileName();
-
-        if (! $filePath || ! file_exists($filePath)) {
-            error('Resource class file not found for: '.$resourceClass);
-
-            return self::FAILURE;
+        foreach (['table', 'customTable', 'usesMeta'] as $property) {
+            if ($reflection->getProperty($property)->getDeclaringClass()->getName() !== Resource::class) {
+                return null;
+            }
         }
 
-        $file = file_get_contents($filePath);
+        // Anchor the edit at the actual declaration, not a comment or another class in the file.
+        $lines = explode("\n", $contents);
+        $offset = strlen(implode("\n", array_slice($lines, 0, $reflection->getStartLine() - 1))) + 1;
+        $pattern = '/\G\s*(?:final\s+)?class\s+'.$reflection->getShortName().'\s+extends\s+\S+\s*\{/';
 
-        // Add or update $customTable. A column-backed resource must also stop
-        // writing its fields to the meta table (see make-custom-resource.stub).
-        if (! str_contains($file, 'public static $customTable')) {
-            $file = preg_replace(
-                '/(class\s+'.$reflection->getShortName().'\s+extends\s+\S+\s*{)/i',
-                "$1\n    public static \$customTable = true;\n\n    public static bool \$usesMeta = false;",
-                $file
-            );
-        } else {
-            $file = preg_replace(
-                '/public\s+static\s+\$customTable\s*=\s*(?:true|false);/i',
-                'public static $customTable = true;',
-                $file
-            );
+        if (! preg_match($pattern, $contents, $match, 0, $offset)) {
+            return null;
         }
 
-        $tableName = Str::snake(Str::pluralStudly(class_basename($resourceClass)));
+        $declarations = "\n    public static \$customTable = true;\n\n    public static bool \$usesMeta = false;\n\n    protected \$table = '{$table}';\n";
 
-        // Add or update $table
-        if (! str_contains($file, 'protected $table')) {
-            $file = preg_replace(
-                '/(class\s+'.$reflection->getShortName().'\s+extends\s+\S+\s*{)/i',
-                "$1\n    protected \$table = '$tableName';",
-                $file
-            );
-        } else {
-            $file = preg_replace(
-                '/protected\s+\$table\s*=\s*[\'"].*?[\'"]\s*;/i',
-                "protected \$table = '$tableName';",
-                $file
-            );
-        }
-
-        file_put_contents($filePath, $file);
-        info('Modified resource class file: '.$filePath);
-
-        // The class is already loaded, so its in-memory $table is still `posts`.
-        // Pass the new table name explicitly.
-        $this->call('aura:create-resource-migration', [
-            'resource' => $resourceClass,
-            '--table' => $tableName,
-        ]);
-
-        info('Migration generated for resource: '.$resourceClass);
-
-        return self::SUCCESS;
+        return substr_replace($contents, $declarations, $offset + strlen($match[0]), 0);
     }
 }

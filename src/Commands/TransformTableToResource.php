@@ -3,7 +3,7 @@
 namespace Aura\Base\Commands;
 
 use Illuminate\Console\Command;
-use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -13,129 +13,77 @@ class TransformTableToResource extends Command
 
     protected $signature = 'aura:transform-table-to-resource {table : The name of the existing database table, e.g. articles}';
 
-    public function handle()
+    public function handle(): int
     {
         $table = $this->argument('table');
-        $columns = Schema::getColumnListing($table);
-        $resourceName = Str::studly(Str::singular($table));
+        $name = Str::studly(Str::singular($table));
 
-        $fields = $this->generateFields($columns);
+        if (! preg_match('/^[A-Za-z_][A-Za-z0-9_-]*$/D', $table) || ! GeneratedClassName::isValid($name) || $name === 'Resource') {
+            $this->error('Choose a table that maps to a valid resource class name.');
 
-        $resourceContent = $this->generateResourceContent($resourceName, $fields, $table);
-        $this->saveResourceFile($resourceName, $resourceContent);
+            return self::FAILURE;
+        }
 
-        $this->info("Resource {$resourceName} generated successfully");
-    }
+        $columns = Schema::getColumns($table);
 
-    private function generateFields(array $columns): array
-    {
+        if (! $columns) {
+            $this->error("Table '{$table}' does not exist.");
+
+            return self::FAILURE;
+        }
+
+        $paths = config('aura-settings.paths.resources');
+        $file = $paths['path']."/{$name}.php";
+
+        if (File::exists($file)) {
+            $this->error("Resource file '{$name}.php' already exists.");
+
+            return self::FAILURE;
+        }
+
+        $required = ['id', 'user_id', 'created_at', 'updated_at', ...(config('aura.teams') ? ['team_id'] : [])];
+
+        if ($missing = array_diff($required, array_column($columns, 'name'))) {
+            $this->warn("Before using {$name}, review missing columns: ".implode(', ', $missing).'.');
+        }
+
         $fields = [];
 
-        // Add your custom column to field type mapping logic here
         foreach ($columns as $column) {
-            $columnType = Schema::getColumnType($this->argument('table'), $column);
-            $fieldType = $this->getFieldTypeFromColumnType($columnType);
+            $slug = $column['name'];
 
-            $fields[] = [
-                'name' => ucfirst($column),
-                'slug' => $column,
-                'type' => $fieldType,
-                'validation' => '',
-            ];
+            if (in_array($slug, [...$required, 'team_id', 'deleted_at'], true)) {
+                continue;
+            }
+
+            $type = match ($column['type_name']) {
+                'text', 'longtext' => 'Aura\\Base\\Fields\\Textarea',
+                'integer', 'float', 'double' => 'Aura\\Base\\Fields\\Number',
+                'date' => 'Aura\\Base\\Fields\\Date',
+                default => 'Aura\\Base\\Fields\\Text',
+            };
+
+            $fields[] = "            [\n".
+                "                'name' => ".var_export(Str::headline($slug), true).",\n".
+                "                'slug' => ".var_export($slug, true).",\n".
+                "                'type' => ".var_export($type, true).",\n".
+                '            ],';
         }
 
-        return $fields;
-    }
+        $stub = File::get(__DIR__.'/Stubs/make-custom-resource.stub');
+        $content = strtr($stub, [
+            '{{ namespace }}' => trim($paths['namespace'], '\\'),
+            '{{ class }}' => $name,
+            '{{ slug }}' => Str::kebab($name),
+            '{{ singular }}' => Str::headline($name),
+            '{{ plural }}' => Str::plural(Str::headline($name)),
+            '{{ table }}' => $table,
+        ]);
 
-    private function generateResourceContent(string $resourceName, array $fields, string $table): string
-    {
-        $slug = Str::kebab($resourceName);
-        $fieldsContent = '';
+        File::ensureDirectoryExists(dirname($file));
+        File::put($file, str_replace('{{ fields }}', implode("\n", $fields), $content));
+        $this->info("Resource {$name} generated successfully.");
 
-        foreach ($fields as $field) {
-            $fieldsContent .= "            [\n";
-            $fieldsContent .= "                'name' => '{$field['name']}',\n";
-            $fieldsContent .= "                'slug' => '{$field['slug']}',\n";
-            $fieldsContent .= "                'type' => '{$field['type']}',\n";
-            $fieldsContent .= "                'validation' => '{$field['validation']}',\n";
-            $fieldsContent .= "            ],\n";
-        }
-
-        return <<<EOT
-<?php
-
-namespace App\Aura\Resources;
-
-use Aura\Base\Resource;
-
-class {$resourceName} extends Resource
-{
-    public static \$customTable = true;
-
-    public static bool \$usesMeta = false;
-
-    public static ?string \$slug = '{$slug}';
-
-    public static string \$type = '{$resourceName}';
-
-    protected \$table = '{$table}';
-
-    public static function getWidgets(): array
-    {
-        return [];
-    }
-
-    public function getIcon()
-    {
-        return '<svg class="w-5 h-5" viewBox="0 0 18 18" fill="none" stroke="currentColor" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.75 9a6.75 6.75 0 1 1-13.5 0 6.75 6.75 0 0 1 13.5 0Z" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    }
-
-    public static function getFields(): array
-    {
-        return [
-{$fieldsContent}
-        ];
-    }
-}
-
-EOT;
-    }
-
-    private function getFieldTypeFromColumnType(string $columnType): string
-    {
-        switch ($columnType) {
-            case 'text':
-            case 'longtext':
-                return 'Aura\\Base\\Fields\\Textarea';
-            case 'integer':
-            case 'float':
-            case 'double':
-                return 'Aura\\Base\\Fields\\Number';
-            case 'date':
-                return 'Aura\\Base\\Fields\\Date';
-                // Add more cases as needed
-            default:
-                return 'Aura\\Base\\Fields\\Text';
-        }
-    }
-
-    private function saveResourceFile(string $resourceName, string $resourceContent)
-    {
-        $filesystem = new Filesystem;
-
-        $resourcesDirectory = app_path('Aura/Resources');
-        if (! $filesystem->exists($resourcesDirectory)) {
-            $filesystem->makeDirectory($resourcesDirectory, 0755, true);
-        }
-
-        $resourceFile = "{$resourcesDirectory}/{$resourceName}.php";
-
-        if ($filesystem->exists($resourceFile)) {
-            $this->error("Resource file '{$resourceName}.php' already exists.");
-
-            return;
-        }
-
-        $filesystem->put($resourceFile, $resourceContent);
+        return self::SUCCESS;
     }
 }

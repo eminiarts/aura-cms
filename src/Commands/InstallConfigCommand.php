@@ -127,13 +127,8 @@ class InstallConfigCommand extends Command
 
         $this->info('Aura configuration has been updated.');
 
-        // Cache clear
-        $this->info('Clearing cache...');
-        if ($this->call('config:clear') !== self::SUCCESS) {
-            return self::FAILURE;
-        }
-
-        return $this->call('cache:clear');
+        // The installer runs before Laravel creates the database cache table.
+        return $this->call('config:clear');
     }
 
     /**

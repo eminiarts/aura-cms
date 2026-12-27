@@ -2,19 +2,11 @@
 
 namespace VendorName\Skeleton;
 
-use Aura\Base\Fields\Field;
+use Aura\Base\Fields\Field as SkeletonField;
 
-class Skeleton extends Field
+class Skeleton extends SkeletonField
 {
-    public $component = ':vendor_slug-skeleton::fields.skeleton';
+    public $edit = ':vendor_slug-skeleton::fields.skeleton';
 
     public $view = ':vendor_slug-skeleton::fields.skeleton-view';
-
-    public function getFields()
-    {
-        return array_merge(parent::getFields(), [
-            // Custom Fields for this field
-            // See Documentation for more info
-        ]);
-    }
 }

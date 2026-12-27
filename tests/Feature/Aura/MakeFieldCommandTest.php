@@ -1,5 +1,6 @@
 <?php
 
+use Aura\Base\Facades\Aura;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 
@@ -44,6 +45,32 @@ it('generates a field file with correct path', function () {
         ->assertExitCode(0);
 
     expect(File::exists($this->fieldPath.'/TestField.php'))->toBeTrue();
+});
+
+it('generates a discoverable field under the configured namespace and path', function () {
+    config(['aura-settings.paths.fields' => [
+        'namespace' => 'App\\Catalog\\Fields',
+        'path' => app_path('Catalog/Fields'),
+    ]]);
+    try {
+        $this->artisan('aura:field', ['name' => 'Media/customField'])->assertSuccessful();
+        require_once app_path('Catalog/Fields/Media/CustomField.php');
+
+        $class = 'App\\Catalog\\Fields\\Media\\CustomField';
+        expect(Aura::getAppFields())->toContain($class)
+            ->and((new $class)->edit())->toBe('fields.customfield')
+            ->and((new $class)->view())->toBe('fields.customfield-view')
+            ->and($this->viewPath.'/customfield.blade.php')->toBeFile()
+            ->and($this->viewPath.'/customfield-view.blade.php')->toBeFile();
+    } finally {
+        File::deleteDirectory(app_path('Catalog'));
+    }
+});
+
+it('rejects an invalid field before writing class or views', function () {
+    $this->artisan('aura:field', ['name' => 'Field'])->assertFailed();
+    expect($this->fieldPath.'/Field.php')->not->toBeFile()
+        ->and($this->viewPath.'/field.blade.php')->not->toBeFile();
 });
 
 it('generates field class with correct namespace and structure', function () {

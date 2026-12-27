@@ -48,5 +48,27 @@ it('generates a syntactically valid resource bound to the source table', functio
         ->toContain("public static ?string \$slug = 'blog-post';")
         ->toContain('public static $customTable = true;')
         ->toContain("protected \$table = 'blog_posts';")
-        ->toContain("'slug' => 'title',");
+        ->toContain("'slug' => 'title',")
+        ->not->toContain("'slug' => 'id',", "'slug' => 'created_at',", "'slug' => 'updated_at',");
+});
+
+it('generates at the discovery path and preserves local edits on a repeat run', function () {
+    $this->resourcePath = app_path('Catalog/Resources');
+    config(['aura-settings.paths.resources' => ['namespace' => 'App\\Catalog\\Resources', 'path' => $this->resourcePath]]);
+
+    $this->artisan('aura:transform-table-to-resource', ['table' => 'blog_posts'])
+        ->expectsOutputToContain('user_id')
+        ->assertSuccessful();
+    $path = $this->resourcePath.'/BlogPost.php';
+    expect(File::get($path))->toContain('namespace App\\Catalog\\Resources;');
+    File::put($path, '<?php // Project changes');
+
+    $this->artisan('aura:transform-table-to-resource', ['table' => 'blog_posts'])->assertFailed();
+
+    expect(File::get($path))->toBe('<?php // Project changes');
+});
+
+it('does not create a resource for a missing table', function () {
+    $this->artisan('aura:transform-table-to-resource', ['table' => 'missing_records'])->assertFailed();
+    expect($this->resourcePath.'/MissingRecord.php')->not->toBeFile();
 });

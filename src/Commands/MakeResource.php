@@ -2,79 +2,39 @@
 
 namespace Aura\Base\Commands;
 
-use Illuminate\Console\GeneratorCommand;
 use Illuminate\Support\Str;
 
-class MakeResource extends GeneratorCommand
+class MakeResource extends MakeAuraClass
 {
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
     protected $description = 'Create a new Aura Resource';
 
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'aura:resource {name : The name of the resource class, e.g. Article} {--custom : Store the resource in its own database table instead of the shared posts table}';
 
-    /**
-     * The type of class being generated.
-     *
-     * @var string
-     */
     protected $type = 'Resource';
 
-    /**
-     * Get the default namespace for the class.
-     *
-     * @param  string  $rootNamespace
-     * @return string
-     */
-    protected function getDefaultNamespace($rootNamespace)
+    protected function discoveryPath(): array
     {
-        // Generate where Aura::getAppResources() discovers (config/aura-settings.php).
-        return trim(config('aura-settings.paths.resources.namespace', $rootNamespace.'\Aura\Resources'), '\\');
+        return config('aura-settings.paths.resources');
     }
 
-    /**
-     * Get the stub file for the generator.
-     *
-     * @return string
-     */
-    protected function getStub()
+    protected function getStub(): string
     {
-        if ($this->option('custom')) {
-            return __DIR__.'/Stubs/make-custom-resource.stub';
-        }
-
-        return __DIR__.'/Stubs/make-resource.stub';
+        return $this->option('custom')
+            ? __DIR__.'/Stubs/make-custom-resource.stub'
+            : __DIR__.'/Stubs/make-resource.stub';
     }
 
-    /**
-     * Replace the class name for the given stub.
-     *
-     * @param  string  $stub
-     * @param  string  $name
-     * @return string
-     */
-    protected function replaceClass($stub, $name)
+    protected function replaceClass($stub, $name): string
     {
-        $stub = parent::replaceClass($stub, $name);
+        $class = class_basename($name);
+        $headline = Str::headline($class);
 
-        $input = $this->argument('name');
-
-        // Readable names are set explicitly: the slug is kebab-case, and the
-        // Resource falls back to Str::title($slug), which would yield "Blog-Post".
-        $stub = str_replace('PostSingularName', Str::headline($input), $stub);
-        $stub = str_replace('PostPluralName', Str::plural(Str::headline($input)), $stub);
-        $stub = str_replace('PostName', ucfirst($input), $stub);
-        $stub = str_replace('PostSlug', Str::kebab($input), $stub);
-        $stub = str_replace('post_slug', str($input)->snake()->plural(), $stub);
-
-        return $stub;
+        return strtr(parent::replaceClass($stub, $name), [
+            '{{ singular }}' => $headline,
+            '{{ plural }}' => Str::plural($headline),
+            '{{ slug }}' => Str::kebab($class),
+            '{{ table }}' => Str::plural(Str::snake($class)),
+            '{{ fields }}' => '            // Define one field for each custom table column.',
+        ]);
     }
 }

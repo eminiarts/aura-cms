@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Aura\Fields;
+namespace {{ namespace }};
 
 use Aura\Base\Fields\Field;
 
-class FieldName extends Field
+class {{ class }} extends Field
 {
-    public $edit = 'fields.FieldSlug';
+    public $edit = 'fields.{{ slug }}';
 
-    public $view = 'fields.FieldSlug-view';
+    public $view = 'fields.{{ slug }}-view';
 
     public function getFields()
     {

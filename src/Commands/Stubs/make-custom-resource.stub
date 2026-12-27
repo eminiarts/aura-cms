@@ -1,18 +1,18 @@
 <?php
 
-namespace App\Aura\Resources;
+namespace {{ namespace }};
 
 use Aura\Base\Resource;
 
-class PostName extends Resource
+class {{ class }} extends Resource
 {
-    public static string $type = 'PostName';
+    public static string $type = '{{ class }}';
 
-    public static ?string $slug = 'PostSlug';
+    public static ?string $slug = '{{ slug }}';
 
-    public static $singularName = 'PostSingularName';
+    public static $singularName = '{{ singular }}';
 
-    public static $pluralName = 'PostPluralName';
+    public static $pluralName = '{{ plural }}';
 
     public static $customTable = true;
 
@@ -20,7 +20,7 @@ class PostName extends Resource
     // Leaving this true would keep writing them to the shared meta table.
     public static bool $usesMeta = false;
 
-    protected $table = 'post_slug';
+    protected $table = '{{ table }}';
 
     public static function getWidgets(): array
     {
@@ -35,15 +35,7 @@ class PostName extends Resource
     public static function getFields(): array
     {
         return [
-            // Fields are plain arrays. Uncomment to get started:
-            // [
-            //     'type' => 'Aura\\Base\\Fields\\Text',
-            //     'name' => 'Title',
-            //     'slug' => 'title',
-            //     'validation' => 'required|max:255',
-            // ],
+{{ fields }}
         ];
     }
-
-
 }
