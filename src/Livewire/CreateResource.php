@@ -4,8 +4,10 @@ namespace Aura\Base\Livewire;
 
 use Aura\Base\Traits\FieldsOnComponent;
 use Aura\Base\Traits\InputFields;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
 class CreateResource extends Component
@@ -18,6 +20,15 @@ class CreateResource extends Component
             'name' => '',
         ],
     ];
+
+    public static function availableTo(?Authenticatable $user): bool
+    {
+        return app()->environment('local')
+            && config('aura.features.create_resource')
+            && $user !== null
+            && method_exists($user, 'isSuperAdmin')
+            && $user->isSuperAdmin();
+    }
 
     public function closemodal()
     {
@@ -42,11 +53,9 @@ class CreateResource extends Component
         return 'max-w-xl';
     }
 
-    public function mount()
+    public function mount(): void
     {
-        abort_if(app()->environment('production'), 403);
-
-        abort_unless(auth()->user()->isSuperAdmin(), 403);
+        abort_unless(self::availableTo(auth()->user()), 403);
     }
 
     public function render()
@@ -61,26 +70,24 @@ class CreateResource extends Component
         ]);
     }
 
-    public function save()
+    public function save(): void
     {
-        abort_unless(auth()->user()->isSuperAdmin(), 403);
-
-        $name = $this->form['fields']['name'];
-        $slug = str($name)->slug();
+        abort_unless(self::availableTo(auth()->user()), 403);
 
         $this->validate();
 
-        Artisan::call('aura:resource', [
-            'name' => $this->form['fields']['name'],
-        ]);
+        $name = $this->form['fields']['name'];
+        if (Artisan::call('aura:resource', ['name' => $name]) !== 0) {
+            $this->addError('form.fields.name', __('Could not create the resource. Choose a valid, unused class name.'));
 
-        Artisan::call('cache:clear');
+            return;
+        }
 
         $this->notify('Successfully created.');
 
         $this->dispatch('closeModal');
 
         // The route of the new resource exists from the next request on.
-        return redirect()->to(route('aura.dashboard').'/'.$slug);
+        $this->redirect(route('aura.dashboard').'/'.Str::kebab($name));
     }
 }

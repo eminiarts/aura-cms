@@ -39,7 +39,7 @@ class Dashboard extends Component
         $team = config('aura.teams') ? $user?->currentTeam : null;
 
         return [
-            'createResource' => config('aura.features.create_resource') && ! app()->environment('production') && $isSuperAdmin,
+            'createResource' => CreateResource::availableTo($user),
             'settings' => (bool) (config('aura.features.settings') && $generalSettings
                 && app(SettingsPageAuthorizer::class)->canView($generalSettings, $user)),
             'editTeam' => (bool) ($team && $user->can('update', $team)),

@@ -3,6 +3,7 @@
 namespace Aura\Base\Providers;
 
 use Aura\Base\Facades\DynamicFunctions;
+use Aura\Base\Livewire\CreateResource;
 use Aura\Base\Navigation\Navigation;
 use Aura\Base\Settings\SettingsPageAuthorizer;
 use Aura\Base\Settings\SettingsRegistry;
@@ -36,9 +37,7 @@ class AppServiceProvider extends ServiceProvider
                 'sort' => 300,
                 'onclick' => "Livewire.dispatch('openModal', { component : 'aura::create-resource' })",
                 'route' => false,
-                'conditional_logic' => DynamicFunctions::add(function () {
-                    return auth()->user()->isSuperAdmin();
-                }),
+                'conditional_logic' => DynamicFunctions::add(fn () => CreateResource::availableTo(auth()->user())),
             ] : null,
             config('aura.features.settings') ? [
                 'icon' => "<x-aura::icon icon='brush' />",

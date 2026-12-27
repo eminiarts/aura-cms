@@ -1,28 +1,59 @@
 <?php
 
+use Aura\Base\Facades\Aura;
 use Aura\Base\Livewire\CreateResource;
+use Aura\Base\Livewire\Dashboard;
+use Aura\Base\Providers\AppServiceProvider;
 use Aura\Base\Resources\User;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 
 use function Pest\Livewire\livewire;
 
 beforeEach(function () {
     $this->actingAs($this->user = createSuperAdmin());
+    app()['env'] = 'local';
+    app()->register(AppServiceProvider::class);
+});
+
+afterEach(function () {
+    File::delete(app_path('Aura/Resources/TravelGuide.php'));
 });
 
 test('regular user cannot access create resource component', function () {
-    $user = User::factory()->create();
+    $this->actingAs(User::factory()->create());
 
-    $this->actingAs($user);
-
-    livewire(CreateResource::class)
-        ->assertForbidden();
+    livewire(CreateResource::class)->assertForbidden();
 });
 
-test('super admin can access create resource component', function () {
-    livewire(CreateResource::class)
-        ->assertOk();
+test('local super admin can open create resource from the dashboard', function () {
+    expect(Aura::navigation()->flatten(1)->pluck('slug'))->toContain('create_resource');
+    livewire(Dashboard::class)->assertSee('aura::create-resource');
+
+    livewire(CreateResource::class)->assertOk();
+});
+
+test('resource creation is hidden and unavailable outside local development or when disabled', function (string $environment, bool $enabled) {
+    app()['env'] = $environment;
+    config(['aura.features.create_resource' => $enabled]);
+
+    expect(Aura::navigation()->flatten(1)->pluck('slug'))->not->toContain('create_resource');
+    livewire(Dashboard::class)->assertDontSee('aura::create-resource');
+
+    livewire(CreateResource::class)->assertForbidden();
+})->with([
+    ['production', true],
+    ['staging', true],
+    ['local', false],
+]);
+
+test('save rechecks availability before writing a resource', function () {
+    $modal = livewire(CreateResource::class)->set('form.fields.name', 'TravelGuide');
+
+    config(['aura.features.create_resource' => false]);
+
+    $modal->call('save')->assertForbidden();
+    expect(app_path('Aura/Resources/TravelGuide.php'))->not->toBeFile();
 });
 
 test('save fails without name', function () {
@@ -31,35 +62,29 @@ test('save fails without name', function () {
         ->assertHasErrors(['form.fields.name' => 'required']);
 });
 
-test('save calls artisan resource command with name', function () {
-    $artisanMock = Mockery::mock();
-    Artisan::swap($artisanMock);
-
-    $artisanMock->shouldReceive('call')
-        ->with('aura:resource', ['name' => 'Test'])
-        ->once();
-
-    $artisanMock->shouldReceive('call')
-        ->with('cache:clear')
-        ->once();
+test('the new resource opens at its generated slug without clearing the application cache', function () {
+    Cache::put('host-app-setting', 'keep');
 
     livewire(CreateResource::class)
-        ->set('form.fields.name', 'Test')
+        ->set('form.fields.name', 'TravelGuide')
         ->call('save')
-        ->assertHasNoErrors();
+        ->assertHasNoErrors()
+        ->assertRedirect(route('aura.dashboard').'/travel-guide');
 
-    $artisanMock->shouldHaveReceived('call');
+    expect(app_path('Aura/Resources/TravelGuide.php'))->toBeFile()
+        ->and(Cache::get('host-app-setting'))->toBe('keep');
 });
 
-test('resource file is created in correct location', function () {
+test('a failed generation leaves the modal open and the existing file unchanged', function () {
+    $path = app_path('Aura/Resources/TravelGuide.php');
+    File::put($path, '<?php // Existing application resource');
+
     livewire(CreateResource::class)
-        ->set('form.fields.name', 'Test')
+        ->set('form.fields.name', 'TravelGuide')
         ->call('save')
-        ->assertHasNoErrors();
+        ->assertHasErrors('form.fields.name')
+        ->assertNotDispatched('closeModal')
+        ->assertNoRedirect();
 
-    $filePath = app_path('Aura/Resources/Test.php');
-
-    expect($filePath)->toBeFile();
-
-    File::delete($filePath);
+    expect(File::get($path))->toBe('<?php // Existing application resource');
 });

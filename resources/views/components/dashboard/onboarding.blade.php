@@ -19,7 +19,7 @@
         </code>
 
         <div class="flex gap-3 items-center mt-6">
-            @if (config('aura.features.create_resource'))
+            @if (\Aura\Base\Livewire\CreateResource::availableTo(auth()->user()))
                 <x-aura::button.primary onclick="Livewire.dispatch('openModal', { component: 'aura::create-resource' })">
                     {{ __('Create resource') }}
                 </x-aura::button.primary>
