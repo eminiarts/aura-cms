@@ -47,6 +47,26 @@ beforeEach(function () {
     $this->widget = (new Post)->widgets()->first();
 });
 
+it('counts only visible records when the same widget is cached for another team member', function (): void {
+    $editor = createAdmin();
+    $editor->roles()->firstOrFail()->update([
+        'permissions' => ['viewAny-post' => true, 'view-post' => true, 'scope-post' => true],
+    ]);
+
+    $values = fn (): array => Livewire::test(ValueWidget::class, [
+        'widget' => ['method' => 'count', 'name' => 'Posts', 'slug' => 'posts'],
+        'model' => new Post,
+        'start' => now()->subDays(30),
+        'end' => now(),
+    ])->instance()->getValuesProperty();
+
+    expect($values()['current'])->toBe('2');
+
+    $this->actingAs($editor->refresh());
+    expect(Post::query()->count())->toBe(0)
+        ->and($values()['current'])->toBe('0');
+});
+
 it('calculates count correctly', function () {
     $widgetTest = Livewire::test(ValueWidget::class, ['widget' => ['method' => 'count', 'name' => 'Total Posts Created'], 'model' => new Post])
         ->set('start', Carbon::now()->subDays(30))

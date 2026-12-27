@@ -2,7 +2,6 @@
 
 namespace Aura\Base\Widgets;
 
-use Aura\Base\Resources\User;
 use BackedEnum;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Carbon;
@@ -103,16 +102,23 @@ class Widget extends Component
         return $this->widget['cache']['duration'] ?? 60;
     }
 
-    public function getCacheKeyProperty()
+    public function getCacheKeyProperty(): string
     {
-        /** @var User $user */
         $user = Auth::user();
-        $teamId = $user->current_team_id ?? 0;
 
-        // Scope by model type as well — different resources may reuse the same widget slug.
-        $modelType = $this->model ? $this->model->getType() : '';
-
-        return md5($teamId.$modelType.$this->widget['slug'].$this->start.$this->end);
+        // An owner's scope or a resource's index query can differ within a team.
+        return 'aura.widget.'.md5(json_encode([
+            $user?->getAuthIdentifier(),
+            $user->current_team_id ?? null,
+            $this->model?->getType(),
+            static::class,
+            $this->widget['slug'] ?? null,
+            $this->widget['method'] ?? null,
+            $this->widget['column'] ?? null,
+            $this->widget['queryScope'] ?? null,
+            $this->start,
+            $this->end,
+        ], JSON_THROW_ON_ERROR));
     }
 
     /**
