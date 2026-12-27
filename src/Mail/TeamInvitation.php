@@ -3,7 +3,6 @@
 namespace Aura\Base\Mail;
 
 use Aura\Base\Resources\TeamInvitation as TeamInvitationResource;
-use Aura\Base\Resources\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
@@ -40,7 +39,8 @@ class TeamInvitation extends Mailable
                 'team' => $this->invitation->team,
                 'teamInvitation' => $this->invitation,
             ]),
-            'userExists' => User::withoutGlobalScopes()->where('email', $this->invitation->email)->exists(),
+            'userExists' => app(config('aura.resources.user'))->newQueryWithoutScopes()
+                ->whereEmailMatches($this->invitation->email)->exists(),
             'acceptUrl' => URL::temporarySignedRoute('aura.team-invitations.accept', $this->expiresAt(), ['invitation' => $this->invitation]),
         ])
             ->subject(__('You have been invited to join the :team team!', ['team' => $this->invitation->team->name]));

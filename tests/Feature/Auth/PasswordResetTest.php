@@ -71,17 +71,17 @@ describe('Password Reset Screen', function () {
 });
 
 describe('Password Reset', function () {
-    test('password can be reset with valid token', function () {
+    test('password can be reset with a valid token across email casings', function () {
         Notification::fake();
 
-        $user = User::factory()->create();
+        $user = User::factory()->create(['email' => 'Alex@Example.com']);
 
-        $this->post(route('aura.password.email'), ['email' => $user->email]);
+        $this->post(route('aura.password.email'), ['email' => 'alex@example.com']);
 
-        Notification::assertSentTo($user, ResetPassword::class, function ($notification) use ($user) {
+        Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
             $this->post(route('aura.password.store'), [
                 'token' => $notification->token,
-                'email' => $user->email,
+                'email' => 'ALEX@example.com',
                 'password' => 'new-password',
                 'password_confirmation' => 'new-password',
             ])

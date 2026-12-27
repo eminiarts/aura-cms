@@ -2,7 +2,6 @@
 
 namespace Aura\Base\Http\Controllers;
 
-use Aura\Base\Resources\Team;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -10,12 +9,13 @@ class SwitchTeamController extends Controller
 {
     /**
      * Update the authenticated user's current team.
-     *
-     * @return RedirectResponse
      */
-    public function update(Request $request)
+    public function update(Request $request): RedirectResponse
     {
-        $team = app(config('aura.resources.team'))::findOrFail($request->team_id);
+        abort_unless(config('aura.teams'), 404);
+
+        $validated = $request->validate(['team_id' => ['required', 'integer']]);
+        $team = app(config('aura.resources.team'))::findOrFail($validated['team_id']);
 
         if (! $request->user()->switchTeam($team)) {
             abort(403);

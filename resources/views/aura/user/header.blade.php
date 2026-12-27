@@ -37,7 +37,8 @@
          toolbar's actions menu (aura/user/actions-menu), so the page shows one "more" button. Without that
          menu (no bulk actions, no records yet) the title row keeps a "more" menu of its own after New user. --}}
     @php
-        $canInvite = config('aura.auth.user_invitations');
+        $canInvite = \Aura\Base\Livewire\InviteUser::canInvite();
+        $canCreate = $this->settings['create'] && auth()->user()->can('create', $this->model);
         // The toolbar has a phone "more" menu when it renders the actions menu or, without bulk actions, the
         // Columns menu (components/table/settings, phoneMenu 'more'); both lead with aura/user/actions-menu.
         $inviteInActionsMenu = ! ($collectionIsEmpty ?? false) && (
@@ -58,51 +59,53 @@
             </div>
         @endif
 
-        @if ($this->settings['create_in_modal'])
-            <a href="#" @class(['flex-1 block sm:flex-none' => ! $isRelationTable]) wire:click.prevent="$dispatch('openModal', 'resource.create-modal', {{ json_encode(['type' => $this->model->getType(), 'params' => [
-            'for' => $this->parent->getType(), 'id' => $this->parent->id
-            ]]) }})">
-                @if ($isRelationTable)
-                    <x-aura::button.border size="sm">
-                        <x-slot:icon>
-                            <x-aura::icon icon="plus" />
-                        </x-slot>
-                        <span>{{ $createLabel }}</span>
-                    </x-aura::button.border>
-                @else
-                    <div class="sm:hidden">
-                        <x-aura::table.create-button :label="$createLabel" />
-                    </div>
-                    <div class="hidden sm:block">
-                        <x-aura::button>
+        @if ($canCreate)
+            @if ($this->settings['create_in_modal'])
+                <a href="#" @class(['flex-1 block sm:flex-none' => ! $isRelationTable]) wire:click.prevent="$dispatch('openModal', 'resource.create-modal', {{ json_encode(['type' => $this->model->getType(), 'params' => [
+                'for' => $this->parent->getType(), 'id' => $this->parent->id
+                ]]) }})">
+                    @if ($isRelationTable)
+                        <x-aura::button.border size="sm">
                             <x-slot:icon>
                                 <x-aura::icon icon="plus" />
                             </x-slot>
                             <span>{{ $createLabel }}</span>
-                        </x-aura::button>
-                    </div>
-                @endif
-            </a>
-        @elseif ($isRelationTable)
-            <x-aura::button.border size="sm" href="{{ $this->createLink }}">
-                <x-slot:icon>
-                    <x-aura::icon icon="plus" />
-                </x-slot>
-                <span>{{ $createLabel }}</span>
-            </x-aura::button.border>
-        @else
-            {{-- Phones: the fitting create button (full label or "New"); from sm there is room for the full label. --}}
-            <div class="flex-1 sm:hidden">
-                <x-aura::table.create-button :href="$this->createLink" :label="$createLabel" />
-            </div>
-            <div class="hidden shrink-0 sm:block">
-                <x-aura::button :href="$this->createLink">
+                        </x-aura::button.border>
+                    @else
+                        <div class="sm:hidden">
+                            <x-aura::table.create-button :label="$createLabel" />
+                        </div>
+                        <div class="hidden sm:block">
+                            <x-aura::button>
+                                <x-slot:icon>
+                                    <x-aura::icon icon="plus" />
+                                </x-slot>
+                                <span>{{ $createLabel }}</span>
+                            </x-aura::button>
+                        </div>
+                    @endif
+                </a>
+            @elseif ($isRelationTable)
+                <x-aura::button.border size="sm" href="{{ $this->createLink }}">
                     <x-slot:icon>
                         <x-aura::icon icon="plus" />
                     </x-slot>
                     <span>{{ $createLabel }}</span>
-                </x-aura::button>
-            </div>
+                </x-aura::button.border>
+            @else
+                {{-- Phones: the fitting create button (full label or "New"); from sm there is room for the full label. --}}
+                <div class="flex-1 sm:hidden">
+                    <x-aura::table.create-button :href="$this->createLink" :label="$createLabel" />
+                </div>
+                <div class="hidden shrink-0 sm:block">
+                    <x-aura::button :href="$this->createLink">
+                        <x-slot:icon>
+                            <x-aura::icon icon="plus" />
+                        </x-slot>
+                        <span>{{ $createLabel }}</span>
+                    </x-aura::button>
+                </div>
+            @endif
         @endif
 
         @if ($canInvite && ! $isRelationTable && ! $inviteInActionsMenu)

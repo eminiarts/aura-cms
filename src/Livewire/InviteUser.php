@@ -11,15 +11,13 @@ use Aura\Base\Rules\CaseInsensitiveUniqueEmail;
 use Aura\Base\Traits\InputFields;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
-use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 class InviteUser extends Component
 {
-    use AuthorizesRequests;
     use InputFields;
 
     public $form = [
@@ -28,6 +26,22 @@ class InviteUser extends Component
             'role' => '',
         ],
     ];
+
+    public static function canInvite(): bool
+    {
+        if (! config('aura.auth.user_invitations')) {
+            return false;
+        }
+
+        if (! config('aura.teams')) {
+            return Gate::allows('create', app(config('aura.resources.user')));
+        }
+
+        $actor = auth()->user();
+        $team = $actor instanceof User ? $actor->currentTeam : null;
+
+        return $team && Gate::allows('invite-users', $team);
+    }
 
     public static function getFields(): array
     {
@@ -80,100 +94,53 @@ class InviteUser extends Component
     {
         $this->authorizeInvitation();
 
+        $emailRules = ['bail', 'required', 'string', 'email', 'max:255'];
+
         if (! config('aura.teams')) {
-            return [
-                'form.fields.email' => [
-                    'bail', 'required', 'string', 'email', 'max:255', new CaseInsensitiveUniqueEmail,
-                    function (string $attribute, string $value, Closure $fail): void {
-                        if (UserInvitation::whereHas('meta', fn (Builder $query) => $query
-                            ->where('key', 'email')
-                            ->whereRaw('lower(value) = ?', [mb_strtolower($value)]))
-                            ->where('created_at', '>=', now()->subDays((int) config('aura.auth.invitation_expiry', 7)))
-                            ->exists()) {
-                            $fail(__('User already invited.'));
-                        }
-                    },
-                ],
-                'form.fields.role' => ['required', Rule::in(static::availableRoles()->pluck('id')->all())],
-            ];
+            $emailRules[] = new CaseInsensitiveUniqueEmail;
         }
 
-        $rules = Arr::dot([
-            'form.fields' => $this->validationRules(),
-
-        ]);
-
-        $rules['form.fields.email'] = [
-            'required', 'email',
-            function ($attribute, $value, $fail) {
+        $emailRules[] = function (string $attribute, string $value, Closure $fail): void {
+            if (config('aura.teams')) {
                 $team = auth()->user()->currentTeam;
 
-                if (! $team) {
-                    $fail('Teams are disabled.');
+                if ($team->users()->whereEmailMatches($value)->exists()) {
+                    $fail(__('User already exists.'));
 
                     return;
                 }
 
-                if ($team->users()->where('email', $value)->exists()) {
-                    $fail('User already exists.');
-                }
+                $pending = $team->teamInvitations();
+            } else {
+                // Only team invitations can be resent or revoked after expiry.
+                $pending = UserInvitation::where('created_at', '>=', now()->subDays((int) config('aura.auth.invitation_expiry', 7)));
+            }
 
-                if ($team->teamInvitations()->whereMeta('email', $value)->exists()) {
-                    $fail('User already invited.');
-                }
-            },
+            if ($pending->whereHas('meta', fn (Builder $query) => $query
+                ->where('key', 'email')
+                ->whereRaw('lower(value) = ?', [mb_strtolower($value)]))->exists()) {
+                $fail(__('User already invited.'));
+            }
+        };
+
+        return [
+            'form.fields.email' => $emailRules,
+            'form.fields.role' => ['bail', 'required', 'integer', Rule::in(static::availableRoles()->pluck('id')->all())],
         ];
-
-        // `required` alone accepts any role id the client sends, including a
-        // role owned by another team or one carrying super_admin. Resolve the
-        // submitted id against the same shadow-resolved catalog the select
-        // offers, and mirror the Roles field's escalation guard on top.
-        $rules['form.fields.role'] = [
-            'required',
-            function ($attribute, $value, $fail) {
-                $role = Role::shadowResolvedForCurrentTeam()->whereKey($value)->first();
-
-                if (! $role) {
-                    $fail(__('The selected role is invalid.'));
-
-                    return;
-                }
-
-                if ($role->super_admin && ! $this->actorMayGrantSuperAdmin()) {
-                    $fail(__('You are not allowed to invite a super admin.'));
-                }
-            },
-        ];
-
-        return $rules;
     }
 
     public function save(): void
     {
         $this->authorizeInvitation();
 
-        $this->validate();
+        $fields = $this->validate()['form']['fields'];
 
-        if (! config('aura.teams')) {
-            $invitation = UserInvitation::create([
-                'email' => $this->form['fields']['email'],
-                'role' => $this->form['fields']['role'],
-            ]);
-
-            Mail::to($invitation->email)->send(new UserInvitationMail($invitation));
+        if (config('aura.teams')) {
+            $invitation = auth()->user()->currentTeam->teamInvitations()->create($fields);
+            Mail::to($invitation->email)->send(new TeamInvitation($invitation));
         } else {
-            $team = auth()->user()->currentTeam;
-
-            abort_unless($team, 404);
-
-            $this->authorize('invite-users', $team);
-
-            $invitation = $team->teamInvitations()->create([
-                'email' => $email = $this->form['fields']['email'],
-                'role' => $this->form['fields']['role'],
-            ]);
-
-            Mail::to($email)->send(new TeamInvitation($invitation));
+            $invitation = UserInvitation::create($fields);
+            Mail::to($invitation->email)->send(new UserInvitationMail($invitation));
         }
 
         $this->notify('Invitation sent successfully.');
@@ -182,54 +149,25 @@ class InviteUser extends Component
         $this->dispatch('refreshTable');
     }
 
-    /**
-     * Whether the inviter may hand out a super_admin role — a Super Admin of
-     * the current team, or a Global Admin. Mirrors Roles::saved()'s guard so
-     * an invitation cannot become the cheaper escalation path.
-     */
-    protected function actorMayGrantSuperAdmin(): bool
-    {
-        $actor = auth()->user();
-
-        if (! $actor) {
-            return false;
-        }
-
-        // The authenticated guard may hand back a bare Authenticatable; the
-        // super_admin question is only answerable on the Aura User model.
-        if (! $actor instanceof User) {
-            $actor = User::withoutGlobalScopes()->find($actor->getAuthIdentifier());
-        }
-
-        if (! $actor instanceof User) {
-            return false;
-        }
-
-        return $actor->isSuperAdmin() || $actor->isAuraGlobalAdmin();
-    }
-
     protected function authorizeInvitation(): void
     {
         abort_unless(config('aura.auth.user_invitations'), 404);
-
-        if (! config('aura.teams')) {
-            $this->authorize('create', app(config('aura.resources.user')));
-        }
+        abort_unless(static::canInvite(), 403);
     }
 
     protected static function availableRoles(): Builder
     {
-        if (config('aura.teams')) {
-            return Role::shadowResolvedForCurrentTeam();
+        $actor = auth()->user();
+
+        if ($actor && ! $actor instanceof User) {
+            $actor = app(config('aura.resources.user'))->find($actor->getAuthIdentifier());
         }
 
-        $user = auth()->user();
+        // The picker and submitted role must use the same shadow-resolved catalog.
+        $canGrantAdmin = $actor?->isSuperAdmin() || (config('aura.teams') && $actor?->isAuraGlobalAdmin());
 
-        if ($user && ! $user instanceof User) {
-            $user = app(config('aura.resources.user'))->find($user->getAuthIdentifier());
-        }
-
-        return Role::query()->when(! $user?->isSuperAdmin(), fn (Builder $query) => $query->where('super_admin', false));
+        return Role::shadowResolvedForCurrentTeam()
+            ->when(! $canGrantAdmin, fn (Builder $query) => $query->where('super_admin', false));
     }
 
     protected function validationAttributes(): array

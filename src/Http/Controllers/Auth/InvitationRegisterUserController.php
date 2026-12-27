@@ -18,15 +18,9 @@ use Illuminate\View\View;
 
 class InvitationRegisterUserController extends Controller
 {
-    /**
-     * Display the registration view.
-     *
-     * @return View
-     */
-    public function create(Request $request, Team $team, TeamInvitation $teamInvitation)
+    public function create(Request $request, Team $team, TeamInvitation $teamInvitation): View
     {
-        // If team registration is disabled, we show a 404 page.
-        abort_if(! config('aura.auth.user_invitations'), 404);
+        abort_unless(config('aura.auth.user_invitations') && $teamInvitation->team_id == $team->id, 404);
 
         // An email that already has an account must accept the invitation, not
         // register a second one — refuse the register form outright (the mail
@@ -39,14 +33,8 @@ class InvitationRegisterUserController extends Controller
         ]);
     }
 
-    /**
-     * Handle an incoming registration request.
-     *
-     * @return RedirectResponse
-     *
-     * @throws ValidationException
-     */
-    public function store(Request $request, Team $team, TeamInvitation $teamInvitation)
+    /** @throws ValidationException */
+    public function store(Request $request, Team $team, TeamInvitation $teamInvitation): RedirectResponse
     {
         abort_if(! config('aura.auth.user_invitations'), 404);
 
@@ -55,36 +43,23 @@ class InvitationRegisterUserController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        // The carried role must still exist and be assignable in the inviting team
-        // — its own Team Role or a shared Global Role (team_id = null) — mirroring
-        // the team-or-global rule TeamInvitationController::accept applies. A role
-        // deleted between invite and acceptance fails like the accept path (404)
-        // and, thanks to the transaction below, leaves no orphaned user behind.
-        $role = Role::withoutGlobalScopes()
-            ->whereKey($teamInvitation->role)
-            ->visibleToTeam($team->id)
-            ->first();
+        $user = DB::transaction(function () use ($request, $team, $teamInvitation): User {
+            $invitation = $team->teamInvitations()->lockForUpdate()->findOrFail($teamInvitation->id);
+            $role = Role::withoutGlobalScopes()->visibleToTeam($team->id)->findOrFail($invitation->role);
 
-        abort_unless($role, 404);
+            abort_if($this->emailAlreadyRegistered($invitation->email), 403);
 
-        // An email that already belongs to an account (any casing) must accept the
-        // invitation, not register a second account. Refuse rather than mint a
-        // case-variant duplicate.
-        abort_if($this->emailAlreadyRegistered($teamInvitation->email), 403);
-
-        // Create the user and consume the invitation atomically: a mid-flight
-        // failure (e.g. the Roles field refusing the assignment) rolls the insert
-        // back, so a refusal never leaves a half-provisioned, role-less account.
-        $user = DB::transaction(function () use ($request, $team, $teamInvitation, $role) {
-            $user = User::create([
+            $user = app(config('aura.resources.user'))::create([
                 'name' => $request->name,
-                'email' => $teamInvitation->email,
+                'email' => $invitation->email,
                 'password' => $request->password,
                 'current_team_id' => $team->id,
-                'fields' => ['roles' => [$role->id]],
             ]);
 
-            $teamInvitation->delete();
+            // Keep the signed invitation's original role ID, just as for an
+            // existing member. A later team override applies at permission check.
+            $user->roles()->attach($role->id, ['team_id' => $team->id]);
+            $invitation->delete();
 
             return $user;
         });
@@ -96,18 +71,14 @@ class InvitationRegisterUserController extends Controller
         return redirect(config('aura.auth.redirect'));
     }
 
-    /**
-     * Whether an account already exists for the given email, compared
-     * case-insensitively (consistent with the accept path's strcasecmp match).
-     */
     protected function emailAlreadyRegistered(?string $email): bool
     {
         if ($email === null || $email === '') {
             return false;
         }
 
-        return User::withoutGlobalScopes()
-            ->whereRaw('lower(email) = ?', [mb_strtolower($email)])
+        return app(config('aura.resources.user'))->newQueryWithoutScopes()
+            ->whereEmailMatches($email)
             ->exists();
     }
 }

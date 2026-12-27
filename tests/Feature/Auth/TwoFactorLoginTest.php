@@ -44,9 +44,10 @@ test('a confirmed two factor user is challenged after a valid password before au
     Event::fake([LoggedIn::class]);
 
     [$user] = createConfirmedTwoFactorUser();
+    $user->update(['email' => 'Alex@Example.com']);
 
     $this->post(route('login'), [
-        'email' => $user->email,
+        'email' => 'alex@example.com',
         'password' => 'password',
     ])
         ->assertRedirect('/two-factor-challenge')

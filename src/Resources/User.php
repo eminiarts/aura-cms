@@ -4,6 +4,7 @@ namespace Aura\Base\Resources;
 
 use Aura\Base\Database\Factories\UserFactory;
 use Aura\Base\Fields\Image;
+use Aura\Base\Models\Scopes\TeamScope;
 use Aura\Base\Resource;
 use Aura\Base\Rules\CaseInsensitiveUniqueEmail;
 use Aura\Base\Traits\ProfileFields;
@@ -13,6 +14,7 @@ use Illuminate\Auth\Passwords\CanResetPassword;
 use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Contracts\Auth\CanResetPassword as CanResetPasswordContract;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -234,9 +236,7 @@ class User extends Resource implements AuthenticatableContract, AuthorizableCont
 
     public function clearCachedOption($option)
     {
-        $option = 'user.'.$this->id.'.'.$option;
-
-        Cache::forget($option);
+        Cache::forget($this->optionCacheKey('user.'.$this->id.'.'.$option));
     }
 
     public static function clearCurrentTeamCache(string|int|null $userId): void
@@ -282,9 +282,8 @@ class User extends Resource implements AuthenticatableContract, AuthorizableCont
     {
         $option = 'user.'.$this->id.'.'.$option;
 
-        Option::whereName($option)->delete();
-
-        Cache::forget($option);
+        // The deleted hook also invalidates cached wildcard lookups.
+        Option::whereName($option)->get()->each->delete();
     }
 
     public function displayAvatar($value): mixed
@@ -547,59 +546,41 @@ class User extends Resource implements AuthenticatableContract, AuthorizableCont
 
     public function getOption($option)
     {
-        $option = 'user.'.$this->id.'.'.$option;
-
-        // If there is a * at the end of the option name, it means that it is a wildcard
-        // and we need to get all options that match the wildcard
-        if (substr($option, -1) == '*') {
-            $o = substr($option, 0, -1);
-
-            // Cache plain arrays (not Eloquent Collections) for serializable_classes=false.
-            $options = Cache::remember($option, now()->addHour(), function () use ($o) {
-                return Option::where('name', 'like', $o.'%')->get()
-                    ->mapWithKeys(function ($item) {
-                        return [str($item->name)->afterLast('.')->toString() => $item->value];
-                    })
-                    ->all();
-            });
-
-            return collect(is_array($options) ? $options : []);
+        if (! str_ends_with($option, '*')) {
+            return $this->cachedOptionValue($option);
         }
 
-        // Cache the option value only — never the Option model instance.
-        return Cache::remember($option, now()->addHour(), function () use ($option) {
-            return Option::whereName($option)->value('value');
+        $name = 'user.'.$this->id.'.'.$option;
+        $cacheKey = $this->optionCacheKey($name);
+
+        // Cache plain arrays for serializable_classes=false.
+        $options = Cache::remember($cacheKey, now()->addHour(), function () use ($name) {
+            return Option::where('name', 'like', substr($name, 0, -1).'%')->get()
+                ->mapWithKeys(fn (Option $item) => [Str::afterLast($item->name, '.') => $item->value])
+                ->all();
         });
+
+        return collect(is_array($options) ? $options : []);
     }
 
     public function getOptionBookmarks()
     {
-        return Cache::remember('user.'.$this->id.'.bookmarks', now()->addHour(), function () {
-            return Option::whereName('user.'.$this->id.'.bookmarks')->value('value') ?? [];
-        }) ?? [];
+        return $this->cachedOptionValue('bookmarks', []);
     }
 
     public function getOptionColumns($slug)
     {
-        return Cache::remember('user.'.$this->id.'.columns.'.$slug, now()->addHour(), function () use ($slug) {
-            return Option::whereName('user.'.$this->id.'.columns.'.$slug)->value('value') ?? [];
-        }) ?? [];
+        return $this->cachedOptionValue('columns.'.$slug, []);
     }
 
     public function getOptionSidebar()
     {
-        return Cache::remember('user.'.$this->id.'.sidebar', now()->addHour(), function () {
-            return Option::whereName('user.'.$this->id.'.sidebar')->value('value') ?? [];
-        }) ?? [];
+        return $this->cachedOptionValue('sidebar', []);
     }
 
     public function getOptionSidebarToggled()
     {
-        $value = Cache::remember('user.'.$this->id.'.sidebarToggled', now()->addHour(), function () {
-            return Option::whereName('user.'.$this->id.'.sidebarToggled')->value('value');
-        });
-
-        return $value ?? true;
+        return $this->cachedOptionValue('sidebarToggled') ?? true;
     }
 
     // public function getRolesField()
@@ -899,6 +880,23 @@ class User extends Resource implements AuthenticatableContract, AuthorizableCont
         return parent::refresh();
     }
 
+    public static function resolveAuthEmail(string $email): string
+    {
+        $users = static::withoutGlobalScope(TeamScope::class);
+
+        // Use the email index first, including on case-insensitive collations.
+        $stored = (clone $users)->where('email', $email)->value('email');
+        if ($stored !== null) {
+            return $stored;
+        }
+
+        $matches = $users->whereEmailMatches($email)->limit(2)->pluck('email');
+
+        // Legacy accounts can differ only in casing. In that case the provider
+        // must match the submitted address exactly, never an arbitrary first row.
+        return $matches->count() === 1 ? $matches->first() : $email;
+    }
+
     public function resource()
     {
         // Return \Aura\Base\Resources\User for this user
@@ -929,6 +927,11 @@ class User extends Resource implements AuthenticatableContract, AuthorizableCont
             // ->using(TeamUser::class)
             // ->withPivot('team_id')
             ->withTimestamps();
+    }
+
+    public function scopeWhereEmailMatches(Builder $query, string $email): Builder
+    {
+        return $query->whereRaw('lower(email) = ?', [Str::lower($email)]);
     }
 
     /**
@@ -991,9 +994,6 @@ class User extends Resource implements AuthenticatableContract, AuthorizableCont
                 'name' => $option,
             ], ['value' => $value]);
         }
-
-        // Clear the cache
-        Cache::forget($option);
     }
 
     public function widgets()
@@ -1052,5 +1052,18 @@ class User extends Resource implements AuthenticatableContract, AuthorizableCont
         }
 
         return is_array($permissions) ? $permissions : [];
+    }
+
+    private function cachedOptionValue(string $option, ?array $default = null): array|bool|float|int|string|null
+    {
+        $name = 'user.'.$this->id.'.'.$option;
+        $cacheKey = $this->optionCacheKey($name);
+
+        return Cache::remember($cacheKey, now()->addHour(), fn () => Option::whereName($name)->value('value') ?? $default);
+    }
+
+    private function optionCacheKey(string $name): string
+    {
+        return Option::userCacheKey($name, $this->getAttributes()['current_team_id'] ?? null);
     }
 }

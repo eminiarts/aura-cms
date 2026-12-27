@@ -5,7 +5,6 @@ namespace Aura\Base\Http\Requests\Auth;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\LoginRateLimiter;
 
@@ -22,7 +21,7 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt(['email' => Str::lower($this->input('email')), 'password' => $this->input('password')], $this->boolean('remember'))) {
+        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             app(LoginRateLimiter::class)->increment($this);
 
             throw ValidationException::withMessages([
@@ -76,7 +75,7 @@ class LoginRequest extends FormRequest
     public function normalizeEmail(): void
     {
         $this->merge([
-            'email' => Str::lower($this->input('email')),
+            'email' => app(config('aura.resources.user'))::resolveAuthEmail($this->input('email')),
         ]);
     }
 

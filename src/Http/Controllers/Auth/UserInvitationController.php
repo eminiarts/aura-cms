@@ -23,7 +23,7 @@ class UserInvitationController extends Controller
         $this->ensureEnabled();
 
         abort_if(app(config('aura.resources.user'))->newQueryWithoutScopes()
-            ->whereRaw('lower(email) = ?', [mb_strtolower($invitation->email)])->exists(), 403);
+            ->whereEmailMatches($invitation->email)->exists(), 403);
 
         return view('aura::auth.user_invitation', ['team' => null, 'teamInvitation' => $invitation]);
     }

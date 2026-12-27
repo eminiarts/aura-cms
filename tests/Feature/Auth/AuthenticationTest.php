@@ -55,6 +55,44 @@ describe('Login Screen', function () {
 });
 
 describe('Authentication', function () {
+    test('a mixed-case registration can sign back in with another casing', function () {
+        $this->post(route('aura.register'), [
+            'name' => 'Alex',
+            'team' => 'Studio',
+            'email' => 'Alex@Example.com',
+            'password' => 'strong-password',
+            'password_confirmation' => 'strong-password',
+        ])->assertSessionHasNoErrors();
+
+        $user = auth()->user();
+        expect($user->email)->toBe('Alex@Example.com');
+        $this->post(route('aura.logout'));
+
+        $this->post(route('login'), [
+            'email' => 'alex@example.COM',
+            'password' => 'strong-password',
+        ])->assertRedirect(config('aura.auth.redirect'));
+
+        expect(auth()->id())->toBe($user->id);
+    });
+
+    test('legacy accounts that differ only in email case require an exact match', function () {
+        User::factory()->create(['email' => 'alex@example.com']);
+        $user = User::factory()->create(['email' => 'Alex@example.com']);
+
+        $this->post(route('login'), [
+            'email' => 'ALEX@example.com',
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $this->post(route('login'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect(config('aura.auth.redirect'));
+        expect(auth()->id())->toBe($user->id);
+    });
+
     test('user can authenticate with valid credentials', function () {
         $user = User::factory()->create();
 

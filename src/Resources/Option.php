@@ -148,6 +148,12 @@ class Option extends Resource
         );
     }
 
+    public static function userCacheKey(string $name, int|string|null $teamId): string
+    {
+        // User option names repeat across teams. Only the row carries team_id.
+        return config('aura.teams') ? ($teamId ?? 'none').'.'.$name : $name;
+    }
+
     /**
      * The "booted" method of the model.
      *
@@ -185,13 +191,14 @@ class Option extends Resource
      */
     protected function forgetCachedValue(): void
     {
-        // On rename, the readers still hold the old name's entries.
-        foreach (array_filter(array_unique([(string) $this->getAttribute('name'), (string) $this->getOriginal('name')])) as $name) {
-            $this->forgetCachedValueFor($name);
+        $this->forgetCachedValueFor((string) $this->getAttribute('name'), $this->getAttributes()['team_id'] ?? null);
+
+        if ($this->getRawOriginal('name') && $this->isDirty(['name', 'team_id'])) {
+            $this->forgetCachedValueFor($this->getRawOriginal('name'), $this->getRawOriginal('team_id'));
         }
     }
 
-    private function forgetCachedValueFor(string $name): void
+    private function forgetCachedValueFor(string $name, int|string|null $teamId): void
     {
         Cache::forget($name);
         Cache::forget('aura.'.$name);
@@ -199,6 +206,11 @@ class Option extends Resource
         // Aura::getOption() caches team options as "{teamId}.aura.{key}".
         if (preg_match('/^team\.(\d+)\.(.+)$/', $name, $matches)) {
             Cache::forget($matches[1].'.aura.'.$matches[2]);
+        }
+
+        if (config('aura.teams') && str_starts_with($name, 'user.')) {
+            $name = static::userCacheKey($name, $teamId);
+            Cache::forget($name);
         }
 
         // Wildcard lookups (e.g. "user.1.columns.*") cache under their prefix.

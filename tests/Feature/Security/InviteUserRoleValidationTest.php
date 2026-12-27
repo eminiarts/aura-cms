@@ -31,7 +31,7 @@ function delegatedInviter(): User
         'name' => 'Inviter',
         'slug' => 'inviter-'.uniqid(),
         'super_admin' => false,
-        'permissions' => ['invite-users' => true, 'viewAny-user' => true, 'view-user' => true],
+        'permissions' => ['invite-users-team' => true, 'viewAny-user' => true, 'view-user' => true],
         'team_id' => $team->id,
     ]);
 
@@ -55,7 +55,11 @@ test('a non super admin inviter cannot invite with a super admin role', function
         'team_id' => $inviter->current_team_id,
     ]);
 
+    $this->get(route('aura.user.index'))->assertOk()->assertSee('Invite user')->assertDontSee('New user');
+
     livewire(InviteUser::class)
+        ->assertSee('Inviter')
+        ->assertDontSee('Team Admin')
         ->set('form.fields.email', 'escalate@example.com')
         ->set('form.fields.role', $superAdminRole->id)
         ->call('save')

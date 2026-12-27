@@ -100,6 +100,44 @@ it('revokes a pending team invitation', function () {
     expect(TeamInvitation::withoutGlobalScopes()->whereKey($invitation->id)->exists())->toBeFalse();
 });
 
+it('requires the exact invited account when legacy addresses differ only in case', function () {
+    $team = $this->user->currentTeam;
+    $recipient = User::factory()->create(['email' => 'Alex@example.com', 'current_team_id' => null]);
+    $other = User::factory()->create(['email' => 'alex@example.com', 'current_team_id' => null]);
+    $invitation = $team->teamInvitations()->create([
+        'email' => $recipient->email,
+        'role' => Role::first()->id,
+    ]);
+    $url = URL::temporarySignedRoute('aura.team-invitations.accept', now()->addDay(), ['invitation' => $invitation]);
+
+    $this->actingAs($other)->get($url)->assertForbidden();
+    $this->actingAs($recipient)->get($url)->assertRedirect(route('aura.dashboard'));
+
+    expect($recipient->teams()->whereKey($team->id)->exists())->toBeTrue()
+        ->and($other->teams()->whereKey($team->id)->exists())->toBeFalse();
+});
+
+it('keeps revocation available while existing links and resends are disabled', function () {
+    Mail::fake();
+    $team = $this->user->currentTeam;
+    $recipient = User::factory()->create(['current_team_id' => null]);
+    $invitation = $team->teamInvitations()->create([
+        'email' => $recipient->email,
+        'role' => Role::first()->id,
+    ]);
+    $url = URL::temporarySignedRoute('aura.team-invitations.accept', now()->addDay(), ['invitation' => $invitation]);
+
+    config(['aura.auth.user_invitations' => false]);
+
+    $this->post(route('aura.team-invitations.resend', [$team, $invitation]))->assertNotFound();
+    Mail::assertNothingSent();
+
+    $this->actingAs($recipient)->get($url)->assertNotFound();
+    expect($recipient->teams()->whereKey($team->id)->exists())->toBeFalse();
+    $this->actingAs($this->user)->delete(route('aura.team-invitations.destroy', [$team, $invitation]))->assertRedirect();
+    expect(TeamInvitation::find($invitation->id))->toBeNull();
+});
+
 it('resends a pending team invitation', function () {
     Mail::fake();
 

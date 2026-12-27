@@ -3,10 +3,11 @@
 namespace Aura\Base\Http\Controllers\Auth;
 
 use Aura\Base\Mail\TeamInvitation as TeamInvitationMail;
+use Aura\Base\Models\Scopes\ScopedScope;
+use Aura\Base\Models\Scopes\TeamScope;
 use Aura\Base\Resources\Role;
 use Aura\Base\Resources\Team;
 use Aura\Base\Resources\TeamInvitation;
-use Aura\Base\Resources\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -20,18 +21,18 @@ class TeamInvitationController extends Controller
      */
     public function accept(Request $request, string|int $invitation): RedirectResponse
     {
-        abort_unless(config('aura.teams'), 404);
+        abort_unless(config('aura.teams') && config('aura.auth.user_invitations'), 404);
 
-        $invitation = TeamInvitation::withoutGlobalScopes()->findOrFail($invitation);
-        $team = Team::withoutGlobalScopes()->findOrFail($invitation->team_id);
+        $invitation = TeamInvitation::withoutGlobalScopes([TeamScope::class, ScopedScope::class])->findOrFail($invitation);
+        $team = Team::withoutGlobalScopes([TeamScope::class, ScopedScope::class])->findOrFail($invitation->team_id);
         $userId = $request->user()->getAuthIdentifier();
 
         abort_unless(is_int($userId) || is_string($userId), 403);
 
-        $user = User::withoutGlobalScopes()->whereKey($userId)->firstOrFail();
+        $user = app(config('aura.resources.user'))->newQueryWithoutScopes()->whereKey($userId)->firstOrFail();
         $userEmail = $user->getAttribute('email');
 
-        abort_unless(is_string($userEmail) && strcasecmp($userEmail, $invitation->email) === 0, 403);
+        abort_unless(is_string($userEmail) && $userEmail === $user::resolveAuthEmail($invitation->email), 403);
 
         if (! $user->teams()->whereKey($team->id)->exists()) {
             // The invitation may carry a Team Role owned by this team or a shared
@@ -76,7 +77,7 @@ class TeamInvitationController extends Controller
      */
     public function resend(Request $request, Team $team, string|int $invitation): RedirectResponse
     {
-        abort_unless(config('aura.teams'), 404);
+        abort_unless(config('aura.teams') && config('aura.auth.user_invitations'), 404);
 
         $invitation = $this->invitationForTeam($team, $invitation);
 
@@ -87,7 +88,7 @@ class TeamInvitationController extends Controller
 
     protected function invitationForTeam(Team $team, string|int $invitation): TeamInvitation
     {
-        return TeamInvitation::withoutGlobalScopes()
+        return TeamInvitation::withoutGlobalScopes([TeamScope::class, ScopedScope::class])
             ->whereKey($invitation)
             ->where('team_id', $team->id)
             ->firstOrFail();

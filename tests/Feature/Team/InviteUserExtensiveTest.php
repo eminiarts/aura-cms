@@ -79,16 +79,11 @@ describe('Invitation Email', function () {
         expect($rendered->viewData['userExists'])->toBeFalse();
     });
 
-    it('email shows accept URL for existing users', function () {
+    it('sends an acceptance link to an existing account regardless of email casing', function () {
         $team = $this->user->currentTeam;
         $role = Role::first();
 
-        // Create a user with a role in the team so TeamScope finds them
-        $existingUser = User::factory()->create([
-            'email' => 'existing@example.com',
-            'current_team_id' => $team->id,
-        ]);
-        $existingUser->roles()->syncWithPivotValues([$role->id], ['team_id' => $team->id]);
+        User::factory()->create(['email' => 'Existing@Example.com', 'current_team_id' => null]);
 
         $invitation = TeamInvitation::create([
             'team_id' => $team->id,
@@ -96,11 +91,9 @@ describe('Invitation Email', function () {
             'role' => $role->id,
         ]);
 
-        $mail = new TeamInvitationMail($invitation);
-        $rendered = $mail->build();
-
-        expect($rendered->viewData['userExists'])->toBeTrue();
-        expect($rendered->viewData['acceptUrl'])->toContain('team-invitations');
+        (new TeamInvitationMail($invitation))
+            ->assertSeeInHtml('/team-invitations/'.$invitation->id)
+            ->assertDontSeeInHtml('/register/');
     });
 
     it('email has correct subject line', function () {
@@ -124,12 +117,13 @@ describe('Invitation Email', function () {
 // ─── Duplicate Prevention ────────────────────────────────────────────────────
 
 describe('Duplicate Invitation Prevention', function () {
-    it('prevents inviting the same email twice to the same team', function () {
+    it('prevents inviting the same email twice to the same team regardless of casing', function () {
+        Mail::fake();
         $role = Role::first();
 
         // First invitation succeeds
         Livewire::test(InviteUser::class)
-            ->set('form.fields.email', 'duplicate@example.com')
+            ->set('form.fields.email', 'Duplicate@Example.com')
             ->set('form.fields.role', $role->id)
             ->call('save')
             ->assertHasNoErrors();
@@ -142,6 +136,7 @@ describe('Duplicate Invitation Prevention', function () {
             ->assertHasErrors(['form.fields.email']);
 
         expect(TeamInvitation::count())->toBe(1);
+        Mail::assertSent(TeamInvitationMail::class, 1);
     });
 
     it('prevents inviting a user who is already a team member', function () {
@@ -150,7 +145,7 @@ describe('Duplicate Invitation Prevention', function () {
 
         // The super admin user is already a member
         Livewire::test(InviteUser::class)
-            ->set('form.fields.email', $this->user->email)
+            ->set('form.fields.email', strtoupper($this->user->email))
             ->set('form.fields.role', $role->id)
             ->call('save')
             ->assertHasErrors(['form.fields.email']);
@@ -214,6 +209,9 @@ describe('Invitation Authorization', function () {
 
     it('regular user without invite permission cannot invite', function () {
         $team = $this->user->currentTeam;
+        $openForm = Livewire::test(InviteUser::class)
+            ->set('form.fields.email', 'unauthorized-invite@example.com')
+            ->set('form.fields.role', Role::first()->id);
 
         // Create a regular user with a non-admin role
         $regularRole = Role::create([
@@ -221,7 +219,7 @@ describe('Invitation Authorization', function () {
             'slug' => 'regular',
             'team_id' => $team->id,
             'super_admin' => false,
-            'permissions' => [],
+            'permissions' => ['viewAny-user' => true, 'view-user' => true, 'viewAny-teaminvitation' => true],
         ]);
 
         $regularUser = User::factory()->create([
@@ -234,11 +232,11 @@ describe('Invitation Authorization', function () {
 
         Mail::fake();
 
-        Livewire::test(InviteUser::class)
-            ->set('form.fields.email', 'unauthorized-invite@example.com')
-            ->set('form.fields.role', $regularRole->id)
-            ->call('save')
-            ->assertForbidden();
+        Livewire::test(InviteUser::class)->assertForbidden();
+        $openForm->call('save')->assertForbidden();
+
+        $this->get(route('aura.user.index'))->assertOk()->assertDontSee('Invite user')->assertDontSee('New user');
+        $this->get(route('aura.teaminvitation.index'))->assertOk()->assertDontSee('Invite user')->assertDontSee('Invite a user by email.');
 
         Mail::assertNothingSent();
         expect(TeamInvitation::count())->toBe(0);
@@ -707,6 +705,18 @@ describe('Role Assignment via Invitation', function () {
 // ─── Livewire Component ─────────────────────────────────────────────────────
 
 describe('InviteUser Livewire Component', function () {
+    it('rejects non-scalar invitation fields without sending mail', function () {
+        Mail::fake();
+
+        Livewire::test(InviteUser::class)
+            ->set('form.fields.email', ['one@example.com'])
+            ->set('form.fields.role', [Role::first()->id])
+            ->call('save')
+            ->assertHasErrors(['form.fields.email', 'form.fields.role']);
+
+        Mail::assertNothingSent();
+    });
+
     it('validates email format', function () {
         $role = Role::first();
 

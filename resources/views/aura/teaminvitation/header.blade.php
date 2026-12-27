@@ -26,7 +26,7 @@
         @endif
     @endif
 
-    @if ($this->settings['create'] && config('aura.auth.user_invitations') && ! ($emptyPage ?? false))
+    @if ($this->settings['create'] && \Aura\Base\Livewire\InviteUser::canInvite() && ! ($emptyPage ?? false))
         @if ($isRelationTable)
             <x-aura::button.border size="sm" wire:click.prevent="$dispatch('openModal', { component: 'aura::invite-user'})">
                 <x-slot:icon>

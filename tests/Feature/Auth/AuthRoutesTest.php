@@ -37,6 +37,23 @@ describe('Registration Routes', function () {
 });
 
 describe('Login Routes', function () {
+    test('local login requires the shortcut to be enabled on a local test host', function () {
+        $user = User::factory()->create();
+        $url = 'http://aura.test/login-as/'.$user->id;
+
+        $this->get($url)->assertNotFound();
+        $this->app['env'] = 'local';
+        $this->get('http://localhost/login-as/'.$user->id)->assertNotFound();
+
+        config(['aura.auth.local_login' => false]);
+        $this->get($url)->assertNotFound();
+        $this->assertGuest();
+
+        config(['aura.auth.local_login' => true]);
+        $this->get($url)->assertRedirect(route('aura.dashboard'));
+        $this->assertAuthenticatedAs($user);
+    });
+
     test('login page renders successfully', function () {
         $this->get(route('login'))
             ->assertSuccessful();

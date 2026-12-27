@@ -54,7 +54,7 @@ Route::middleware('guest')->group(function () {
         Route::get('/login-as/{id}', function ($id) {
             // Keep this condition in sync with the "Local / Admin" button guard in
             // resources/views/auth/login.blade.php.
-            if (! app()->environment('local') || ! Str::endsWith(request()->getHost(), '.test')) {
+            if (! config('aura.auth.local_login', true) || ! app()->environment('local') || ! Str::endsWith(request()->getHost(), '.test')) {
                 abort(404);
             }
 

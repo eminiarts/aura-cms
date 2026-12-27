@@ -88,6 +88,36 @@ it('lets a new user register through an invitation carrying a global role id', f
     expect(TeamInvitation::withoutGlobalScopes()->whereKey($invitation->id)->exists())->toBeFalse();
 });
 
+it('honors a team role added after a global role invitation was sent', function () {
+    $team = $this->user->currentTeam;
+    $global = Role::firstOrCreateCatalogRole('user');
+    $invitation = $team->teamInvitations()->create([
+        'email' => 'reader@example.com',
+        'role' => $global->id,
+    ]);
+    $url = URL::temporarySignedRoute('aura.invitation.register', now()->addDay(), [$team, $invitation]);
+
+    $shadow = Role::create([
+        'name' => 'Team Reader',
+        'slug' => $global->slug,
+        'team_id' => $team->id,
+        'permissions' => ['view-post' => true],
+    ]);
+
+    auth()->logout();
+    $this->post($url, [
+        'name' => 'Reader',
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ])->assertRedirect(config('aura.auth.redirect'));
+
+    $user = auth()->user();
+    expect($user->hasPermission('view-post'))->toBeTrue();
+    $shadow->delete();
+    expect($user->hasPermission('view-post'))->toBeFalse()
+        ->and($user->hasRole('user'))->toBeTrue();
+});
+
 it('lets an existing user accept an invitation carrying a team Shadow role id', function () {
     $team = $this->user->currentTeam;
 

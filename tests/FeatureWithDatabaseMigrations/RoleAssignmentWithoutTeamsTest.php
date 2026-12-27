@@ -42,11 +42,13 @@ it('has no team_id column on the pivot in Teams-off mode', function () {
 });
 
 it('returns 404 for the team-invitation accept route in Teams-off mode', function () {
-    // Invitations are teams-only; the accept controller aborts 404 when teams are
-    // off, even for an otherwise validly signed link.
     $url = URL::signedRoute('aura.team-invitations.accept', ['invitation' => 1]);
 
     $this->actingAs($this->user)->get($url)->assertNotFound();
+});
+
+it('does not offer team switching without a teams table', function () {
+    $this->put(route('aura.current-team.update'), ['team_id' => 1])->assertNotFound();
 });
 
 it('assigns a global catalog role to a user through the user form (teams-off)', function () {
