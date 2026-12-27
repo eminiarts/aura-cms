@@ -22,15 +22,13 @@ class SavePost extends Component
 {
     public function save(): void
     {
-        // Persist the post.
-
+        // Persist the post, then confirm the save.
         $this->notify('Post saved.');
-        $this->notify('Could not save the post.', 'error');
     }
 }
 ```
 
-Pass the message as the first argument and an optional type as the second. The default type is `success`, which displays a check icon. Use `error` for a warning icon. Other values display a toast without a type-specific icon.
+The default type is `success`, which displays a check icon. Pass `error` as the second argument to show a warning icon, for example `$this->notify('Could not save the post.', 'error')`. Other values display a toast without a type-specific icon.
 
 The method dispatches the following Livewire event:
 
@@ -118,15 +116,13 @@ Aura does not include an action to mark a single notification as read. Marking a
 Dispatch an `openSlideOver` event with the target set to `notifications` to open the center:
 
 ```javascript
-$wire.dispatch('openSlideOver', {
+Livewire.dispatch('openSlideOver', {
     target: 'notifications',
     parameters: {},
 });
 ```
 
-The event requires the `target` key, not `component`.
-
-The current navigation template only shows a notifications button when the user has no current team. The button for users with a current team is commented out. Add a custom navigation button that dispatches this event if you need the center to be accessible in both cases.
+The default top bar shows a **Notifications** button in either team mode. If an application or plugin supplies content through `navigation_footer_actions`, it replaces that button on desktop. Provide the corresponding phone controls through `navigation_mobile_actions`. See [Hooks and events](/docs/hooks-events) for how to inject views.
 
 ### Database notification payload
 

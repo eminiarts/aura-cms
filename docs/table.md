@@ -11,7 +11,7 @@ Pass a resource instance to the table's `model` property. The built-in resource 
 ```blade
 <livewire:aura::table
     :model="$resource"
-    :settings="$resource->indexTableSettings()"
+    :settings="array_merge(['widgets' => true], $resource->indexTableSettings())"
 />
 ```
 
@@ -43,6 +43,7 @@ You can override the table's defaults through its `settings` property. Overrides
 | `selectable` | `true` | Render row-selection controls. |
 | `default_view` | `$model->defaultTableView()` | Initial view, normally `list`. |
 | `header` | `true` | Render the table header area. |
+| `widgets` | `false` | Show the resource widget row below the page header. Resource index pages enable this by default. |
 | `header_before` / `header_after` | `true` | Enable the corresponding header injection points. |
 | `table_before` / `table_after` | `true` | Enable the corresponding table injection points. |
 | `create` | `true` | Show the create button when the policy permits it. |
@@ -53,14 +54,14 @@ You can override the table's defaults through its `settings` property. Overrides
 | `create_in_modal` | `false` | Open create from the header in a modal. |
 | `view_in_modal` | `false` | Open view actions in the resource slide-over. |
 
-The view settings are merged separately:
+The `views` map controls the Blade views used by the table. For a valid, enabled board, the Kanban entry uses the custom view or the built-in board. Otherwise it is `false`.
 
 ```php
 'views' => [
     'table' => 'aura::components.table.index',
     'list' => $this->model->tableView(),
     'grid' => $this->model->tableGridView(),
-    'kanban' => $this->model->tableKanbanView(),
+    'kanban' => false, // Resolved from kanbanSettings() and tableKanbanView().
     'filter' => 'aura::components.table.filter',
     'header' => 'aura::components.table.header',
     'row' => $this->model->rowView(),
@@ -77,11 +78,17 @@ For a list view, the outer `table` view includes the `list` view. Grid and Kanba
 
 ### Resource defaults
 
-Resources inherit the following defaults through the `InteractsWithTable` trait. Override the methods you need. Returning a non-empty Blade view name from the grid or legacy Kanban view method enables that view.
+Resources inherit table methods from `InteractsWithTable`. This example overrides the page size and sort order, enables a custom grid, and opens record views in a modal.
 
 ```php
+use Aura\Base\Resource;
+
 class Post extends Resource
 {
+    public static string $type = 'Post';
+
+    public static ?string $slug = 'post';
+
     public function defaultPerPage(): int
     {
         return 25;
@@ -129,6 +136,22 @@ class Post extends Resource
 
 To customize the list markup, override `tableView()`. To change only its rows, override `rowView()`. The `tableComponentView()` method replaces the outer Livewire view, as the media resource does.
 
+### Page title and description
+
+By default, the list opens as a top-level page. Override `indexDescription()` to add a line below its title, or `indexBreadcrumbParent()` to link back to a parent page.
+
+```php
+public function indexDescription(): ?string
+{
+    return 'Drafts and published posts for this site.';
+}
+
+public function indexBreadcrumbParent(): ?array
+{
+    return ['title' => 'Dashboard', 'href' => route('aura.dashboard')];
+}
+```
+
 ## Columns
 
 The table builds its headers from the resource's input fields. Fields with `on_index => false` or a failing visibility condition are excluded.
@@ -157,7 +180,34 @@ public static function getFields(): array
 
 Header labels and visibility are separate. The `settings.columns` value maps slugs to labels, while the component's `columns` property tracks visibility. The list and settings views show a header only when its visibility value is truthy.
 
-Changing a column checkbox saves its visibility in the user's `columns.{Type}` option. Dragging headers calls `reorder(array $slugs)` to save their order. By default, the ordered header map uses the same user option. You can change that key with `columns_user_key`, or set `columns_global_key` to save the order through Aura for the current team.
+In **Columns**, users can toggle a column or drag its handle to change the order. A checkbox saves visibility in the user's `columns.{Type}` option. Dragging calls `reorder($slugs)` to save the order. By default, the ordered header map uses the same user option. You can change that key with `columns_user_key`, or set `columns_global_key` to save the order through Aura for the current team.
+
+### Computed columns
+
+For a value supplied by `indexQuery()`, set `computed => true`. For example, given an Eloquent `comments()` relation, add a count to the query.
+
+```php
+public function indexQuery($query, $table = null)
+{
+    return $query->withCount('comments');
+}
+```
+
+Include the alias in `getFields()` and disable the field on forms and individual records.
+
+```php
+[
+    'name' => 'Comments',
+    'slug' => 'comments_count',
+    'type' => \Aura\Base\Fields\Number::class,
+    'computed' => true,
+    'on_index' => true,
+    'on_forms' => false,
+    'on_view' => false,
+]
+```
+
+The create and edit components exclude computed values from their writes, and the filter menu skips them. Leave `searchable` off because the alias has no stored value. For a custom table, check the generated migration and remove columns that exist only in the query.
 
 ## Search
 
@@ -174,7 +224,7 @@ Only fields marked with `'searchable' => true` take part in the default search. 
 ]
 ```
 
-Define `modifySearch($query, $search)` on the resource to replace the default search:
+Define `modifySearch($query, $search)` on the resource to replace the default search. This example assumes an Eloquent `author()` relationship whose related table has a `name` column.
 
 ```php
 public function modifySearch($query, $search)
@@ -259,12 +309,12 @@ Tag filters and advanced selects backed by relationships filter by the selected 
 
 Users can save the current filters under a name. The `saveFilter()` method validates that name and uses its slug as the storage key. Filters belong to the current user by default. Set `filter.global` to `true` to save them for the current team when teams are enabled.
 
-The selected filter is kept in the `selectedFilter` query parameter, so it can survive a page reload.
+The selected filter is kept in the `selectedFilter` query parameter, so it can survive a page reload. In a Livewire test, apply the filter name and call `saveFilter` on the mounted table.
 
 ```php
-$this->set('filter.name', 'Popular posts');
-$this->set('filter.global', false);
-$this->call('saveFilter');
+$table->set('filter.name', 'Popular posts')
+    ->set('filter.global', false)
+    ->call('saveFilter');
 ```
 
 Aura loads saved filters from both the current user's options and the current team's options, then merges them by slug. Use `deleteFilter($slug)` to remove a filter from the user or team that owns it.
@@ -281,12 +331,12 @@ The built-in sorter handles:
 - Meta fields join the `meta` table. Number fields are cast to `DECIMAL(10,2)` and other values to `CHAR`.
 - Taxonomy fields join `post_relations` and sort by the lowest related resource ID.
 
-To customize sorting for a column, define `sort_{slug}($query, $direction)` on the resource. Modify the supplied query builder in place. Once this method runs, the table skips its default sorting logic.
+To customize sorting for a column, define `sort_{slug}($query, $direction)` on the resource. The example assumes physical `views` and `comments` columns. Modify the supplied query builder in place. Once this method runs, the table skips its default sorting logic.
 
 ```php
 public function sort_popularity($query, $direction): void
 {
-    $query->orderByRaw('(views + comments) '.$direction);
+    $query->orderBy('views', $direction)->orderBy('comments', $direction);
 }
 ```
 
@@ -309,15 +359,21 @@ public array $actions = [
         'ability' => 'update',
     ],
 ];
+
+public function publish(): void
+{
+    $this->update(['status' => 'published']);
+}
 ```
 
-The standard context menu does not render arbitrary entries from `$actions`. A custom row view or another Livewire control can call:
+The standard context menu shows View and Edit when allowed. Add a control to a custom row view to call the declared action.
 
-```php
-$this->call('action', [
-    'action' => 'publish',
-    'id' => $postId,
-]);
+```blade
+@can('update', $row)
+    <button type="button" wire:click="action({ action: 'publish', id: {{ $row->getKey() }} })">
+        Publish
+    </button>
+@endcan
 ```
 
 Before calling the model method, the table checks that the action is declared, finds the record within the current table scope, and authorizes the required ability.
@@ -328,8 +384,8 @@ Define bulk actions on the resource using a `$bulkActions` property or a `bulkAc
 
 ```php
 public array $bulkActions = [
-    // Calls deleteSelected() once for every selected row.
-    'deleteSelected' => [
+    // Calls delete() once for every selected row.
+    'delete' => [
         'label' => 'Delete',
         'ability' => 'delete',
     ],
@@ -368,6 +424,10 @@ The default list view renders a header, a row partial for each record on the cur
 
 Override `tableView()` or pass `views.list` to use a custom list view. Override `rowView()` or pass `views.row` to change each row.
 
+On phones, standard rows become stacked links. If the resource overrides `title()`, that label leads the row. A custom row view or `view_in_modal => true` keeps the horizontally scrollable table.
+
+For an empty, unfiltered list, Aura shows a create prompt when the user can create records. Customize the content with `resources/views/aura/{lowercase-type}/empty.blade.php`, for example `resources/views/aura/blogpost/empty.blade.php` for the `BlogPost` type. An empty search or filter result has its own message.
+
 ### Grid view
 
 Override `tableGridView()` with a Blade view name:
@@ -383,9 +443,40 @@ The table includes your view when the user switches to grid mode. It receives th
 
 ### Kanban view
 
-To enable Kanban, provide a valid board configuration and a view. By default, `kanbanSettings()` enables the board when `tableKanbanView()` returns a non-empty view name. Configure the board on your resource:
+Define a grouping field with choices and give each card a title. The following fields and settings work together on a resource. Aura supplies the board view.
 
 ```php
+public static function getFields(): array
+{
+    return [
+        [
+            'name' => 'Title',
+            'type' => \Aura\Base\Fields\Text::class,
+            'slug' => 'title',
+            'validation' => 'required|string|max:255',
+        ],
+        [
+            'name' => 'Status',
+            'type' => \Aura\Base\Fields\Select::class,
+            'slug' => 'status',
+            'default' => 'todo',
+            'validation' => 'required|in:todo,in_progress,done',
+            'options' => [
+                ['key' => 'todo', 'value' => 'To do', 'color' => 'bg-gray-100 text-gray-800'],
+                ['key' => 'in_progress', 'value' => 'In progress', 'color' => 'bg-blue-100 text-blue-800'],
+                ['key' => 'done', 'value' => 'Done', 'color' => 'bg-green-100 text-green-800'],
+            ],
+        ],
+        [
+            'name' => 'Estimate',
+            'type' => \Aura\Base\Fields\Number::class,
+            'slug' => 'hours',
+            'suffix' => 'h',
+            'validation' => 'nullable|integer|min:0',
+        ],
+    ];
+}
+
 public function kanbanSettings(): array
 {
     return array_replace(parent::kanbanSettings(), [
@@ -393,49 +484,33 @@ public function kanbanSettings(): array
         'group_field' => 'status',
         'columns' => ['todo', 'in_progress', 'done'],
         'card_title' => 'title',
-        'card_subtitle' => 'content',
+        'card_fields' => ['hours'],
+        'column_total' => 'hours',
         'show_empty_columns' => true,
     ]);
 }
-
-public function tableKanbanView()
-{
-    return 'aura::components.table.kanban-view';
-}
 ```
 
-The group field must be a resource field whose options can be normalized into keys and labels. Select options can use either keyed values or entries with `key`, `value`, and an optional `color`:
+Leave `columns` empty to include every option. An unknown or duplicate key disables the board. Both `card_title` and the optional `card_subtitle` must identify a declared field or the primary key. Override `tableKanbanView()` only for a custom Blade view.
 
-```php
-[
-    'name' => 'Status',
-    'type' => 'Aura\\Base\\Fields\\Select',
-    'slug' => 'status',
-    'options' => [
-        ['key' => 'todo', 'value' => 'To do', 'color' => 'gray'],
-        ['key' => 'done', 'value' => 'Done', 'color' => 'green'],
-    ],
-]
-```
+`card_fields` adds details such as due dates, related records, or an assignee avatar. `column_total` sums a numeric field on the loaded cards. The built-in view hides that sum while more pages remain. For a complete total, make sure all cards fit on a single page. On phones the column selector shows one column at a time.
 
-Use `columns` to restrict the board to particular option keys. An invalid key disables the board. Choose the fields shown on each card with `card_title` and `card_subtitle`, and use `show_empty_columns` to control whether columns with no cards appear.
-
-The built-in board groups records from the current page into the configured columns using `group_field`. It does not support drag-and-drop. If you add that behavior in a custom board, call `updateCardStatus($cardId, $newStatus)` to move a card. This method checks that the destination is declared and authorizes the resource's update policy.
+The board groups records on the current page. It has no built-in drag-and-drop between columns. A custom board can call `updateCardStatus($cardId, $newStatus)` to change the group field. This checks that the destination is declared and authorizes the resource's update policy.
 
 The Kanban settings menu saves column visibility and order in the user's `kanban_statuses.{Type}` option. Custom controls can call `reorderKanbanStatuses()` or its alias, `reorderKanbanColumns()`.
 
-To change the board's query ordering or add constraints, define `kanbanQuery($query)` on the resource:
+To add constraints when the Kanban view is active, define `kanbanQuery($query)` on the resource.
 
 ```php
 public function kanbanQuery($query)
 {
-    return $query->orderBy('position');
+    return $query->where('status', '<>', 'archived');
 }
 ```
 
 Returning `false` leaves the base query unchanged. To set the page size for Kanban, define `kanbanPagination()` on the resource. Its return value becomes the active page size for the whole board, not a separate limit for each column.
 
-The `order_by` key is normalized by the configuration class, but the current built-in query does not apply it. Use `kanbanQuery()` when ordering matters.
+The built-in query validates `order_by` but does not apply it. Table sorting runs after `kanbanQuery()` and replaces earlier order clauses. Use `defaultTableSort()` and `defaultTableSortDirection()` for the initial order.
 
 ## Relationship tables
 
@@ -453,13 +528,13 @@ The standard has-many field view mounts a nested table with the related resource
 
 Set the field's `type` to its fully qualified class name so the table can call the field's `queryFor()` method. Has-many fields scope the query through the declared relationship. Many-to-many fields scope it through the parent's many-to-many relationship.
 
-Relationship tables hide filters, table settings, search, and row selection by default. The header injection points are also disabled. The affected settings are `filters`, `global_filters`, `header_before`, `header_after`, `settings`, `search`, and `selectable`. Override them through `table_settings` in the field definition:
+Relationship tables start in list view even when the related resource normally opens a board. They hide filters, table settings, search, and row selection by default. The header injection points are also disabled. The affected settings are `filters`, `global_filters`, `header_before`, `header_after`, `settings`, `search`, and `selectable`. Override them through `table_settings` in the field definition:
 
 ```php
 [
     'name' => 'Movies',
     'type' => 'Aura\\Base\\Fields\\HasMany',
-    'resource' => App\Aura\Resources\Movie::class,
+    'resource' => \App\Aura\Resources\Movie::class,
     'slug' => 'movies',
     'table_settings' => [
         'per_page' => 5,
@@ -492,7 +567,7 @@ The table builds its rows in this order:
 A resource can use `indexQuery()` for scoped constraints and explicit eager loads:
 
 ```php
-public function indexQuery($query, $table)
+public function indexQuery($query, $table = null)
 {
     return $query
         ->with('author')

@@ -1,10 +1,10 @@
 # Introduction
 
-Aura CMS adds an admin panel to your Laravel application. You define each content type, such as an article or a product, in a resource class. The resource describes its fields and validation rules. Aura uses that definition to build the forms, tables, and navigation for managing your content.
+Aura CMS adds a Livewire admin panel to your Laravel application. You define each content type, such as an article or a product, in a resource class. The resource describes its fields and validation rules. Aura uses that definition to build the forms, tables, and navigation for managing your content.
 
-![Aura CMS dashboard](/images/docs/introduction/dashboard.png)
+![A CRM dashboard built with Aura, with deal totals, pending tasks and recent activity](/images/docs/introduction/dashboard.png)
 
-Start with [Installation](/docs/installation) to set up Aura and create your first administrator. Then return here to define a resource.
+Follow [Installation](/docs/installation) to create your first administrator. To see a working catalogue before installing, [browse the read-only Movies demo](https://demo.aura-cms.com).
 
 ## Define a resource
 
@@ -57,7 +57,7 @@ The `getFields()` method defines the fields in the form. Each definition chooses
 
 Aura also supports numbers, dates, file uploads, rich text, and relationships between records. See [Fields](/docs/fields) for the available types and their options.
 
-![Resource index](/images/docs/introduction/resource-index.png)
+![An example resource index showing movies, ratings and genres](/images/docs/introduction/resource-index.png)
 
 ## Default storage
 

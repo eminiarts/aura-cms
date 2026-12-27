@@ -147,7 +147,7 @@ $subtitle = $article->getMeta('subtitle');
 $metadata = $article->getMeta('metadata'); // ['source' => 'api']
 ```
 
-When meta is disabled, reading meta returns an empty collection, even when you pass a key. The resource's `meta()` method also returns no relationship.
+With `$usesMeta = false`, `getMeta()` returns an empty collection, even when you pass a key. The base resource still defines the `meta()` relationship. Aura skips automatic eager loading and ordinary meta writes in this mode.
 
 To inspect the relationship's table and foreign key, use `getMetaTable()` and `getMetaForeignKey()` only on a resource with meta enabled. The defaults are `meta` and `metable_id`.
 
@@ -158,9 +158,12 @@ $article->meta()->updateOrCreate(
     ['key' => 'subtitle'],
     ['value' => 'Written directly'],
 );
+
+$article->clearFieldsAttributeCache();
+$article->subtitle; // 'Written directly'
 ```
 
-Direct relation writes bypass the field class's `set()` hook. Pass the representation that belongs in `value`, such as `json_encode($array)` for a JSON field. Prefer assigning the field and calling `save()` when the field's normal conversion and save hooks should run.
+Direct relation writes bypass the field class's `set()` hook. Refresh the loaded relation and computed field map with `clearFieldsAttributeCache()` before reading the updated value on the same instance. Pass the representation that belongs in `value`, such as `json_encode($array)` for a JSON field. Prefer assigning the field and calling `save()` when the field's normal conversion and save hooks should run.
 
 The loaded `meta` relation is a `MetaCollection`. Its property proxy returns the raw stored value:
 
@@ -195,10 +198,10 @@ The meta model allows mass assignment of the field key, value, and both owner co
 
 ## Serialization and save hooks
 
-The save pipeline runs the field class hooks before it writes a value:
+For posts-backed resources and custom tables with meta enabled, ordinary field writes follow this sequence. Custom tables with `$usesMeta = false` delegate column conversion to Eloquent casts and mutators.
 
-1. `set()` transforms the submitted value.
-2. A field `saving()` hook can change the resource or skip further work.
+1. A field definition's `set` closure transforms the submitted value before the field class's `set()` method.
+2. The field's `saving()` hook can adjust the resource. `shouldSkip()` can stop the normal write for this field.
 3. A base-fillable field is put back on the model as a table attribute. Other fields are queued for the saved phase when meta is enabled.
 4. After the resource row is saved, a field's `saved()` hook can persist the value. If the field has no such hook and meta is enabled, Aura creates or updates the meta row for that key.
 5. Aura fires the raw Eloquent `metaSaved` model event after the queued values finish.
@@ -207,21 +210,19 @@ Each field class converts its own values. JSON and checkbox fields encode arrays
 
 Relationship fields can store their values elsewhere. Advanced select and tags fields use the `post_relations` pivot table for polymorphic relationships. If you set `polymorphic_relation => false` on an advanced select field, it stores and reads the selected IDs as JSON in meta instead.
 
-To take over persistence for a declared field, add a `set{StudlySlug}Field()` method. A declared `price` field calls `setPriceField()` in the saved phase, after the resource row exists. The method must return the resource instance because the save pipeline keeps that return value.
+To take over persistence for a declared field, add a `set{StudlySlug}Field()` method. A declared `price` field calls `setPriceField()` in the saved phase, after the resource row exists. Aura passes the submitted value directly to this setter and ignores the return value.
 
 ```php
-public function setPriceField($value)
+public function setPriceField(int|float|string|null $value): void
 {
     $this->meta()->updateOrCreate(
         ['key' => 'price'],
-        ['value' => round((float) $value, 2)],
+        ['value' => $value === null ? null : round((float) $value, 2)],
     );
-
-    return $this;
 }
 ```
 
-If a setter handles a key that has no matching field class, Aura calls it during the `saving` phase instead. A new resource may not have an ID at that point.
+For a custom key submitted in the `fields` array without a matching field class, Aura calls the setter during the `saving` phase. A new resource may not have an ID at that point.
 
 Listen for the model event with its standard Eloquent event name:
 
@@ -285,8 +286,8 @@ php artisan aura:migrate-from-posts-to-custom-table "App\\Aura\\Resources\\Artic
 php artisan aura:transfer-from-posts-to-custom-table "App\\Aura\\Resources\\Article"
 ```
 
-The first command imports rows from the legacy `post_meta`, `team_meta`, and `user_meta` tables, if they exist. The second changes the resource class and generates a custom-table migration, then offers to run it and transfer data. The third copies the selected resource's posts and meta rows into its custom table.
+These are separate operations. The first imports rows from the legacy `post_meta`, `team_meta`, and `user_meta` tables, if they exist. The second changes the resource class and generates a custom-table migration, then offers to run it and transfer data. The third copies the selected resource's posts and meta rows into its custom table.
 
-Before switching a resource, review the generated schema and check whether its `$usesMeta` setting matches the storage you want.
+Back up the source data and test the conversion on a copy. Review the generated schema and `$usesMeta` setting before running the migration or transferring data. Run the transfer only once.
 
 See [Custom tables](/docs/custom-tables) for custom-table migrations and [Resources](/docs/resources) for the complete storage matrix.

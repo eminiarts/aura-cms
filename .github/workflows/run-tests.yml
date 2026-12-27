@@ -97,8 +97,11 @@ jobs:
           if-no-files-found: ignore
 
   fresh-install:
-    name: Fresh Laravel install
+    name: Fresh Laravel install (teams ${{ matrix.teams }})
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        teams: ['true', 'false']
 
     steps:
       - name: Checkout
@@ -114,13 +117,19 @@ jobs:
       - name: Create Laravel application
         run: composer create-project laravel/laravel:^13.0 "$RUNNER_TEMP/aura-app" --no-interaction --prefer-dist
 
-      - name: Install Aura from checkout
+      - name: Export the package as Composer receives it
+        run: |
+          mkdir "$RUNNER_TEMP/aura-package"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/aura-package"
+
+      - name: Install Aura from the release archive
         working-directory: ${{ runner.temp }}/aura-app
         run: |
-          composer config repositories.aura path "$GITHUB_WORKSPACE"
-          composer require eminiarts/aura-cms:@dev --with-all-dependencies --no-interaction
+          set -o pipefail
+          composer config repositories.aura '{"type":"path","url":"../aura-package","options":{"symlink":false,"versions":{"eminiarts/aura-cms":"1.0.0"}}}'
+          composer require 'eminiarts/aura-cms:^1.0' --with-all-dependencies --no-interaction
           php artisan aura:install --no-interaction \
-            --teams=true \
+            --teams=${{ matrix.teams }} \
             --registration=false \
             --admin-name="CI Admin" \
             --admin-email="ci@example.com" \
@@ -136,6 +145,12 @@ jobs:
 
           php artisan route:list --name=aura --json | php -r '$routes = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR); exit(count($routes) > 0 ? 0 : 1);'
           test -n "$(find public/vendor/aura/assets -type f -print -quit)"
+          test -f public/vendor/aura/libs/manifest.json
+          test -f public/vendor/aura/public/instrument-sans.css
+          php artisan aura:resource Movie --no-interaction
+          php artisan route:cache
+          php artisan route:list --name=aura.movie.index --json | php -r 'exit(count(json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR)) === 1 ? 0 : 1);'
+          php artisan route:clear
           ! grep -q "Publishing service provider" aura-install.log
           test ! -f app/Providers/AuraServiceProvider.php
           test -f config/ai.php

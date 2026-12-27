@@ -28,7 +28,8 @@ Key methods and attributes on an attachment instance:
 ```php
 use Aura\Base\Resources\Attachment;
 
-$attachment = Attachment::find($id);
+$attachmentClass = config('aura.resources.attachment', Attachment::class);
+$attachment = $attachmentClass::findOrFail($id);
 
 $attachment->name;                 // display filename (meta)
 $attachment->title;                // posts.title, set to the original filename on upload
@@ -50,15 +51,15 @@ $attachment->filePath();           // absolute path for the default public disk
 
 Editing **Title** in the details panel changes the display filename, stored in the `name` meta field. It does not change the record's `posts.title` column.
 
-Use `path()` to get a public URL. For a local filesystem path, use `Storage::disk(config('aura.media.disk'))->path(...)` on a disk that supports it. The legacy `filePath()` helper always assumes `storage/app/public`, regardless of the configured disk.
+Use `path()` for an original file that is intended to be public. Files on the default public disk can be accessed directly by URL. For restricted files, use a private disk and an application download route that authorizes each request. For a local filesystem path, use `Storage::disk(config('aura.media.disk'))->path(...)` on a disk that supports it. The legacy `filePath()` helper always assumes `storage/app/public`, regardless of the configured disk.
 
 <a id="file-management"></a>
 
 ## The Media Library index page
 
-The index page combines the uploader, attachment grid, and details panel.
+The index page combines the uploader, a grid or list of attachments, and the details panel. The list shows a thumbnail beside the filename. [Global search](/docs/global-search) includes matching filenames and opens this page.
 
-- Drag files onto the page or click **Upload Files** to upload them.
+- Drag files onto the page or click **Upload files** to upload them.
 - Filter the grid by media type or upload month. See [Quick filters](#quick-filters).
 - Click an attachment card to open its details.
 - Delete selected attachments with the bulk action, or delete one attachment with its row action. The corresponding resource methods are `deleteSelected()` and `deleteAttachment()`.
@@ -112,12 +113,14 @@ public static function getFields(): array
             'type' => 'Aura\\Base\\Fields\\Image',
             'slug' => 'featured_image',
             'max_files' => 1,
+            'validation' => 'nullable|array|max:1',
         ],
         [
             'name' => 'Gallery',
             'type' => 'Aura\\Base\\Fields\\Image',
             'slug' => 'gallery',
             'max_files' => 10,
+            'validation' => 'nullable|array|max:10',
         ],
         [
             'name' => 'Downloads',
@@ -128,21 +131,23 @@ public static function getFields(): array
 }
 ```
 
-A field's value is normally an array of attachment IDs. Both field types encode arrays as JSON for storage and use the configured attachment resource to display selected files.
+The field value is normally an array of attachment IDs. Both field types encode arrays as JSON in meta. For column-only custom tables, add a matching Eloquent cast for array values. To keep the chosen order when displaying a gallery, query once and map the records back to the stored IDs.
 
 ```php
-$ids = $post->gallery; // [123, 124, 125]
-$images = Attachment::whereKey($ids)->get();
+$attachmentClass = config('aura.resources.attachment', \Aura\Base\Resources\Attachment::class);
+$ids = $post->gallery ?? [];
+$byId = $attachmentClass::whereKey($ids)->get()->keyBy('id');
+$images = collect($ids)->map(fn ($id) => $byId->get($id))->filter()->values();
 ```
 
-The image field exposes these editor options:
+The image field recognizes the following settings.
 
 | Option | Current behavior |
 | --- | --- |
-| `max_files` | The grid, table, and upload auto-selection limit selected IDs in the browser. `MediaManager::select()` does not repeat this count check on the server. |
-| `use_media_manager` | Defined in the field editor, but not read by the uploader or field view. |
-| `min_files` | Defined in the field editor, but not enforced. |
-| `allowed_file_types` | Defined in the field editor, but not used by upload validation. The uploader uses its fixed MIME allow-list. |
+| `max_files` | The picker limits selected IDs in the browser. Set `validation` to `nullable\|array\|max:1` for a single optional attachment, as shown above. |
+| `use_media_manager` | Has no effect. Image fields always use the uploader. |
+| `min_files` | Has no effect. Validate the array length with `min:` on the field. |
+| `allowed_file_types` | Has no effect. The uploader uses its fixed MIME allow-list. |
 
 The file field adds no media-specific options. Both fields accept the same fixed list of upload types.
 
@@ -162,7 +167,7 @@ The uploader sends files one at a time and shows progress and validation errors 
 />
 ```
 
-The media index uses `table="true"` and renders the Upload Files button. Set `upload="true"` with `table="false"` for a standalone upload button. The field view uses `button="true"` and accepts drag-and-drop onto the component. The hidden file input is rendered for the table and standalone upload modes.
+The media index uses `table="true"` and renders the Upload files button. Set `upload="true"` with `table="false"` for a standalone upload button. The field view uses `button="true"` and accepts drag-and-drop onto the component. The hidden file input is rendered for the table and standalone upload modes.
 
 ### The upload queue
 
@@ -206,7 +211,7 @@ app(config('aura.resources.attachment'))::create([
 ]);
 ```
 
-### Commit-on-Select vs inline direct commit
+### When the form receives new attachments
 
 How an upload updates a field's value depends on the mode:
 
@@ -223,25 +228,25 @@ Every successful batch dispatches `media-uploaded`. It also fills the public `up
 | `for` | The **parent resource class** the field belongs to (e.g. `App\Aura\Resources\Post`). Passed to the Media Picker as its `model` so it can resolve the field via `fieldBySlug()`. |
 | `selected` | Currently selected attachment IDs. |
 | `model` | The table model property. `mount()` currently replaces it with the class in `namespace`, which defaults to `Aura\Base\Resources\Attachment`. |
-| `button` | When true, renders a **Media Library** button that opens the Media Picker modal. Defaults to `false`. |
-| `table` | Render the full Media Library table (grid, quick filters). Also switches uploads to commit-on-Select. |
-| `upload` | Render a standalone **Upload Files** button without the table. Defaults to `false`. |
+| `button` | When true, renders the button that opens the Media Picker. Defaults to `false`. |
+| `table` | Render the full Media Library table (grid, quick filters). With the picker open, the form receives uploaded IDs when the user clicks **Select**. |
+| `upload` | Render a standalone **Upload files** button without the table. Defaults to `false`. |
 | `disabled` | Disable all upload interactions and render a disabled button. |
 
-The hidden file input is only rendered when `upload` or `table` is true. In a field-edit view (`button` only), drag-and-drop still works on the component, and the Media Library button opens the Media Picker.
+The hidden file input is only rendered when `upload` or `table` is true. In a field-edit view (`button` only), users can drop files onto the component or open the picker.
 
 <a id="media-selection"></a>
 
 ## Selecting existing media
 
-Click **Media Library** on a field to choose files that have already been uploaded. This opens the picker, implemented by `Aura\Base\Livewire\MediaManager`, through the standard modal event:
+Click **Choose image** or **Choose file** on the field. For a field configured with `max_files` greater than one, the button reads **Choose images** or **Choose files**. This opens the picker, implemented by `Aura\Base\Livewire\MediaManager`, through the standard modal event:
 
 ```blade
 wire:click="$dispatch('openModal', {
     component: 'aura::media-manager',
     arguments: {
-        model: {{ json_encode($for) }},   // parent resource class
-        slug: '{{ $field['slug'] }}',       // field slug
+        model: {{ json_encode($for) }},
+        slug: '{{ $field['slug'] }}',
         selected: {{ json_encode($selected) }},
     }
 })"
@@ -249,7 +254,7 @@ wire:click="$dispatch('openModal', {
 
 When the picker opens, it looks up the field on its parent resource, converts the selected IDs to strings, and checks access to those attachments through `MediaAuthorization`.
 
-The picker displays the uploader in table mode. Its attachment list uses the resource's default page size, which is 25 for the built-in resource. The browser enforces the field's `max_files` selection limit in both grid and table views.
+The picker displays the uploader in table mode. Its attachment list uses the resource's default page size, which is 25 for the built-in resource. With `max_files => 1`, choosing a new file replaces the previous selection. For multiple selections, Shift-click selects a range. The picker limits selections in the browser. Validate the count on the field when saving the resource.
 
 Uploads select the new files automatically, but the field value changes only when you confirm. At that point, `MediaManager::select()` dispatches one `updateField` event with the field slug and chosen IDs:
 
@@ -328,14 +333,13 @@ Attachment::whereMeta('mime_type', 'application/pdf')->get();
 // Match multiple values
 Attachment::whereInMeta('mime_type', ['image/png', 'image/jpeg'])->get();
 
-// JSON containment. This matches an exact value or membership in a
-// stored JSON array. It is not a substring or LIKE match.
-Attachment::whereMetaContains('mime_type', 'application/pdf')->get();
+// Match images by their MIME prefix
+Attachment::whereMeta('mime_type', 'like', 'image/%')->get();
 ```
 
-`whereMeta` accepts a SQL operator such as `LIKE`, which is how `indexQuery()` matches prefixes such as `image/%`. Use `isImage()` after loading a record. The built-in Tags field is commented out and is not active for attachments.
+`mime_type` holds plain text. Reserve `whereMetaContains()` for JSON arrays. After loading an attachment, use `isImage()` to test the MIME prefix.
 
-A policy can implement `Aura\Base\Contracts\ScopesMediaVisibility` to restrict which attachments may be selected. Aura applies this scope when it validates selected IDs, but the table does not apply it when listing attachments. The grid therefore does not inherit these custom visibility restrictions. Ordinary queries still use the default team scope.
+A custom attachment policy must implement `Aura\Base\Contracts\ScopesMediaVisibility` to allow non-empty selections. Aura applies that query constraint and checks `view` for each selected attachment. The list uses the resource's ordinary scopes, so apply any additional listing restrictions there too.
 
 <a id="programmatic-usage"></a>
 <a id="performance-optimization"></a>
@@ -362,7 +366,7 @@ $attachment->thumbnail('thumbnail'); // 600x600, cropped
 // /admin/img/media/photo.jpg?width=1200
 ```
 
-For non-image attachments `thumbnail()` returns the original file URL.
+For non-image attachments or an unknown size, `thumbnail()` returns the original file URL. The `aura.image` route requires a signed-in viewer. For public pages, see [Resolve images and files](/docs/frontend-integration#resolve-images-and-files).
 
 ### The image route
 
@@ -372,7 +376,7 @@ The image route, `GET /{aura-path}/img/{path}`, requires a matching attachment a
 
 - Thumbnails are written to `thumbnails/{original-folder}/`, named `{width}_auto_{filename}` for width-only requests or `{width}_{height}_{filename}` for fixed dimensions.
 - A width-only request does not upscale. If the requested width exceeds the source width, the generator returns the original path.
-- Output is always encoded as JPEG at `config('aura.media.quality')` percent.
+- Generated thumbnails are encoded as JPEG at `config('aura.media.quality')` percent. When the generator returns the original file, it skips re-encoding.
 - With `restrict_to_dimensions` enabled, only width and height pairs listed in `config('aura.media.dimensions')` are allowed. An unconfigured request throws `NotFoundHttpException`. For example, `width=800&height=600` is rejected by the published default config.
 
 ### Background generation
@@ -415,7 +419,7 @@ If the application needs orphaned files removed, delete them from the configured
 - If `aura.image` returns 404, check that the Attachment exists and the requested width and height pair appears in `aura.media.dimensions` while `restrict_to_dimensions` is enabled. The route also checks the viewer's `view` ability.
 - If the uploader rejects a file, check `aura.media.max_file_size`, the PHP upload limits, and the fixed MIME allow-list. SVG is blocked by design.
 - If queued thumbnails are missing, run a queue worker and check `aura.media.generate_thumbnails`. The image route can generate an allowed thumbnail on demand.
-- For a non-public disk, define the disk's URL in `config/filesystems.php`. `path()` uses that URL for original files, while `filePath()` remains limited to the default local public path.
+- For a different public disk, check that its `url()` method resolves the original file. `filePath()` assumes the default local public path.
 
 <a id="advanced-customization"></a>
 

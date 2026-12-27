@@ -1,6 +1,6 @@
 # Configuration
 
-See [Installation](/docs/installation) for setup instructions for Aura CMS 1.0 beta 5.
+The installer publishes the configuration for Aura CMS 1.0. See [Installation](/docs/installation) for the initial setup.
 
 <a id="configuration-overview"></a>
 
@@ -68,7 +68,8 @@ The keys below live under `auth` in `config/aura.php`.
 | `registration` | `env('AURA_REGISTRATION', true)` | Registers the public registration routes and controls the registration link. Disabled registration returns 404. |
 | `redirect` | `'/'.trim(env('AURA_PATH', 'admin'), '/')` | The destination used by Aura's login, registration, password confirmation, email verification and invitation-registration controllers. The default is `/admin`. |
 | `2fa` | `true` | Registers two-factor setup and management routes. Enrolled accounts still require a login challenge when management is disabled. |
-| `user_invitations` | `true` | Allows invitation registration and shows invitation actions in the User and Team Invitation resources. The invitation registration routes also require `teams`. |
+| `user_invitations` | `true` | Allows invitation, acceptance and resend. Switching it off still allows authorized users to revoke outstanding invitations. Invitations work with and without teams. |
+| `local_login` | `true` | Enables the development login shortcut and its route only on a local `.test` host in the `local` environment. |
 | `invitation_expiry` | `7` | Number of days that the signed invitation link remains valid. |
 | `create_teams` | `env('AURA_CREATE_TEAMS', true)` | The `TeamPolicy::create()` check. Set it to `false` to prevent team creation, including for Global Admins. |
 
@@ -85,9 +86,9 @@ Use the following keys in the feature settings. Aura ignores additional keys.
 | `bookmarks` | `true` | The bookmark button. The button also requires `global_search`. |
 | `notifications` | `true` | The notification component and its navigation button. |
 | `plugins` | `true` | The Plugins quick action on the dashboard. The `/admin/plugins` route still registers when this is `false`. |
-| `settings` | `true` | The Settings navigation item and component. The component returns 404 when disabled and requires a Super Admin. |
+| `settings` | `true` | The Appearance navigation item and component. The page requires a Super Admin and returns 404 when disabled. |
 | `profile` | `true` | The profile navigation item and component. The component rejects access when disabled. |
-| `create_resource` | `true` | The Create Resource navigation item and dashboard quick actions. The navigation item is restricted to Super Admins, and the modal rejects other users. |
+| `create_resource` | `true` | Show the resource generator to Super Admins in the `local` environment. The Artisan command remains available independently. |
 | `legacy_fields_append` | `true` | Whether the `fields` accessor is appended during resource array and JSON serialization. Set it to `false` and call `$resource->append('fields')` only where serialized field values are needed. |
 
 ### Components
@@ -162,7 +163,7 @@ You can configure these views:
 
 - `layout` is read by the package's config-driven Blade views, including the dashboard, profile and team views. The default Livewire dashboard and profile routes render `aura::components.layout.app` directly.
 - `login-layout` wraps login, registration, password reset and forgot-password pages.
-- `logo` is rendered inside the login layout.
+- `logo` names the Blade component used on the login page and in the sidebar when teams are disabled. See [Themes](/docs/themes) for uploaded logos and the fallback rules.
 - `navigation` names an application view that replaces the admin sidebar for signed-in users, for example `'layouts.sidebar'`. The application layout includes it in place of `<livewire:aura::navigation/>`, as the first child of its horizontal flex row. The view owns its width, scrolling and mobile behaviour, and it bypasses the navigation cache and hooks. It also replaces what Aura's sidebar offers besides links: team switching (`PUT` to `aura.current-team.update`), profile and logout (`POST` to `aura.logout`), leaving an impersonation (`impersonate.leave`, inside `@impersonating`), the global search button (`$dispatch('search')`) and a menu toggle on small screens. `null` keeps Aura's sidebar.
 
 Dashboard, index, detail, create and edit views do not have configuration keys. To change them, publish and override the relevant Blade view.
@@ -173,87 +174,30 @@ The configured layout uses a Blade component alias, while full-page Livewire com
 
 ### Theme
 
-The theme defaults live under `theme` in `config/aura.php`:
+A new installation uses the **Aura Default** preset. Edit the `theme` array in `config/aura.php` to change the starting point. These are the main defaults.
 
 ```php
 'theme' => [
-    'color-palette' => 'aura',
-    'gray-color-palette' => 'slate',
+    'color-palette' => 'aura-indigo',
+    'gray-color-palette' => 'neutral',
     'darkmode-type' => 'auto',
-    'font' => [
-        'family' => ['ui-sans-serif', 'system-ui', 'sans-serif'],
-        'stylesheet' => false,
-    ],
-    'colors' => [
-        'light' => [
-            'primary' => 'var(--primary-600)',
-            'background' => '255 255 255',
-            'panel' => '250 250 250',
-            'border' => '228 228 231',
-            'text' => '24 24 27',
-            'muted' => '82 82 91',
-            'success' => '22 163 74',
-            'warning' => '217 119 6',
-            'danger' => '220 38 38',
-        ],
-        'dark' => [
-            'primary' => 'var(--primary-600)',
-            'background' => '9 9 11',
-            'panel' => '24 24 27',
-            'border' => '63 63 70',
-            'text' => '244 244 245',
-            'muted' => '161 161 170',
-            'success' => '22 163 74',
-            'warning' => '217 119 6',
-            'danger' => '220 38 38',
-        ],
-    ],
+    'font-family' => 'instrument',
     'sidebar-size' => 'standard',
-    'sidebar-type' => 'dark',
+    'sidebar-type' => 'light',
     'sidebar-darkmode-type' => 'dark',
-    'login-bg' => false,
-    'login-bg-darkmode' => false,
-    'app-favicon' => false,
-    'app-favicon-darkmode' => false,
+    'interface-density' => 'comfortable',
+    'corner-radius' => 'square',
+    'border-style' => 'thin',
+    'button-color' => 'neutral',
+    'appearance-expert-mode' => false,
 ],
 ```
 
-Aura applies theme values in order: package defaults, your application's theme configuration, then saved settings. Saved settings take precedence and live in the options table. A Super Admin can edit them at `/admin/settings` when the settings feature is enabled.
+The **Appearance** page previews changes before you save. Saved values take precedence over the defaults. With teams enabled, each team has an option named `team.{id}.settings`. Without teams, Aura uses `settings`. Guest pages can use the saved appearance of a single team. When there are several teams, they use the application defaults.
 
-With teams enabled, each team's settings use a record named `team.{id}.settings`. Without teams, the record is named `settings`.
+Use `font-family` to choose `instrument`, `inter`, `system` or `mono`. For a custom stack, set it to `null` and configure `font.family` and the local public path in `font.stylesheet`. Both bundled fonts are served locally by the assets published with `aura:publish`.
 
-The Settings page initializes and edits the dark mode preference, primary and gray palettes, sidebar size, and sidebar appearance in both light and dark mode. It also saves logos and the shades for custom palettes. Logos and custom shades are stored as option data rather than theme configuration keys.
-
-The theme settings accept these values:
-
-| Setting | Available values |
-| --- | --- |
-| `darkmode-type` | `auto`, `light`, `dark` |
-| `sidebar-size` | `standard`, `compact`, `dense` |
-| `sidebar-type` and `sidebar-darkmode-type` | `primary`, `light`, `dark` |
-| `interface-density` | `comfortable`, `compact` |
-| `corner-radius` | `rounded`, `subtle`, `square` |
-| `border-style` | `none`, `thin`, `medium`. An app config without this key keeps the look it had before the key existed. |
-| `button-color` | `neutral` (near-black, white in dark mode) or `primary` |
-| `font-family` | `instrument`, `inter`, `system`, `mono`, or `null` to use `font` below |
-| `appearance-expert-mode` | `true`, `false` |
-
-The light and dark color maps define colors for primary actions, backgrounds, panels, borders, text, muted content, success, warnings, danger, white and black. Use the keys shown in the example above. Each value must be an RGB channel string such as `24 24 27` or a variable reference such as `var(--primary-600)`. Invalid values fall back to the package default. Aura exposes these colors through CSS variables named `--aura-color-*`.
-
-`font.family` accepts an array or a comma-separated string. `font.stylesheet` accepts a host-local public path such as `fonts/brand.css`. External URLs, backslashes, control characters and `..` path segments are rejected. The default system stack makes no font request.
-
-Primary and gray palettes accept the following names. The primary palette also supports the additional colors in the second row.
-
-| Palette | Available names |
-| --- | --- |
-| Primary and gray | slate, dark-slate, blackout, obsidian, amethyst, opal, gray, zinc, neutral, stone, sandstone, rose-quartz, olive, smaragd, custom |
-| Additional primary colors | aura, red, orange, amber, yellow, lime, forest-green, green, emerald, mountain-meadow, teal, ocean-breeze, cyan, sky, blue, indigo, violet, purple, fuchsia, pink, rose, sandal, desert-sand, salmon, autumn-rust |
-
-Choose `custom` to use shades saved on the Settings page.
-
-Set `login-bg` and `login-bg-darkmode` to public image paths to add login backgrounds. Both default to `false`. When you provide both images, the layout switches to the dark image when the document has the `dark` class.
-
-Set `app-favicon` and `app-favicon-darkmode` to public paths for your favicons. Both default to `false`, which renders an empty favicon URL. If you provide only the light favicon, Aura uses it in both modes.
+Set `login-line`, `login-subline` and `login-image` for the login panel. The `app-favicon` and `app-favicon-darkmode` paths override the bundled icons. See [Themes](/docs/themes) for palettes, presets and the complete list of appearance settings.
 
 <a id="media-configuration"></a>
 
@@ -375,7 +319,7 @@ php artisan aura:install-config
 
 The command asks whether to enable teams and public registration. You can also choose to configure each boolean feature flag and selected theme preferences: the primary and gray palettes, dark mode, sidebar size and sidebar appearance.
 
-It skips fonts, semantic colors, login backgrounds, favicons and the sidebar's dark mode appearance. Edit those values directly in the configuration file, or use the Settings page for preferences available there.
+It skips fonts, semantic colors, login backgrounds, favicons and the sidebar's dark mode appearance. Edit those values directly in the configuration file, or use the Appearance page for preferences available there.
 
 In non-interactive mode, only the two command options below are available:
 
@@ -386,11 +330,11 @@ php artisan aura:install-config \
     --registration=false
 ```
 
-On the current main branch, the command preserves comments and environment expressions when updating the published file. With the default configuration, it saves the teams and registration choices to `.env` as `AURA_TEAMS` and `AURA_REGISTRATION`.
+The command preserves comments and environment expressions when updating the published file. With the default configuration, it saves the teams and registration choices to `.env` as `AURA_TEAMS` and `AURA_REGISTRATION`.
 
 It leaves the admin path, domain and team creation environment variables unchanged. It also leaves redirect, invitation, component, resource, view, reporting and media settings unchanged.
 
-The command updates the running process configuration and clears both the configuration cache and application cache.
+The command updates the running process configuration and clears Laravel’s configuration cache. Existing application cache entries are preserved.
 
 <a id="custom-tables"></a>
 
@@ -426,7 +370,7 @@ php artisan config:clear
 php artisan tinker
 ```
 
-Saved theme settings override the corresponding configuration defaults. Check the options table for values selected on the Settings page. When teams are enabled, check the record for the current team.
+Saved theme settings override the corresponding configuration defaults. Check the options table for values selected on the Appearance page. When teams are enabled, check the record for the current team.
 
 If a newly discovered resource does not appear in navigation, verify its namespace and path in `aura-settings.paths.resources`, then clear the application cache. The navigation cache is separate from Laravel's config cache.
 

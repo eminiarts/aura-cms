@@ -46,7 +46,7 @@ The team-related authentication settings are in the `auth` block:
 
 Creating a team in the admin panel requires both global admin status and `create_teams` set to true. The team policy enforces these requirements. Enabling the setting does not give team super admins permission to create teams. Disabling it does not prevent public registration from creating a user's first team.
 
-Set `user_invitations` to false to disable registration through invitations. Those endpoints then return 404. Existing users can still accept a signed invitation while teams are enabled. Invitation links expire after seven days by default. Change `invitation_expiry` to use a different number of days.
+Set `user_invitations` to false to disable invitations. Registration by invitation, acceptance, and resending then return 404, including for previously sent links. Authorized users can still revoke a pending team invitation. Invitation links expire after seven days by default. Change `invitation_expiry` to use a different number of days.
 
 <a id="schema-differences"></a>
 
@@ -65,7 +65,7 @@ The package migration creates these team columns when teams are enabled:
 
 Teams have a dedicated database table. Invitations use the shared `posts` table with the `teaminvitation` resource type. Aura does not create a separate `team_invitations` table.
 
-Aura registers the team and invitation resources only when teams are enabled. The `global_admin` column exists in both modes because this status applies across the installation.
+Aura registers the Team and TeamInvitation resources only when teams are enabled. [Invitations without teams](/docs/authentication#invitations-without-teams) use a separate `UserInvitation` record. The `global_admin` column exists in both modes because this status applies across the installation.
 
 ### Replace the built-in resources
 
@@ -135,7 +135,7 @@ if ($user->switchTeam($team)) {
 
 An ordinary user can switch only to a team they belong to. A global admin can visit any existing team without becoming a member. Switching changes the current team but does not create a membership.
 
-The `aura.current-team.update` route accepts `PUT /current-team`. It looks up the team and calls the switching method, returning 403 when an ordinary user is not a member. When teams are disabled, switching is unavailable and `switchTeam()` returns false.
+The `aura.current-team.update` route accepts `PUT /current-team` with a `team_id`. It looks up the team and calls the switching method, returning 403 when an ordinary user is not a member. With teams disabled, the endpoint returns 404 and `switchTeam()` returns false.
 
 ![Team switcher](/images/docs/teams/team-switcher.png)
 
@@ -205,7 +205,7 @@ Removing a user from their current team switches them to another team they belon
 <a id="team-scope"></a>
 ## TeamScope
 
-Aura applies `Aura\Base\Models\Scopes\TeamScope` to its resources to limit queries to the current team. The filter depends on the model:
+Aura applies `Aura\Base\Models\Scopes\TeamScope` to limit resource queries for **authenticated users**. Guests have no current team, so this scope does not restrict unauthenticated queries. Public pages need their own tenant and publication filters. In a signed-in request, the filter depends on the model.
 
 - Ordinary resources filter their `team_id` column by the current team ID. An authenticated user with no current team receives no results, enforced by a `1 = 0` condition.
 - User queries return members of the current team through the membership table. Global admins can see every user. An ordinary authenticated user with no current team sees only their own record.
@@ -223,6 +223,30 @@ $posts = Post::query()->get(); // Rows for the current Team
 
 This requires a `team_id` column in the resource's table, including for custom resources that use teams. Teams, users, and roles follow the special query behavior described above.
 
+## Queued work for one team
+
+Capture the team ID and the user who requested a job when dispatching it. The user may have switched teams or lost access before the job runs. With teams enabled, use `TeamExecutionContext::run()` to recheck membership and apply the intended team for the duration of the callback.
+
+```php
+use App\Aura\Resources\Post;
+use Aura\Base\Support\TeamExecutionContext;
+use Illuminate\Support\Facades\Gate;
+
+$count = app(TeamExecutionContext::class)->run(
+    $teamId,
+    $actor,
+    function (): int {
+        Gate::authorize('viewAny', new Post);
+
+        return Post::query()->count();
+    },
+);
+```
+
+Pass a persisted Aura user as `$actor`. A Global Admin may visit a team without membership. The callback still needs to authorize the operation. Run the query inside the callback so the result uses the selected team. Aura restores the previous user and team even if the callback throws. It does not save a change to the user's current team.
+
+With teams off, `run()` calls the callback directly. Set up the actor separately if the job needs an authenticated user in that mode.
+
 <a id="bypassing-team-scope"></a>
 ## Query across teams
 
@@ -232,10 +256,9 @@ Use Eloquent's standard scope removal only in trusted administrative or backgrou
 use Aura\Base\Models\Scopes\TeamScope;
 
 $allPosts = Post::withoutGlobalScope(TeamScope::class)->get();
-$allRows = Post::withoutGlobalScopes()->get();
 ```
 
-Removing scopes can also remove type, authorization, or other query restrictions. Add the filters your operation requires before returning data across teams.
+Removing only `TeamScope` keeps other query restrictions, including the resource type and any ownership scope. Authorize the operation before returning data across teams.
 
 <a id="authorization"></a>
 ## Team policies
@@ -281,7 +304,7 @@ The registration and acceptance links are signed and temporary. The cancel and r
 
 Invitation registration checks that `auth.user_invitations` is enabled and validates the user's name and password. It also verifies that the invited role is shared or owned by the inviting team. A role owned by another team returns 404.
 
-In one transaction, registration creates the user with the invited email, makes the inviting team their current team, assigns the role through the Roles field, and deletes the invitation.
+In one transaction, registration creates the user with the invited email, sets their current team, attaches the role ID from the invitation, and deletes the invitation. If the team added an override after sending the invitation, the normal role lookup applies that override at permission-check time.
 
 Existing users must use the acceptance link. Registration rejects an email that matches an existing account, including a match with different capitalization.
 
@@ -353,7 +376,7 @@ Cleanup targets the deleted team explicitly. Its invitations and options are rem
 With `aura.teams` set to false before installation:
 
 - Aura does not create the `teams` table or team-specific columns.
-- The team and invitation resources are not registered. The Teams tab, switcher, and invitation components are unavailable.
+- The Teams tab, team switcher, and team invitations are unavailable. Users with permission to create accounts can still [invite a new user](/docs/authentication#invitations-without-teams) when `aura.auth.user_invitations` is enabled.
 - The team scope does not filter queries.
 - Roles form one flat catalog. There are no shared versus team roles, team overrides, membership team IDs, or `is_global` distinction.
 - Public registration does not ask for a team and assigns the seeded `user` role.
@@ -379,6 +402,8 @@ Useful focused coverage includes:
 - `tests/Feature/GlobalAdmin/GlobalAdminVisitationTest.php` and `tests/Feature/GlobalAdmin/GlobalAdminVisibilityTest.php` for team visits and user visibility across teams.
 - `tests/Feature/Users/MembershipEditorTest.php` for membership authorization in the target team.
 - `tests/Feature/Hardening/InvitationLifecycleTest.php` and `tests/Feature/Team/InvitationGlobalRoleTest.php` for signed invitations, expiry, role validation, and reuse.
+- `tests/Feature/Team/InviteUserWithoutTeamsTest.php` for signed invitations in teams-off mode.
+- `tests/Feature/TeamExecutionContextTest.php` for queued work, membership changes, and restoring the previous team.
 - `tests/Feature/Team/CurrentTeamCacheTest.php` and `tests/Feature/Security/FailClosedQueryFiltersAndTeamScopeTest.php` for TeamScope and cache behavior.
 - `tests/Feature/Team/CreateTeamsConfigTest.php` for `auth.create_teams`.
 - `tests/FeatureWithDatabaseMigrations/WithoutTeamsSchemaTest.php` and `tests/FeatureWithDatabaseMigrations/RoleAssignmentWithoutTeamsTest.php` for the schema and role assignment with teams disabled.

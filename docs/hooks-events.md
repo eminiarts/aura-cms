@@ -49,20 +49,25 @@ Aura builds the sidebar navigation by collecting items and applying the navigati
 
 Each resource item is an array with keys such as `name`, `icon`, `route`, `group`, `sort`, and `type`.
 
-Use `Navigation::add()` to append items. Its optional authorization callback runs when you register the item. If it returns a falsy value, Aura does not add the item:
+Use `Navigation::add()` to append items. Its optional second argument runs immediately, often before a user has signed in. For user-specific visibility in a service provider, defer the check with `DynamicFunctions::add()`. Protect the destination route separately.
 
 ~~~php
+use Aura\Base\Facades\DynamicFunctions;
 use Aura\Base\Navigation\Navigation;
 
 Navigation::add([
     [
         'name' => 'Reports',
+        'slug' => 'reports',
         'icon' => "<x-aura::icon icon='dashboard' />",
         'route' => 'reports.index',
         'group' => 'Analytics',
         'sort' => 100,
+        'conditional_logic' => DynamicFunctions::add(
+            fn (): bool => auth()->user()?->isSuperAdmin() ?? false,
+        ),
     ],
-], fn (): bool => auth()->check() && auth()->user()->isSuperAdmin());
+]);
 ~~~
 
 To clear the navigation, register a filter with `Navigation::clear()`. Filters registered after it can add items again:
@@ -83,7 +88,7 @@ app('hook_manager')->addHook('navigation', function (Collection $navigation): Co
 });
 ~~~
 
-Aura caches the grouped navigation for one hour. The cache key includes the authenticated user, current team, and registered resource list. Register filters from a provider's `boot()` method so they exist before the first navigation lookup.
+Aura caches the grouped navigation for one hour. The cache key includes the authenticated user, current team, registered resources, settings page slugs, base URL, and navigation configuration. Register filters from a provider's `boot()` method so they exist before the first navigation lookup. See [Performance](/docs/performance) for targeted invalidation.
 
 ## View injection hooks
 
@@ -118,6 +123,11 @@ The package provides these injection locations:
 
 | Name | Location |
 | --- | --- |
+| `dashboard_stats` | Replaces the default count cards above recent activity |
+| `dashboard_main` | Starts the wide column above recent records |
+| `dashboard_side` | Starts the side column above the setup links |
+| `navigation_footer_actions` | Top bar actions on desktop, replacing the built-in notification button |
+| `navigation_mobile_actions` | Top bar actions on phones |
 | `table_before`, `table_after` | Before and after the resource table |
 | `table_before_{Type}`, `table_after_{Type}` | Before and after a table for a resource type, such as `table_before_Article` |
 | `header_before`, `header_after` | Before and after the table header |
@@ -128,7 +138,21 @@ The package provides these injection locations:
 | `post_edit_breadcrumbs_before`, `post_edit_breadcrumbs_after` | Before and after edit-screen breadcrumbs |
 | `post_edit_title_before`, `post_edit_title_after` | Before and after the edit-screen title |
 
-The `{Type}` part uses the resource's `getType()` value.
+The `{Type}` part uses the resource's `getType()` value. The dashboard switches to a two-column layout when `dashboard_main` or `dashboard_side` renders content. Supply `dashboard_stats` too if the custom layout needs counts. On an empty dashboard with only a stats slot, Aura shows that slot as the onboarding content.
+
+For example, add a task list for authorized users. The callback runs when the dashboard renders, so it can check access before it loads the view. The view should escape user-entered data with Blade's usual `{{ }}` syntax.
+
+~~~php
+use Aura\Base\Facades\Aura;
+
+Aura::registerInjectView('dashboard_side', function (): string {
+    if (! auth()->user()?->can('viewAny', new \App\Aura\Resources\Task)) {
+        return '';
+    }
+
+    return view('dashboard.my-tasks')->render();
+});
+~~~
 
 ## Eloquent events on resources
 
@@ -144,6 +168,10 @@ use Illuminate\Support\Str;
 
 class Article extends Resource
 {
+    public static string $type = 'Article';
+
+    public static ?string $slug = 'article';
+
     protected static function booted(): void
     {
         parent::booted();
@@ -205,6 +233,10 @@ use Aura\Base\Fields\Field;
 
 class Price extends Field
 {
+    public $edit = 'aura::fields.number';
+
+    public $view = 'aura::fields.view-value';
+
     public function get($class, $value, $field = null): float
     {
         return (float) $value / 100;
@@ -312,8 +344,6 @@ Aura emits the login event after authentication completes:
 
 Opening the two-factor challenge with a valid password does not emit the event. Neither does submitting an invalid one-time password.
 
-The current package has no `LoginChanged` event class or method. Listen for `LoggedIn` when you need the successful Aura login signal.
-
 ## Livewire component events
 
 Aura's built-in components use the following Livewire events. Event names are case-sensitive.
@@ -353,7 +383,7 @@ A resource save follows Laravel's Eloquent event order:
 2. `creating` fires for a new resource, or `updating` fires for an existing resource.
 3. Eloquent writes the row.
 4. `created` fires for a new resource, or `updated` fires for an existing resource.
-5. `saved` fires. Aura processes queued field values, calls field `saved()` methods, fires `metaSaved`, and clears the fields cache.
+5. `saved` fires. Aura processes queued field values, calls field `saved()` methods, fires `metaSaved`, and clears the fields cache. Resources using `RecordsActivity` compare tracked values after meta storage has finished. See [Record layouts](/docs/record-layouts#record-history).
 
 Do not rely on the order in which separate application listeners run for the same Eloquent event. Choose an event that fires after the processing your code depends on.
 

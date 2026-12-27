@@ -160,6 +160,10 @@ field:
 ~~~php
 class Product extends Resource
 {
+    public static string $type = 'Product';
+
+    public static ?string $slug = 'product';
+
     public static $customTable = true;
 
     public static bool $usesMeta = false;
@@ -194,6 +198,10 @@ columns from meta fields before adding input field slugs at runtime:
 ~~~php
 class Product extends Resource
 {
+    public static string $type = 'Product';
+
+    public static ?string $slug = 'product';
+
     public static $customTable = true;
 
     public static bool $usesMeta = true;
@@ -239,7 +247,7 @@ expects:
 | --- | --- |
 | <code>aura:resource Product</code> | Creates a resource class in the configured resource path. |
 | <code>aura:resource Product --custom</code> | Creates a resource class with <code>$customTable</code>, <code>$usesMeta = false</code>, and a table name. It does not create the table. |
-| <code>aura:field ColorPicker</code> | Field class plus edit and display Blade views in the configured field path. |
+| <code>aura:field ColorPicker</code> | Field class in the configured path and two Blade components under <code>resources/views/components/fields</code>. |
 | <code>aura:create-resource-migration "App\Aura\Resources\Product"</code> | Migration columns derived from the resource's fields and table. It does not run the migration. |
 | <code>aura:create-resource-permissions</code> | Generates missing resource permission rows. |
 | <code>aura:schema-update</code> | Compares a supported <code>Schema::create</code> migration with the existing table. |
@@ -350,32 +358,28 @@ Aura discovers application resources and fields from
 ],
 ~~~
 
-Register classes from another path or package in a service provider:
+If a class lives outside the discovery path, register it before Aura builds
+the admin routes. In a Laravel application provider, use the registration phase.
 
 ~~~php
-use Aura\Base\Facades\Aura;
+use Aura\Base\Aura;
 
-public function boot(): void
+public function register(): void
 {
-    Aura::registerResources([
-        \Acme\Blog\Resources\Article::class,
-    ]);
-
-    Aura::registerFields([
-        \Acme\Blog\Fields\Rating::class,
-    ]);
+    $this->callAfterResolving(Aura::class, function (Aura $aura): void {
+        $aura->registerResources([\Acme\Blog\Resources\Article::class]);
+        $aura->registerFields([\Acme\Blog\Fields\Rating::class]);
+    });
 }
 ~~~
 
-The registration methods accept arrays of class names. There are no
-<code>resources()</code> or <code>fields()</code> registration shortcuts.
+For a Package Tools provider, see [Plugin registration](/docs/plugins#configure-the-service-provider).
 
 To replace an admin page, run <code>aura:customize</code>. It can generate an
 application Livewire component, copy the corresponding Blade view, or both.
-The command writes a static <code>indexComponent()</code>,
-<code>createComponent()</code>, <code>editComponent()</code>, or
-<code>viewComponent()</code> hook into the resource. The existing Aura route and
-route name continue to serve the replacement. Keep application components
+Full mode adds the component and view methods on the resource. For example,
+the edit page uses <code>editComponent()</code> and <code>editView()</code>.
+The existing Aura route and route name continue to serve the replacement. Keep application components
 under <code>App\Livewire</code>. Do not put application code in
 <code>Aura\Base\Livewire</code>.
 
@@ -427,9 +431,9 @@ public function modifySearch($query, $search)
 }
 ~~~
 
-The same field-level searchable definitions feed Aura's database-backed global
-search. Global search applies the resource's normal query and policy checks. It
-does not resolve a related record's title or a display closure before matching.
+The same field-level definitions feed Aura's database-backed global search.
+Global search checks access separately from table search. A table's
+<code>modifySearch()</code> does not change how global search matches records.
 See [Global search](/docs/global-search) for its result and authorization
 rules.
 
@@ -475,7 +479,8 @@ allows a Global Admin, a Super Admin in the current team, or a user with the
 matching generated permission. See <code>Aura\Base\Policies\ResourcePolicy</code>
 for these standard Laravel policy methods.
 
-Generate permission rows after adding a resource:
+Generate permission rows after adding a resource. Use the first command with
+teams off or supply a team ID as in the second command.
 
 ~~~bash
 php artisan aura:create-resource-permissions
@@ -488,14 +493,15 @@ to rows whose <code>user_id</code> is the current user. It does not replace team
 scoping, and a resource that uses this permission needs a <code>user_id</code>
 column.
 
-Use Laravel abilities for resource actions:
+Authorize writes through the policy before changing the model. Check collection actions against an unsaved resource instance.
 
 ~~~php
-Gate::authorize('update', $product);
+use Illuminate\Support\Facades\Gate;
 
-if (auth()->user()->hasPermissionTo('create', Product::class)) {
-    // The permission check is explicit. The policy still guards the write.
-}
+Gate::authorize('update', $product);
+$product->update($validated);
+
+$canCreate = Gate::allows('create', new Product);
 ~~~
 
 The field's <code>validation</code> rules protect form input. They do not
@@ -509,7 +515,9 @@ jobs, and custom Livewire actions.
 With teams enabled, Aura scopes ordinary resource queries to the authenticated
 user's current team. These queries return no records if the user has no current
 team. Normal saves receive their <code>team_id</code> from the active team
-context.
+context. Guest queries have no team scope. Apply explicit team and visibility
+filters to public requests. For [queued work](/docs/teams#queued-work-for-one-team),
+capture the actor and team ID when dispatching the job.
 
 The built-in resources have different ownership rules:
 

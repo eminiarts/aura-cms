@@ -1,12 +1,12 @@
 # Settings
 
-The Settings page lets administrators configure the admin theme and installed plugins. Aura saves these choices in a database option record, separately from configuration files and user preferences. AI provider credentials remain in environment-backed configuration; the AI page is read-only.
+Use **Appearance** to change the admin theme and logos. Plugins can register their own pages under Settings. Editable pages share one database option per team, or one for the application when teams are off. The **AI** page reads provider configuration from Laravel and does not store credentials.
 
 ![Settings page](/images/docs/settings/settings-general.png)
 
 ## Settings page
 
-The page is available at `/admin/settings` by default. If you change the admin path through `aura.path`, the settings URL becomes `/{path}/settings`. You can link to it using the named route `aura.settings`.
+The Appearance page is available at `/admin/settings` by default. If you change the admin path through `aura.path`, the settings URL becomes `/{path}/settings`. You can link to it using the named route `aura.settings`.
 
 Aura uses its built-in Livewire settings component by default. You can replace it through `aura.components.settings`:
 
@@ -37,17 +37,17 @@ Set the feature flag to `false` to remove the page:
 ],
 ~~~
 
-The Appearance page requires a super admin role in the current team. Registered plugin pages may declare their own `viewAbility` and `updateAbility` gates:
+Appearance requires a Super Admin role in the current team, or in the role catalog with teams off. Registered pages may declare their own `viewAbility` and `updateAbility` gates.
 
 - A page without declared abilities is available only to super admins.
 - When a page declares an ability, that gate alone decides. Super admins are not let in automatically, so define the gate so that it allows them, for example by checking a role permission that super admins hold.
-- A page that declares only `viewAbility` can be edited only by super admins.
+- On a page with only `viewAbility`, updates require a Super Admin role. The user must also pass the view gate to open the page.
 - Users who pass the update gate may also view the page.
 - Saving stores only the fields of the page being saved.
 
-The read-only AI status page declares the instance-level Global Admin gate as its view ability, so it is not available to a team Super Admin.
+The read-only [AI status page](/docs/ai-connector) requires Global Admin status. A Global Admin can open it without a current team. A team Super Admin role alone grants no access.
 
-The separate option resource follows the normal resource policy. Super admins and global admins have blanket access through that policy, while other users need the relevant resource permissions. Access to the option resource does not grant access to the Settings page.
+The separate Option resource follows its resource policy. Be careful when granting `update-option`. It allows editing the underlying settings record directly, independently of a settings page's gates.
 
 ## Fields on the page
 
@@ -63,101 +63,24 @@ See [Plugins](/docs/plugins#register-a-settings-page) for the plugin registratio
 
 The Appearance page and its settings are described in [Themes](/docs/themes#the-appearance-page).
 
-The primary palette options are:
+The built-in page includes a choice of bundled and system fonts. Configure custom fonts, login images, favicons, and semantic colors in `aura.theme`. See [Themes](/docs/themes) for the supported values and palette names.
 
-~~~text
-aura-indigo, aura, red, orange, amber, yellow, lime, forest-green, green, emerald,
-mountain-meadow, teal, ocean-breeze, cyan, sky, blue, indigo, violet,
-purple, fuchsia, pink, rose, sandal, desert-sand, salmon, autumn-rust,
-slate, dark-slate, blackout, obsidian, amethyst, opal, gray, zinc,
-neutral, stone, sandstone, rose-quartz, olive, smaragd, custom
-~~~
+## Storage and team context
 
-The gray palette options are:
+Aura stores settings as JSON in the `value` column of the `options` table. `Aura\Base\Settings\SettingsStore` resolves the current team, merges changes, and clears the affected cache entries. Settings values are available to the application in plain text. Keep credentials in environment-backed Laravel configuration.
 
-~~~text
-slate, dark-slate, blackout, obsidian, amethyst, opal, gray, zinc,
-neutral, stone, sandstone, rose-quartz, olive, smaragd, custom
-~~~
+| Installation | Option name | Team column |
+| --- | --- | --- |
+| Teams enabled | `team.{currentTeamId}.settings` | `options.team_id` identifies the current team |
+| Teams off | `settings` | The table has no `team_id` column |
 
-Selecting a custom palette shows color fields for each of these shades:
-
-~~~text
-primary-25, primary-50, primary-100, primary-200, primary-300,
-primary-400, primary-500, primary-600, primary-700, primary-800,
-primary-900, primary-950
-
-gray-25, gray-50, gray-100, gray-200, gray-300, gray-400,
-gray-500, gray-600, gray-700, gray-800, gray-900, gray-950
-~~~
-
-The built-in page does not include login backgrounds, favicons, fonts, or semantic colors. Configure those under `aura.theme` using the `login-bg`, `login-bg-darkmode`, `app-favicon`, `app-favicon-darkmode`, `font`, and `colors` keys. You can also expose them through a custom settings component.
-
-## Storage and Team context
-
-Aura stores settings in the `options` table through its option resource:
-
-~~~php
-namespace Aura\Base\Resources;
-
-use Aura\Base\Resource;
-
-class Option extends Resource
-{
-    public static $customTable = true;
-    public static ?string $slug = 'option';
-    public static string $type = 'Option';
-
-    protected $table = 'options';
-    protected $fillable = ['name', 'value', 'team_id'];
-    protected $casts = ['value' => 'array'];
-}
-~~~
-
-The settings are stored as JSON in the value column. Eloquent casts them to a PHP array when you read the record. `SettingsStore` owns settings persistence, current-team resolution, secret encryption, and cache invalidation.
-
-### Teams enabled
-
-Teams are enabled by default, and each team has its own settings. When the page opens, it loads or creates a row for the current team:
-
-~~~text
-name: team.{currentTeamId}.settings
-team_id: currentTeamId
-~~~
-
-With teams enabled, option queries are scoped to the current team. When saving an option without a team ID, Aura fills it from the authenticated user's current team. Both the option name and its `team_id` column identify the team.
-
-When the user switches teams, the Settings page reads the new team's settings. It does not merge a shared database settings row into each team's settings.
-
-### Teams-off mode
-
-Set `aura.teams` to `false`, normally through `AURA_TEAMS=false`. The page uses one row:
-
-~~~text
-name: settings
-team_id: null
-~~~
-
-With teams disabled, option queries have no team scope. Reading settings through the Aura facade returns this shared row.
+Opening a page with inputs loads or creates the settings row. Switching teams loads the newly selected team's settings. A read-only status page with no inputs does not create a row.
 
 ## Defaults and precedence
 
-When it first creates the settings row, Aura combines defaults from every registered page. The General page contributes six appearance settings from the application's theme configuration:
+On first use, Aura initializes the row from the configured appearance presets, including palettes, color mode, sidebar, density, corners, borders, button color, and font. Other pages contribute form defaults through their field definitions or the page's `defaults` array. A page default takes precedence over the corresponding field default.
 
-~~~json
-{
-    "darkmode-type": "auto",
-    "sidebar-type": "dark",
-    "color-palette": "aura",
-    "gray-color-palette": "slate",
-    "sidebar-size": "standard",
-    "sidebar-darkmode-type": "dark"
-}
-~~~
-
-The example shows the shipped defaults. If your application changes `aura.theme`, Aura uses your configured values when it creates the row.
-
-After loading the row, the component prepares a form value for every declared input. Saving the form writes all of those values back to the option record. The saved settings can therefore include logos, custom color shades, and empty values alongside the six initial keys.
+For each input on the selected page, a saved value takes precedence over the configured theme or registered default. Saving writes only that page's input fields. A registered default alone does not write a value to the database. Pass a fallback to `Aura::setting()` when reading a setting before the page has been saved.
 
 Runtime theme resolution uses three sources in this order:
 
@@ -182,7 +105,7 @@ $palette = Aura::setting(
 );
 ~~~
 
-The helper selects the current team's settings when teams are enabled. Do not store credentials in Aura settings; use environment-backed Laravel configuration.
+With teams enabled, the helper reads from the current team. In a job or public route, pass a trusted team ID explicitly, for example `Aura::setting('support-email', null, $teamId)`. This lookup does not authorize the caller. Without a current team or an explicit ID, the helper returns the fallback value.
 
 Use `SettingsStore` to update the current context programmatically:
 
@@ -200,14 +123,15 @@ Aura does not generate a REST endpoint for settings or options. If your applicat
 
 The option resource provides a separate interface for managing option records at `/admin/option` by default. It is registered under `aura.resources.option`.
 
-It declares two fields:
+The list shows the following fields.
 
 | Field | Slug | Type | Rules |
 | --- | --- | --- | --- |
 | Name | `name` | `Text` | Required, shown on the index |
-| Value | `value` | `Textarea` | Required, hidden from the index |
+| Value | `value` | `Json` | Required, valid JSON. The list shows a summary. |
+| Updated | `updated_at` | `Datetime` | List only |
 
-The model casts stored JSON values to PHP arrays. To find an option by name under the current query scope, use `Option::byName($name)`.
+Enter valid JSON in the form. When writing through PHP, pass a native value such as an array, boolean, or string. The model encodes that value, so a pre-encoded JSON string would be stored as a string. To find an option by name under the current query scope, use `Option::byName($name)`.
 
 Use this resource to create, read, update, and delete generic option records. For theme settings, prefer the Aura facade helpers shown above. They handle the settings name, team context, and cache together.
 
@@ -228,61 +152,42 @@ $user->deleteOption('table_view.Post');
 
 With teams enabled, Aura saves and reads preferences for both the user and their current team. A user can therefore have different preferences in each team. With teams disabled, preference rows have no team ID.
 
-Aura's navigation uses user preferences for sidebar collapse and expanded groups. Table components use user preferences for table views, columns, column order, saved filters, Kanban statuses, and bookmarks. These rows do not override the theme settings row.
+Aura's navigation uses user preferences for sidebar collapse and expanded groups. Tables use preferences for views, columns, column order, saved filters, and Kanban statuses. The bookmark component also uses user options. These rows do not override the theme settings row.
 
 The team model has the same methods for team-specific application options. Its option methods prefix names with `team.{teamId}.`.
 
 ## Extending Settings
 
-Composer plugins should register a `SettingsPage`; this keeps storage, ordering, field collision checks, and secret handling inside Aura. See [Register a settings page](/docs/plugins#register-a-settings-page).
-
-Applications can still replace the whole Livewire component when they need custom behavior that a registered page cannot provide. Extend the built-in component and register it under `aura.components.settings`:
+To add a setting, register a page in your application service provider's `boot()` method. Give each field a slug unique across all settings pages.
 
 ~~~php
-namespace App\Livewire;
+use Aura\Base\Facades\Aura;
+use Aura\Base\Fields\Email;
+use Aura\Base\Settings\SettingsPage;
 
-use Aura\Base\Livewire\Settings as BaseSettings;
-
-class CustomSettings extends BaseSettings
-{
-    public static function getFields(): array
-    {
-        return array_merge(parent::getFields(), [
+Aura::registerSettingsPages('acme/support', [
+    new SettingsPage(
+        slug: 'support',
+        title: 'Support',
+        fields: [
             [
-                'type' => 'Aura\\Base\\Fields\\Panel',
-                'name' => 'Custom',
-                'slug' => 'panel-custom',
-            ],
-            [
-                'type' => 'Aura\\Base\\Fields\\Text',
+                'type' => Email::class,
                 'name' => 'Support email',
                 'slug' => 'support-email',
+                'validation' => 'required|email',
             ],
-        ]);
-    }
-}
+        ],
+    ),
+]);
 ~~~
 
-~~~php
-// config/aura.php
-'components' => [
-    'settings' => App\Livewire\CustomSettings::class,
-],
-~~~
+A Super Admin can now edit **Support** at `/admin/settings/support`. Read the value with `Aura::setting('support-email')`. See [Register a settings page](/docs/plugins#register-a-settings-page) for custom access rules.
 
-Aura saves the added support email field alongside the other settings. Read it through the facade:
-
-~~~php
-$email = Aura::setting('support-email');
-~~~
+The built-in component reads the active page's fields from `SettingsRegistry`. Overriding `Settings::getFields()` alone does not register a page or add controls to Appearance. To replace the whole screen, set `aura.components.settings` to a compatible Livewire component. It must handle both the default route and the optional page slug.
 
 ## Cache invalidation
 
-Saving the built-in Settings page invalidates only the cache entries for the shared or current-team settings record. Programmatic changes should use `SettingsStore::put()` or `SettingsStore::store()` for the same scoped invalidation.
-
-Updating the option model directly bypasses these guarantees.
-
-The user model's update and delete methods clear the cache entry for the preference they change. Team option writes also clear their prefixed entry. The facade cache key includes the current team ID, so switching teams selects a different cached value.
+Saving a settings page or using `SettingsStore::put()` clears the settings cache for the affected context. Saving or deleting an Option model also invalidates cached reads of its name, the old name on rename, and matching wildcard prefixes. Direct SQL updates skip these model events.
 
 ## Supported APIs
 
@@ -301,7 +206,7 @@ These are the supported PHP entry points for this data:
 | `Team::getOption()` / `updateOption()` / `deleteOption()` | Reads or writes team-prefixed options | One team |
 | `User::getOption()` / `updateOption()` / `deleteOption()` | Reads or writes user-prefixed options | One user and current team |
 | `Aura::registerSettingsPages($source, $pages)` | Registers settings pages, fields, and defaults | Application boot process |
-| `Settings::getFields()` | Resolves the fields from the settings registry | The configured Settings component |
+| `SettingsRegistry::page($slug)` | Returns the registered page definition, or `null` | Application registry |
 
 Authorize programmatic writes in your application. The Settings page and the resource interface check access, but the model and facade helpers do not.
 

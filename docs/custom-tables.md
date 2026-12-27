@@ -32,7 +32,7 @@ When meta storage is disabled for a custom table, every input field you save nee
 
 ## Define a custom-table resource
 
-This resource stores its name, description, and status in the products table:
+This resource stores its name, description, and status in the `products` table.
 
 ~~~php
 <?php
@@ -71,19 +71,29 @@ class Product extends Resource
                 'name' => 'Status',
                 'slug' => 'status',
                 'type' => 'Aura\\Base\\Fields\\Select',
+                'default' => 'draft',
+                'validation' => 'required|in:draft,active',
+                'options' => [
+                    ['key' => 'draft', 'value' => 'Draft'],
+                    ['key' => 'active', 'value' => 'Active'],
+                ],
             ],
         ];
     }
 }
 ~~~
 
-Create a column for each field, along with the standard columns required by your migration. Use Eloquent's `$casts` property for values that need conversion, such as booleans, arrays, or decimals.
+Create a column for each ordinary input field. With `$usesMeta = false`, Aura writes values directly through Eloquent, bypassing field save hooks. Add casts or mutators for values such as booleans, arrays, and decimals. For JSON, use a JSON or text column with an `array` cast.
 
 To keep optional fields in the shared meta table, leave `$usesMeta` set to `true`. Declare the fields that belong in your custom table in `$fillable`:
 
 ~~~php
 class Product extends Resource
 {
+    public static string $type = 'Product';
+
+    public static ?string $slug = 'product';
+
     public static $customTable = true;
 
     public static bool $usesMeta = true;
@@ -154,7 +164,7 @@ The command reads the table name from the loaded resource through `getTable()`. 
 php artisan aura:create-resource-migration "App\Aura\Resources\Product" --table=inventory_items
 ~~~
 
-The command creates or rewrites a `create_{table}_table` migration using the resource's input fields. It skips grouping fields such as panels and tabs. Headings still count as input fields and produce columns. The migration contains:
+The command creates a `create_{table}_table` migration using the resource's `inputFields()` list. An existing create migration stays intact. The generator skips grouping fields such as panels and tabs. Headings still count as input fields and produce columns. Check computed and presentation-only fields when reviewing the generated schema. It includes the following columns.
 
 - A primary key named `id`.
 - One column for each input field.
@@ -191,7 +201,7 @@ Schema::create('products', function (Blueprint $table) {
 });
 ~~~
 
-The team column appears only when teams are enabled. The generator does not add indexes, defaults, foreign key constraints, cascade rules, or soft deletes. It writes the timestamp columns separately instead of using `$table->timestamps()`. Review the migration and add anything your schema needs before running it:
+The team column appears only with teams enabled. The generator creates the primary key. Add secondary indexes, defaults, foreign key constraints, cascade rules, or soft deletes as required. It writes the timestamp columns separately instead of using `$table->timestamps()`. Review the migration and add anything your schema needs before running it:
 
 ~~~bash
 php artisan migrate
@@ -201,40 +211,35 @@ Generating the migration does not apply it to the database. For an existing tabl
 
 ## Convert an existing posts resource
 
-The conversion command accepts a resource class:
+Use this command for a resource defined in your application that still uses the shared `posts` table. For a new resource, start with `aura:resource Product --custom` instead.
+
+Back up your data, commit the resource class, and test on a copy. The conversion edits PHP source and creates a Laravel migration. Review both before changing a shared database.
 
 ~~~bash
-php artisan aura:migrate-from-posts-to-custom-table "App\Aura\Resources\Product"
+php artisan aura:migrate-from-posts-to-custom-table 'App\Aura\Resources\Product'
 ~~~
 
-If you omit the class, the command prompts you to choose a resource. It then:
+The command requires an application class under `app/` that inherits the default `$table`, `$customTable`, and `$usesMeta` declarations. The target must be a new table on the default connection. Resources with relationship fields, pivot links, or unmapped or duplicate meta entries need an application-specific migration.
 
-1. Edits the resource class file.
-2. Enables custom table storage by setting `$customTable = true`.
-3. Sets `$table` to the snake-case plural of the resource's class name, without its namespace.
-4. Generates a migration for that table using `aura:create-resource-migration`.
-5. Asks whether to run the migration.
-6. Asks whether to start the data transfer command.
+It derives the table name from the class and creates a migration. Unlike a fresh `--custom` table, the conversion schema retains shared post columns such as `title`, `content`, `status`, and `slug`. The command offers to run only this migration. If you accept, it then offers to copy the records. Both prompts default to no.
 
-When the resource file has no explicit custom table declaration, the command also disables meta storage. If the file already declares `$customTable`, the command updates it but leaves `$usesMeta` unchanged. Inspect the resulting class and migration to confirm the intended storage mode.
+On success, the command sets `$customTable = true`, `$usesMeta = false`, and the new `$table` name in the resource file. This happens even if you defer the migration. Finish creating the table before using the updated resource.
 
-The command changes the PHP source while Artisan is already running. Reload the application process before relying on the optional transfer prompt. Data transfer requires your confirmation. It does not guarantee that all data is preserved and does not run in a single transaction.
+Review every input field's destination column and type, especially JSON, dates, nullable fields, and IDs referenced by other records. Add any shared columns your application needs beyond the generated fields. After reviewing the migration, run `php artisan migrate` and transfer the data separately if you skipped the interactive copy.
 
 ## Transfer existing data
 
-The separate transfer command accepts a resource class:
+If the resource already uses a column-only custom table and the migration has run, use the standalone transfer.
 
 ~~~bash
-php artisan aura:transfer-from-posts-to-custom-table "App\Aura\Resources\Product"
+php artisan aura:transfer-from-posts-to-custom-table 'App\Aura\Resources\Product'
 ~~~
 
-If you omit the class, the command prompts you to choose a resource. It finds records in the posts table whose type matches the resource and loads their meta values. It then creates records through the resource's `create()` method, passing timestamps, user and team IDs, meta values, and the post attributes exposed by Eloquent.
+The destination must be empty and include columns for the resource's input fields, primary key, owner, timestamps, and other non-null post values except the `type` discriminator. Both tables must match the configured teams mode. With teams enabled both need `team_id`. The command refuses to append a second copy to a nonempty destination.
 
-The transfer inserts new rows with new IDs. Running it again can create duplicates, and a failure can leave a partial transfer because the command does not use a single transaction.
+Aura copies matching posts and their meta values in a database transaction. It preserves record IDs, ownership, team assignment, and timestamps. The copy does not invoke Eloquent save hooks. Original posts and meta rows remain in place. The transaction covers the data copy only. The generated migration and source changes are separate steps.
 
-The destination table must have a column for every attribute passed to `create()`. Generated migrations commonly omit shared post columns such as title, content, type, or slug. Review and adapt the migration, or write a transfer specific to your application. Back up the database and test on a copy first.
-
-Enabling custom table storage or changing field definitions never starts a transfer automatically.
+Check counts, field values, and the next insert before switching application traffic. If the data needs transformations or a custom key mapping, use an application-specific migration. Changing `$customTable` alone does not copy any records.
 
 ## Built-in resources
 

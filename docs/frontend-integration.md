@@ -1,20 +1,23 @@
 # Frontend integration
 
-Aura provides an authenticated admin panel and Eloquent resource classes. You build the public site or API in your Laravel application, including routes, authentication, publication rules, team selection, rate limiting, and media access.
+Aura provides an authenticated admin panel and Eloquent resource classes. Your Laravel application decides which records, related data, and files visitors may see. This guide uses the same query for a Blade page and a read-only JSON API.
 
-This guide explains how to read Aura data in Blade views and API endpoints. The examples use a blog post resource stored in Aura's shared table. Adjust the publication and team rules to match your application before exposing any record.
+## Define a resource
 
-## Define a Resource
-
-To define a resource, extend `Aura\\Base\\Resource` and return an array of fields from `getFields()`. Each field's `type` names its PHP class. Field definitions use arrays rather than a fluent builder.
-
-For example, save this as `app/Aura/Resources/BlogPost.php`:
+Save the following class as `app/Aura/Resources/BlogPost.php`. Editors choose a publication status in the admin. The public query below matches only the explicit value `published`. Records created with the shared `posts.status` database default of `publish` stay out of this listing.
 
 ```php
 <?php
 
 namespace App\Aura\Resources;
 
+use Aura\Base\Fields\Image;
+use Aura\Base\Fields\Slug;
+use Aura\Base\Fields\Status;
+use Aura\Base\Fields\Tags;
+use Aura\Base\Fields\Text;
+use Aura\Base\Fields\Textarea;
+use Aura\Base\Fields\Wysiwyg;
 use Aura\Base\Resource;
 use Aura\Base\Resources\Tag;
 
@@ -24,419 +27,301 @@ class BlogPost extends Resource
 
     public static string $type = 'BlogPost';
 
-    protected static bool $title = true;
-
     public static function getFields(): array
     {
         return [
             [
+                'name' => 'Title',
+                'type' => Text::class,
+                'slug' => 'title',
+                'validation' => 'required|string|max:255',
+                'searchable' => true,
+            ],
+            [
+                'name' => 'Slug',
+                'type' => Slug::class,
+                'slug' => 'slug',
+                'based_on' => 'title',
+                'disabled' => true,
+                'custom' => true,
+                'validation' => 'required|string|alpha_dash|max:255',
+            ],
+            [
+                'name' => 'Status',
+                'type' => Status::class,
+                'slug' => 'status',
+                'default' => 'draft',
+                'options' => [
+                    ['key' => 'draft', 'value' => 'Draft', 'color' => 'bg-gray-100 text-gray-800'],
+                    ['key' => 'published', 'value' => 'Published', 'color' => 'bg-green-100 text-green-800'],
+                ],
+                'validation' => 'required|in:draft,published',
+            ],
+            [
                 'name' => 'Excerpt',
-                'type' => 'Aura\\Base\\Fields\\Textarea',
+                'type' => Textarea::class,
                 'slug' => 'excerpt',
                 'searchable' => true,
             ],
             [
+                'name' => 'Content',
+                'type' => Wysiwyg::class,
+                'slug' => 'content',
+                'on_index' => false,
+            ],
+            [
                 'name' => 'Featured image',
-                'type' => 'Aura\\Base\\Fields\\Image',
+                'type' => Image::class,
                 'slug' => 'featured_image',
-                'max' => 1,
+                'max_files' => 1,
+                'validation' => 'nullable|array|max:1',
             ],
             [
                 'name' => 'Categories',
-                'type' => 'Aura\\Base\\Fields\\Tags',
+                'type' => Tags::class,
                 'slug' => 'categories',
                 'resource' => Tag::class,
             ],
-            [
-                'name' => 'Published at',
-                'type' => 'Aura\\Base\\Fields\\Datetime',
-                'slug' => 'published_at',
-            ],
-            [
-                'name' => 'Meta title',
-                'type' => 'Aura\\Base\\Fields\\Text',
-                'slug' => 'meta_title',
-            ],
-            [
-                'name' => 'Meta description',
-                'type' => 'Aura\\Base\\Fields\\Text',
-                'slug' => 'meta_description',
-            ],
         ];
+    }
+
+    public function title(): string
+    {
+        return (string) $this->title;
     }
 }
 ```
-
-This example uses the default shared `posts` table and meta storage. Categories use Aura's built-in tag resource, which you can replace with your own.
 
 ## Understand storage
 
-The way a resource stores its fields determines how you query them. By default, resources share the `posts` table, whose migration defines these columns:
-
-```text
-id, title, content, type, status, slug, user_id, parent_id, order,
-created_at, updated_at, deleted_at
-```
-
-When teams are enabled, the table also has a `team_id` column. Queries that support installations with and without teams must check this setting before referencing the column.
-
-Fields whose slugs match the base model's fillable columns use those columns. Other input fields use the polymorphic `meta` table when meta storage is enabled. In this example, the excerpt, featured image, publication date, and SEO fields use meta storage. Categories use the `post_relations` pivot table because tags are a relationship field.
-
-You can inspect a field's storage at runtime:
+`title`, `slug`, `status`, and `content` are columns on the shared `posts` table. The excerpt and image IDs use `meta`. The `Tags` field links the post to Aura's built-in `Tag` resource through the `post_relations` pivot table.
 
 ```php
+use App\Aura\Resources\BlogPost;
+
 $post = new BlogPost;
 
-$post->isMetaField('status');          // false
 $post->isTableField('status');         // true
 $post->isMetaField('featured_image');  // true
-$post->isTableField('featured_image'); // false
 ```
 
-A resource can use its own table by setting `public static $customTable = true`. Fields listed in the model's fillable columns then use that table. Meta storage remains enabled by default for other input fields. Set `public static bool $usesMeta = false` only when the custom table migration defines a column for every input field slug.
+For [custom tables](/docs/custom-tables), adapt column names to the migration. With `$usesMeta = true`, the original `$fillable` list determines which values use columns. With `$usesMeta = false`, every ordinary input field needs its own column.
 
 ## Protect public reads
 
-Aura protects admin routes with the configured `aura-admin` middleware, which includes `web` and `auth`. Resource queries also apply model scopes. For resources stored in the posts table, these filter by resource type, team when enabled, and scoped permissions for authenticated Aura users.
+Aura's team scope adds **no team condition for guests**. A plain `BlogPost::where('status', 'published')` query can return content from every team. Apply the site's team to the query and to each related resource, including attachments. Keep Aura's global scopes in place.
 
-These scopes do not decide which records are public. The team scope adds no team condition for unauthenticated requests, so filtering by published status alone can return records from every team. Your application must also filter by the site's team. Keep Aura's scopes and add these public filters to the query. Do not call `withoutGlobalScopes()` for a public listing.
+In your application, use middleware to resolve the request host to a published site and reject unknown hosts. With teams enabled, set the trusted integer team ID in `$request->attributes` under `public_team_id`. Never take it from a query parameter or form field.
 
-Use application middleware to identify the site from the request host. It should reject unknown or unpublished sites and, when teams are enabled, set a server-controlled `public_team_id` request attribute. Do not accept a team ID from a query string or request body. Add a policy if individual records need further visibility checks.
-
-The following query is for the shared `posts` storage profile. `status = 'publish'` is the default posts status. If your application uses another status value or a meta publication field, replace that condition with the value declared by your application.
+Save this query as `app/Queries/PublicBlog.php`. Both the index and detail routes will use it. This example considers a tag public when its status is `publish`, the default for a tag created in the shared table. Use your own tag publication rule if it differs.
 
 ```php
+<?php
+
+namespace App\Queries;
+
 use App\Aura\Resources\BlogPost;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Http\Request;
 
-function publicBlogPosts(Request $request): Builder
+class PublicBlog
 {
-    $teamId = $request->attributes->get('public_team_id');
+    public static function posts(Request $request): Builder
+    {
+        $teams = config('aura.teams');
+        $teamId = $request->attributes->get('public_team_id');
 
-    abort_unless(! config('aura.teams') || $teamId !== null, 404);
+        abort_if($teams && (! is_int($teamId) || $teamId < 1), 404);
 
-    $model = new BlogPost;
+        return BlogPost::query()
+            ->where('posts.status', 'published')
+            ->where('posts.slug', '<>', '')
+            ->whereNull('posts.deleted_at')
+            ->when($teams, fn (Builder $query) => $query->where('posts.team_id', $teamId))
+            ->with([
+                'categories' => function (MorphToMany $categories) use ($teams, $teamId): void {
+                    $categories->where('posts.status', 'publish')
+                        ->whereNull('posts.deleted_at');
 
-    return $model->newQuery()
-        ->where($model->qualifyColumn('status'), 'publish')
-        ->whereNotNull($model->qualifyColumn('slug'))
-        ->when(config('aura.teams'), function (Builder $query) use ($teamId): void {
-            $query->where(
-                $query->getModel()->qualifyColumn('team_id'),
-                $teamId,
-            );
-        })
-        ->orderByDesc($model->qualifyColumn('created_at'));
+                    if ($teams) {
+                        $categories->where('posts.team_id', $teamId);
+                    }
+                },
+            ])
+            ->latest('posts.created_at')
+            ->orderByDesc('posts.id');
+    }
 }
 ```
 
-The query checks whether teams are enabled before filtering by team, and retains Aura's resource type scope. The site middleware and published-status filter determine which records are public. To preview drafts, use a separate authenticated route and policy without removing model scopes.
-
-Apply the same team and publication rules to related resources. Eager loading does not authorize access to them. For example, restrict the category query to the public site's team:
-
-```php
-$posts = publicBlogPosts($request)
-    ->with([
-        'categories' => function (Builder $query) use ($request): void {
-            $teamId = $request->attributes->get('public_team_id');
-
-            if (config('aura.teams')) {
-                $query->where($query->getModel()->qualifyColumn('team_id'), $teamId);
-            }
-        },
-    ])
-    ->paginate(12);
-```
-
-For related resources with custom tables, filter only columns defined by their migrations. Add any visibility rules beyond team membership to your query or policy as well.
+The tag query joins `posts` to `post_relations`, so qualify shared column names such as `posts.slug`. Laravel passes the relationship object to the eager-loading callback. For a `Tags` field this is a `MorphToMany`.
 
 ## Query base and meta fields
 
-Use ordinary `where` clauses for physical columns. Use Aura's meta scopes for values stored in `meta`.
+Use `where()` for physical columns. For values in the meta table, use [Aura's meta scopes](/docs/meta-fields).
 
 ```php
-use App\Aura\Resources\BlogPost;
+use App\Queries\PublicBlog;
 
-$published = publicBlogPosts($request)->get();
-
-$matchingExcerpt = publicBlogPosts($request)
-    ->whereMeta('excerpt', 'A short introduction')
+$posts = PublicBlog::posts($request)
+    ->whereMeta('excerpt', 'like', 'Laravel%')
     ->get();
+
+$post = PublicBlog::posts($request)->findOrFail($id);
 ```
 
-`whereMeta()` supports a key and value, a key, operator, and value, or an array of key and value pairs. `whereMetaContains()` is for JSON values stored in a meta row. `whereNotInMeta()` and `whereInMeta()` cover set membership. Calling `whereMeta()` for `status` will not search the `posts.status` column.
-
-To search fields declared with `'searchable' => true`, use the `searchIn` query-builder macro. It checks each field's storage and queries either its column or its meta value.
+The `searchIn` builder macro handles both kinds of storage. For a public endpoint, allow only fields you intend to make searchable by visitors. The list of `searchable` fields on the resource describes admin search and may include private fields.
 
 ```php
-$model = new BlogPost;
-$searchable = $model->getSearchableFields()->pluck('slug')->all();
+$input = $request->validate(['q' => ['required', 'string', 'max:100']]);
+$query = PublicBlog::posts($request);
 
-$posts = publicBlogPosts($request)
-    ->when($request->filled('q'), function (Builder $query) use ($model, $searchable, $request): void {
-        $query->searchIn($searchable, $request->input('q'), $model);
-    })
+$matches = $query
+    ->searchIn(['title', 'excerpt'], $input['q'], $query->getModel())
     ->paginate(12);
 ```
 
-Pass only field slugs that the resource declares as searchable. Keep the public publication and team conditions outside the search callback so a search term cannot bypass them.
-
 ## Read resolved field values
 
-Read resolved field values from `$post->fields`, a collection keyed by field slug. Aura uses each field class to resolve its value, applies conditional visibility, and omits hidden fields. For meta fields, you can also read the same value as a property on the model.
-
 ```php
-$post = publicBlogPosts($request)->firstOrFail();
-
-$post->title;                    // a posts column
-$post->excerpt;                  // a resolved meta value
-$post->fields['meta_title'];     // the same value through the field map
-$post->featured_image;           // an array of attachment IDs
-$post->fields['categories'];     // an array of related IDs
-$post->categories;               // an Eloquent collection of Tag models
+$post->title;                  // posts.title
+$post->excerpt;                // decoded meta value
+$post->fields['excerpt'];      // same value in the computed field map
+$post->featured_image;         // attachment IDs, or null if unset
+$post->fields['categories'];   // related IDs
+$post->categories;             // eager-loaded Tag models
 ```
 
-Use the collection when you need several resolved values. Keep the raw meta relation out of public API responses, since its key/value layout is an internal storage detail.
+The `fields` collection is a convenience for rendering. Return an explicit list of public values in an API response. Display flags and conditional logic do not authorize public access.
 
-## Work with relationship fields
-
-Some relationship fields create Eloquent relationships that you can access by field slug.
-
-Tags fields use a polymorphic many-to-many relationship through the `post_relations` pivot table. Has-many fields use that pivot too, unless you set the `column` option to use a normal Eloquent one-to-many relationship. You can eager load these relationships by field slug:
-
-```php
-$posts = publicBlogPosts($request)
-    ->with('categories')
-    ->get();
-
-foreach ($posts->first()?->categories ?? [] as $category) {
-    echo $category->title();
-}
-```
-
-Belongs-to fields store a selected ID without creating an Eloquent relationship. Image and file fields also store values without exposing attachment relationships. For example, a belongs-to field named `author_id` does not support `with('author')`. Query the related resource using the stored ID and apply its public team and visibility rules.
+`Tags` and `HasMany` fields support eager loading by field slug. A `BelongsTo` field stores a selected ID. It does not define an Eloquent relationship called `author` for a field named `author_id`. Define that relationship in PHP or query the related resource explicitly, including its own publication rules.
 
 ## Resolve images and files
 
-Image and file fields store JSON and return decoded values, usually arrays of attachment IDs. Query the configured attachment resource using the stored ID and apply your application's public media policy.
-
-The following helper assumes that attachments in the selected team are public. Add any separate host publication condition before returning the attachment.
+An `Image` or `File` field stores attachment IDs. The following example assumes each image in the site's team may be published. Use this code only after fetching the post through `PublicBlog::posts()`. If only some media are public, apply your own media policy before returning a URL.
 
 ```php
 use Aura\Base\Resources\Attachment;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
 
-function publicAttachment(mixed $id, mixed $teamId): ?Attachment
-{
-    if ($id === null || (config('aura.teams') && $teamId === null)) {
-        return null;
-    }
+$attachmentClass = config('aura.resources.attachment', Attachment::class);
+$imageId = Arr::first(Arr::wrap($post->featured_image));
+$image = null;
 
-    $model = new Attachment;
-
-    return $model->newQuery()
-        ->whereKey($id)
-        ->when(config('aura.teams'), function (Builder $query) use ($teamId): void {
-            $query->where(
-                $query->getModel()->qualifyColumn('team_id'),
-                $teamId,
-            );
-        })
-        ->first();
+if ($imageId) {
+    $image = $attachmentClass::query()
+        ->when(config('aura.teams'), fn ($query) => $query->where('team_id', $post->team_id))
+        ->whereNull('deleted_at')
+        ->find($imageId);
 }
-
-$ids = Arr::wrap($post->featured_image);
-$teamId = $request->attributes->get('public_team_id');
-$image = publicAttachment($ids[0] ?? null, $teamId);
 ```
 
-With the default `public` disk, `$image->path()` returns an `asset('storage/...')` URL. The application needs the normal Laravel `public/storage` link. For another configured disk, `path()` delegates to that disk's `url()` method. A private disk needs a host-owned download or image route that checks the same media policy and can issue a temporary URL.
+For a list, collect all the IDs and load them with one scoped `whereKey($ids)` query. Index the results with `keyBy('id')` to avoid a query per post.
 
-`$image->thumbnail('md')` returns the named `aura.image` route. Aura registers that route under the authenticated admin middleware and authorizes `view` on the Attachment, so it is suitable for the admin UI. It is not a public image API. Use `path()` for files that the configured disk exposes publicly, or build a host route for public thumbnails.
+`$image->path()` returns a URL for the original file. The default `public` disk needs the `public/storage` link. Other disks delegate to the disk's `url()` method. For private media, use a host route that checks access and serves the file or issues a temporary URL.
 
-The default thumbnail names are `xs` (200 pixels wide), `sm` (600), `md` (1200), `lg` (2000), and `thumbnail` (600 by 600). The names and dimensions come from `config('aura.media.dimensions')` and can be changed by the host application. `thumbnail()` falls back to the original path for non-image attachments or unknown sizes.
+`$image->thumbnail('md')` normally points to `aura.image`. This route uses the authenticated admin middleware and checks `view` on the attachment. A public site needs its own thumbnail route or a publicly available derivative. See [Media Library](/docs/media-manager#image-processing).
 
 ## Build a custom API
 
-Create the endpoint in the host application. Aura does not provide `/api/posts` or a public equivalent. Return a Laravel API Resource so the response shape stays separate from Aura's model and meta storage.
-
-Save the following as `app/Http/Resources/BlogPostResource.php`:
+Aura does not register a public posts endpoint. In the host application, save this response class as `app/Http/Resources/BlogPostResource.php`:
 
 ```php
 <?php
 
 namespace App\Http\Resources;
 
-use Aura\Base\Resources\Attachment;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Arr;
 
 class BlogPostResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $teamId = $request->attributes->get('public_team_id');
-        $imageId = Arr::wrap($this->featured_image)[0] ?? null;
-        $image = $this->publicAttachment($imageId, $teamId);
-
         return [
-            'id' => $this->id,
+            'id' => $this->getKey(),
             'slug' => $this->slug,
             'title' => $this->title,
             'excerpt' => $this->excerpt,
-            'published_at' => $this->published_at,
-            'image' => $image ? [
-                'url' => $image->path(),
-                'alt' => $image->alt_text ?: $this->title,
-            ] : null,
             'categories' => $this->whenLoaded(
                 'categories',
-                fn () => $this->categories
-                    ->map(fn ($category) => [
-                        'id' => $category->getKey(),
-                        'title' => $category->title(),
-                    ])
-                    ->values(),
+                fn () => $this->categories->map(fn ($category) => [
+                    'id' => $category->getKey(),
+                    'title' => $category->title(),
+                ])->values(),
             ),
         ];
-    }
-
-    protected function publicAttachment(mixed $id, mixed $teamId): ?Attachment
-    {
-        if ($id === null || (config('aura.teams') && $teamId === null)) {
-            return null;
-        }
-
-        $model = new Attachment;
-
-        return $model->newQuery()
-            ->whereKey($id)
-            ->when(config('aura.teams'), function (Builder $query) use ($teamId): void {
-                $query->where(
-                    $query->getModel()->qualifyColumn('team_id'),
-                    $teamId,
-                );
-            })
-            ->first();
     }
 }
 ```
 
-The API resource looks up the attachment using the same trusted team as the post. If your media policy uses a publication flag or a separate media resource, enforce that in `publicAttachment()` too. Avoid returning an Aura model's `toArray()` result directly. Its output can include the resolved fields collection and raw meta storage, which should not define your public response format.
-
-Save the controller as `app/Http/Controllers/Api/BlogPostController.php`:
+Save the controller as `app/Http/Controllers/Api/BlogPostController.php`. Lookup by ID avoids depending on unique slugs. The shared `posts.slug` column is indexed but allows duplicates.
 
 ```php
 <?php
 
 namespace App\Http\Controllers\Api;
 
-use App\Aura\Resources\BlogPost;
 use App\Http\Resources\BlogPostResource;
-use Illuminate\Database\Eloquent\Builder;
+use App\Queries\PublicBlog;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class BlogPostController
 {
-    public function index(Request $request)
+    public function index(Request $request): AnonymousResourceCollection
     {
-        return BlogPostResource::collection(
-            $this->publicQuery($request)
-                ->with($this->publicRelations($request))
-                ->paginate(min($request->integer('per_page', 12), 50))
-        );
+        $input = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'per_page' => ['sometimes', 'integer', 'between:1,50'],
+        ]);
+
+        $query = PublicBlog::posts($request);
+
+        if ($request->filled('q')) {
+            $query->searchIn(['title', 'excerpt'], $input['q'], $query->getModel());
+        }
+
+        return BlogPostResource::collection($query->paginate($input['per_page'] ?? 12));
     }
 
-    public function show(Request $request, string $slug): BlogPostResource
+    public function show(Request $request, int $id): BlogPostResource
     {
-        $post = $this->publicQuery($request)
-            ->with($this->publicRelations($request))
-            ->where('posts.slug', $slug)
-            ->firstOrFail();
-
-        return new BlogPostResource($post);
-    }
-
-    private function publicQuery(Request $request): Builder
-    {
-        $teamId = $request->attributes->get('public_team_id');
-
-        abort_unless(! config('aura.teams') || $teamId !== null, 404);
-
-        $model = new BlogPost;
-
-        return $model->newQuery()
-            ->where($model->qualifyColumn('status'), 'publish')
-            ->whereNotNull($model->qualifyColumn('slug'))
-            ->when(config('aura.teams'), function (Builder $query) use ($teamId): void {
-                $query->where(
-                    $query->getModel()->qualifyColumn('team_id'),
-                    $teamId,
-                );
-            })
-            ->when($request->filled('q'), function (Builder $query) use ($model, $request): void {
-                $searchable = $model->getSearchableFields()->pluck('slug')->all();
-
-                $query->searchIn($searchable, $request->input('q'), $model);
-            })
-            ->orderByDesc($model->qualifyColumn('created_at'));
-    }
-
-    private function publicRelations(Request $request): array
-    {
-        return [
-            'categories' => function (Builder $query) use ($request): void {
-                $teamId = $request->attributes->get('public_team_id');
-
-                if (config('aura.teams')) {
-                    $query->where($query->getModel()->qualifyColumn('team_id'), $teamId);
-                }
-            },
-        ];
+        return new BlogPostResource(PublicBlog::posts($request)->findOrFail($id));
     }
 }
 ```
 
-Register these routes in the host application's `routes/api.php`:
+In the host application's `routes/api.php`, attach the site resolver and request limits to both routes:
 
 ```php
 use App\Http\Controllers\Api\BlogPostController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['resolve.public.site', 'throttle:api'])->group(function () {
+Route::middleware(['resolve.public.site', 'throttle:60,1'])->group(function () {
     Route::get('/blog-posts', [BlogPostController::class, 'index']);
-    Route::get('/blog-posts/{slug}', [BlogPostController::class, 'show']);
+    Route::get('/blog-posts/{id}', [BlogPostController::class, 'show'])->whereNumber('id');
 });
 ```
 
-Implement the `resolve.public.site` middleware in your application. It must identify the site from the request host, reject unpublished sites, authorize public access, and set `public_team_id` when teams are enabled. For an authenticated API, use your application's authentication and policy middleware and keep the publication condition in the query.
-
-The controller filters and sorts by the status, slug, creation date, and optional team columns in the shared posts table. For a custom table, adapt the query to the columns defined by its migration. Continue to use `whereMeta()` for fields stored as meta.
+`resolve.public.site` is the application middleware described above. For an authenticated API, see the [policy-based API example](/docs/api-reference#building-a-host-api).
 
 ## Render in Blade
 
-Pass a post from the same public query to the view. Pass an attachment only after the controller applies the public media policy.
+Pass the scoped post and optional image to the view. Blade escapes text by default. The stored WYSIWYG value contains HTML, so run it through Aura's sanitizer before rendering it as markup.
 
 ```blade
 {{-- resources/views/blog/show.blade.php --}}
-<title>{{ $post->meta_title ?: $post->title }}</title>
-
 <article>
     <h1>{{ $post->title }}</h1>
 
     @if ($image)
-        <img
-            src="{{ $image->path() }}"
-            alt="{{ $image->alt_text ?: $post->title }}"
-        >
+        <img src="{{ $image->path() }}" alt="{{ $image->alt_text ?: $post->title }}">
     @endif
 
     <p>{{ $post->excerpt }}</p>
-    <div>{{ $post->content }}</div>
+    <div>{!! \Aura\Base\Fields\Wysiwyg::sanitize($post->content) !!}</div>
 
     @foreach ($post->categories as $category)
         <span>{{ $category->title() }}</span>
@@ -444,13 +329,9 @@ Pass a post from the same public query to the view. Pass an attachment only afte
 </article>
 ```
 
-Blade escapes these values. If the content contains HTML you want to display, sanitize it in your application before rendering it with `{!! $html !!}`. Reading a resource property does not use the field's admin display renderer. Even though Aura's WYSIWYG field sanitizes HTML in its display method, your public view must handle sanitization itself.
-
-Aura has no SEO helper. Read the ordinary `meta_title` and `meta_description` fields to render the corresponding HTML tags in your view. Apply the same publication rules to the page title, body, related resources, and media.
-
 ## Related documentation
 
-- [Meta fields](/docs/meta-fields) explains meta storage and its query scopes.
+- [Meta fields](/docs/meta-fields) explains meta storage and query scopes.
 - [Fields](/docs/fields) lists field classes and their options.
-- [Media library](/docs/media-manager) explains attachments, storage, and thumbnails.
+- [Media Library](/docs/media-manager) explains attachments, storage, and thumbnails.
 - [Resources](/docs/resources) explains resource definitions and field configuration.

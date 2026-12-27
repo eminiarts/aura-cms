@@ -23,7 +23,7 @@ class User extends AuraUser implements MustVerifyEmail
 }
 ~~~
 
-Point Laravel's Eloquent provider at that class:
+Keep the class name `User` when using the default membership relationships. Eloquent uses the class name to infer the `user_id` pivot column. Point Laravel's Eloquent provider at your class.
 
 ~~~php
 // config/auth.php
@@ -55,6 +55,7 @@ Authentication settings live in `config/aura.php`:
 
 'auth' => [
     'registration' => env('AURA_REGISTRATION', true),
+    'local_login' => true,
     'redirect' => '/'.trim(env('AURA_PATH', 'admin'), '/'),
     '2fa' => true,
     'user_invitations' => true,
@@ -65,15 +66,16 @@ Authentication settings live in `config/aura.php`:
 
 | Key | Default | Effect |
 | --- | --- | --- |
-| teams | true | Enables team-scoped storage and membership. It also controls team creation during public registration and whether new-user invitation registration routes are registered. |
+| teams | true | Enables team-scoped storage and membership. It determines whether registration creates a team and which invitation flow is available. |
 | auth.registration | true | Registers the public registration routes. Disabled registration returns 404 and the login view hides its registration link. |
+| auth.local_login | true | Enables the local sign-in shortcut only in the `local` environment on a `.test` host. |
 | auth.redirect | /{AURA_PATH} | Login, registration, verification, and invitation registration redirect here. With the default AURA_PATH value, the path is /admin. |
 | auth.2fa | true | Registers two-factor management routes. Enrolled accounts still require a login challenge when management is disabled. |
-| auth.user_invitations | true | Allows the new-user invitation registration controller. Existing-user invitation acceptance has a separate teams-only path. |
+| auth.user_invitations | true | Enables the invitation form and registration by invitation in either mode. It also controls team invitation acceptance and resending. |
 | auth.invitation_expiry | 7 | Number of days used when Aura creates temporary signed invitation URLs. |
 | auth.create_teams | true | Allows TeamPolicy to authorize Team resource creation, but only for an Aura Global Admin. It does not enable public registration or grant a team Super Admin permission to create teams. |
 
-Teams-off mode is a supported single-tenant installation. Invitation registration routes are not registered in that mode, and accepting a team invitation returns 404. The current-team route remains registered, but switching returns false when teams are disabled.
+With teams off, invitations create accounts directly through `/user-invitations/{invitation}`. Team invitation registration and acceptance are unavailable. Choose the [team mode](/docs/teams) before the first migration.
 
 ### Runtime Fortify setup
 
@@ -88,7 +90,7 @@ Aura configures Fortify at runtime through its authentication service provider:
 
 A host application's `config/fortify.php` can therefore contain feature entries that Aura replaces at runtime. Change the Aura settings and host application routes for the behavior you want.
 
-Login allows five failed attempts per lowercased email and IP address within 60 seconds. The two-factor challenge allows five attempts per pending login session. Email-verification routes allow six requests per minute, as defined in `routes/auth.php`.
+Aura uses Fortify's login limiter for the password check, including accounts that require a second factor. Five failed attempts within 60 seconds trigger a lockout. The challenge has a separate limit of five submissions per minute per pending user ID. Verification links and requests to resend verification emails each allow six requests per minute.
 
 ## Route map
 
@@ -99,10 +101,11 @@ Authentication routes start at the application root, even when the admin panel u
 | GET | /login | login | guest |
 | POST | /login | login.store | guest |
 | POST | /logout | aura.logout | web |
-| GET | /login-as/{id} | aura.login-as | guest, local environment, host ending in .test |
+| GET | /login-as/{id} | aura.login-as | guest, auth.local_login, local environment, host ending in .test |
 | GET | /register | aura.register | guest, auth.registration |
 | POST | /register | aura.register.post | guest, auth.registration |
 | GET, POST | /register/{team}/{teamInvitation} | aura.invitation.register, aura.invitation.register.post | guest, signed, teams, auth.user_invitations |
+| GET, POST | /user-invitations/{invitation} | aura.user-invitations.register, aura.user-invitations.register.post | guest, signed, teams off, auth.user_invitations |
 | GET | /forgot-password | aura.password.request | guest |
 | POST | /forgot-password | aura.password.email | guest |
 | GET | /reset-password/{token} | aura.password.reset | guest |
@@ -113,10 +116,10 @@ Authentication routes start at the application root, even when the admin panel u
 | GET | /email/verify | aura.verification.notice | auth |
 | GET | /email/verify/{id}/{hash} | aura.verification.verify | auth, signed, throttle:6,1 |
 | POST | /email/verification-notification | aura.verification.send | auth, throttle:6,1 |
-| PUT | /current-team | aura.current-team.update | auth |
-| GET | /team-invitations/{invitation} | aura.team-invitations.accept | auth, signed, teams |
+| PUT | /current-team | aura.current-team.update | auth, teams |
+| GET | /team-invitations/{invitation} | aura.team-invitations.accept | auth, signed, teams, auth.user_invitations |
 | DELETE | /teams/{team}/team-invitations/{invitation} | aura.team-invitations.destroy | auth, teams, can:invite-users,team |
-| POST | /teams/{team}/team-invitations/{invitation}/resend | aura.team-invitations.resend | auth, teams, can:invite-users,team |
+| POST | /teams/{team}/team-invitations/{invitation}/resend | aura.team-invitations.resend | auth, teams, auth.user_invitations, can:invite-users,team |
 | GET | /two-factor-challenge | two-factor.login | guest, pending login session |
 | POST | /two-factor-challenge | two-factor.login.store | guest, pending login session, two-factor throttle |
 | POST | /user/two-factor-authentication | aura.two-factor.enable | auth:web, password.confirm:aura.password.confirm, auth.2fa |
@@ -130,7 +133,7 @@ The login page uses Laravel's standard route name, `login`, so authentication mi
 
 ## Login and logout
 
-The login form submits to `POST /login`. Aura validates the email and password, then lowercases the email for the authentication lookup. The form supports remembering the user through the `remember` field. A successful attempt clears the five-attempt rate limit.
+The login form submits to `POST /login`. Aura matches the email address without regard to case when exactly one account matches. If older accounts differ only in capitalization, enter the exact address stored for that account. The form supports remembering the user through the `remember` field. A correct password clears the password attempt count.
 
 After authentication, Aura regenerates the session and redirects to the intended URL or `aura.auth.redirect`. It also dispatches a login event that your application can listen for:
 
@@ -147,7 +150,7 @@ A request to `POST /logout` logs out the web guard, invalidates the session, reg
 
 ## Registration and admission policy
 
-Aura has two admission paths for a new user.
+Public registration and invitations are independent. For an invitation-only application, set `AURA_REGISTRATION=false` and leave `aura.auth.user_invitations` enabled.
 
 ### Public registration
 
@@ -164,15 +167,21 @@ With teams disabled, Aura creates the user and assigns the catalog role whose sl
 
 Both paths dispatch Laravel's `Registered` event, log the user in, and redirect to `aura.auth.redirect`. Users cannot choose their role during public registration.
 
-Aura validates email uniqueness case-insensitively but stores the submitted email string. Login and password-reset lookups lowercase their input. Normalize email addresses before registration until this casing mismatch is fixed in the source.
+Registration preserves the submitted email's capitalization and checks uniqueness case-insensitively. Password resets use the same address lookup as login.
 
-### Invitation registration for a new user
+### Invitations without teams
+
+The **Invite user** form requires permission to create users. Select a catalog role and enter an email address. Only a Super Admin can offer a role with full access in this mode. The form rejects an existing account or an unexpired invitation for the same address.
+
+The recipient follows a temporary signed link to `/user-invitations/{invitation}` and chooses a name and password. Aura takes the email address and role from the invitation. Registration consumes the invitation, signs the user in, and redirects to `aura.auth.redirect`. If the role was deleted, registration fails without creating an account.
+
+### Team invitations for a new user
 
 Team administrators send invitations through Aura's invitation form. The inviter must have the `invite-users` ability on the current team, be a Global Admin, or own the team.
 
 The form allows roles belonging to the current team and visible global roles. Only a Super Admin or Global Admin can invite someone to a role with `super_admin` enabled. Aura sends the invitation using its `TeamInvitation` mailable.
 
-The email contains a temporary signed registration URL and an existing-user acceptance URL. The registration URL is available only when teams and `auth.user_invitations` are enabled.
+The email includes one temporary signed link. New users receive a registration link. Existing users receive a link to accept the invitation while signed in.
 
 Invitation registration validates the name and confirmed password. The invitation determines the email and role. The role must still exist and either belong to the invited team or be a global role. Aura rejects emails that already belong to a user, using a case-insensitive comparison.
 
@@ -180,13 +189,13 @@ Aura creates the user and membership inside a transaction, with the invited team
 
 ### Invitation acceptance for an existing user
 
-Existing users accept invitations through `GET /team-invitations/{invitation}`. The request must be authenticated with the email that appears on the invitation, compared case-insensitively. The URL must be signed and unexpired. The invitation role must still be a team role for the invited team or a visible global role.
+Existing users accept invitations through `GET /team-invitations/{invitation}`. The signed-in account's email must match the invitation, ignoring case. The URL must be signed and unexpired. For a new membership, the role must still belong to the invited team or be a visible global role.
 
-Aura adds the membership, switches the user to the team, deletes the invitation, and redirects to `aura.dashboard`. Existing-user acceptance requires teams to be enabled, but does not depend on `auth.user_invitations`. This path does not use Jetstream or Laravel's `AddsTeamMembers` contract.
+Aura creates the membership if needed, switches the user to the team, deletes the invitation, and redirects to `aura.dashboard`. An existing membership keeps its role.
 
 An invitation expires through its signed URL. The database row remains until it is accepted or revoked. The `auth.invitation_expiry` setting controls the URL lifetime when Aura sends or resends the message.
 
-The invitation mailable currently decides whether an address belongs to an existing user with a case-sensitive database comparison. Acceptance and new-user registration use case-insensitive comparisons. Keep the invitation address casing equal to the stored address until this mismatch is fixed in the source.
+Disabling `aura.auth.user_invitations` prevents registration, acceptance, and resending, including through links sent earlier. Authorized users can still revoke pending team invitations.
 
 ### Team and membership boundaries
 
@@ -199,7 +208,7 @@ Creating a team requires Global Admin access, with both `Team::$createEnabled` a
 Aura uses its own password reset controllers and Laravel's Password broker.
 
 - GET /forgot-password renders the request form.
-- POST /forgot-password sends a broker reset link. Aura rewrites the link to aura.password.reset and lowercases the email used for lookup.
+- POST /forgot-password sends a broker reset link to `aura.password.reset`.
 - GET /reset-password/{token} renders the reset form.
 - POST /reset-password validates the token, email, and confirmed password, updates the password, rotates remember_token, dispatches PasswordReset, and redirects to login.
 - PUT /password is the authenticated password update endpoint. It requires current_password and a confirmed password and returns to the previous page with password-updated.
@@ -216,10 +225,12 @@ Aura enables Fortify's email verification feature and registers these routes:
 
 Laravel sends the initial verification notification after registration only if the user model implements `Illuminate\Contracts\Auth\MustVerifyEmail`. Aura's default user resource includes the verification trait but does not implement this interface. Add it to your user model, as shown earlier.
 
-Protect any routes that require a verified email address with Laravel's `verified` middleware:
+Use Aura's notice route when protecting application routes with Laravel's `verified` middleware. Without the parameter, Laravel looks for `verification.notice`, while Aura registers `aura.verification.notice`.
 
 ~~~php
-Route::middleware(['auth', 'verified'])->group(function () {
+use Illuminate\Support\Facades\Route;
+
+Route::middleware(['auth', 'verified:aura.verification.notice'])->group(function () {
     // Routes that require a verified email address.
 });
 ~~~
@@ -236,7 +247,13 @@ When `auth.2fa` is true, Aura registers the management endpoints behind authenti
 
 After entering a valid password, a user with confirmed two-factor authentication remains unauthenticated until they complete the challenge at `/two-factor-challenge`. Fortify stores their pending login in the session as `login.id`. A valid authenticator code or recovery code completes login, regenerates the session, dispatches `LoggedIn`, and redirects to the intended URL or `aura.auth.redirect`. An unconfirmed secret does not require a challenge.
 
-The guest challenge remains available when `auth.2fa` is false. Disabling management does not bypass the second factor on an enrolled account. Aura defaults to five failed OTP attempts per pending user in a minute. Set `fortify.limiters.two-factor` to a custom named limiter to replace that policy.
+The guest challenge remains available when `auth.2fa` is false. Disabling the management routes leaves the [profile component](/docs/profile) and the login challenge in place. Set `fortify.limiters.two-factor` to a custom named limiter to change the challenge limit.
+
+Confirming or disabling two-factor authentication rotates the remember token. Previously issued “remember me” cookies can no longer sign the user in.
+
+## Impersonation
+
+A Global Admin can choose **Impersonate** on another user's row. The target cannot be a Global Admin. Use **Leave impersonation** in the top bar to return to the original account. A team's Super Admin role alone grants no impersonation rights.
 
 ## Customizing authentication views
 
@@ -257,7 +274,7 @@ To override a view, copy it to `resources/views/vendor/aura/auth` in your applic
 
 For local development, `GET /login-as/{id}` logs in a user directly by ID and redirects to `aura.dashboard`. The lookup bypasses team scoping.
 
-This route is available only when the application environment is `local` and the request host ends in `.test`. It returns 404 in every other environment or host. The login page shows the **Admin** shortcut under the same condition.
+This shortcut requires `aura.auth.local_login`, the `local` environment, and a request host ending in `.test`. Set `local_login` to `false` to hide the shortcut and make the route return 404 even on a local development site.
 
 ## Related guides
 

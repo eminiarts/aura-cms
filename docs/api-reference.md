@@ -34,7 +34,7 @@ Aura::registerResources([
     \App\Aura\Resources\Category::class,
 ]);
 
-// Resolve a registered resource by class name, declared slug, or class name.
+// Resolve by registered class, declared slug, or slugified class basename.
 $resource = Aura::findResourceBySlug('product'); // Resource instance or null
 
 // Classes found under aura-settings.paths.resources.
@@ -70,7 +70,7 @@ $appWidgets = Aura::getAppWidgets();
 ~~~php
 [
     'Fields' => [
-        'Aura\\Base\\Fields\\Text' => 'Text',
+        'Aura\\Base\\Fields\\Tags' => 'Tags',
     ],
     'Relationship Fields' => [
         'Aura\\Base\\Fields\\BelongsTo' => 'BelongsTo',
@@ -125,7 +125,7 @@ Livewire routes under `config('aura.path')`. The optional resource argument can
 be a resource class string or an object and supplies custom page components:
 
 ~~~php
-Aura::registerRoutes('products', \App\Aura\Resources\Product::class);
+Aura::registerRoutes('product', \App\Aura\Resources\Product::class);
 
 Aura::clearRoutes(); // Refresh in-memory route name and action lookups.
 Aura::clear();       // Refresh route lookups and flush the application cache.
@@ -166,7 +166,7 @@ directory for local package development. `assetsAreCurrent()` returns a
 boolean after comparing the published manifest and referenced files. It throws
 a `RuntimeException` when a required manifest is missing or invalid.
 
-`viteLib('resources/js/flatpickr.js')` prints one of Aura's published scripts, also while the app's Vite dev server runs.
+`viteLib('resources/js/flatpickr.js')` returns one of Aura's published scripts, also while the app's Vite dev server runs.
 
 ### Other facade helpers
 
@@ -180,18 +180,28 @@ $createdAt = Aura::fields('created_at');
 $visible = Aura::checkCondition($model, $field, $post);
 Aura::clearConditionsCache();
 
-// Resolve a configured attachment URL by id.
+// Read the stored attachment path, such as media/example.jpg, or null.
 $url = Aura::getPath($attachmentId);
 
 // Configure the user model used by Aura resources.
 $class = Aura::userModel();
 Aura::useUserModel(\App\Models\User::class);
 
+// Register custom permissions and inspect the available definitions.
+Aura::registerPermissions([
+    'publish-article' => ['name' => 'Publish articles', 'group' => 'Editorial'],
+]);
+$permissions = Aura::permissions();
+
+// Register settings pages and read a value from the settings store.
+Aura::registerSettingsPages('vendor/package', $pages);
+$value = Aura::setting('editorial.show_author', true);
+
 // Register immutable record-layout panels during application boot.
 Aura::registerRecordLayoutPanels('vendor/package', $panels);
 ~~~
 
-See [Record layouts](/docs/record-layouts) for the panel contract. `flushState()`
+See [Record layouts](/docs/record-layouts), [Settings](/docs/settings), and [Roles and permissions](/docs/roles-permissions) for these registration contracts. `flushState()`
 resets process-level registrations and caches to the boot baseline. Aura calls
 it around queue work and, when available, Octane request boundaries.
 
@@ -266,6 +276,8 @@ methods. The slug becomes the admin URL segment and route-name segment.
 | Names | `getName()`, `getPluralName()`, `singularName()`, `pluralName()` |
 | Slug and type | `getSlug()`, `getType()` |
 | Record title | `title()` |
+| Avatar | `avatarShape()`, `avatarImageSlug()`, `avatarImageId()`, `avatarInitials()`, `avatarTone()` |
+| Page heading | `indexDescription()`, `indexBreadcrumbParent()`, `recordHeaderFields()` |
 
 The storage flags are independent:
 
@@ -273,6 +285,7 @@ The storage flags are independent:
 Post::usesCustomTable(); // false by default
 Post::usesMeta();        // true by default
 
+$post = new Post;
 $post->isTableField('title');
 $post->isMetaField('subtitle');
 $post->getMeta();         // Collection of decoded and field-cast values
@@ -310,6 +323,7 @@ $post->getFieldSlugs();           // Collection of all definition slugs.
 
 $post->inputFields();             // Processed input fields.
 $post->inputFieldsSlugs();        // Array of input slugs.
+$post->computedFieldSlugs();      // List-only values excluded from form writes.
 $post->indexFields();             // Input fields not marked on_index=false.
 $post->createFields();
 $post->editFields();
@@ -317,7 +331,7 @@ $post->viewFields();
 $post->getFieldsWithIds();
 $post->getGroupedFields();
 
-$post->fields;                    // Conditional-logic filtered value map.
+$post->fields;                    // Computed field values keyed by slug.
 $post->getFieldsWithoutConditionalLogic();
 $post->getSearchableFields();
 
@@ -422,19 +436,40 @@ Use these methods to configure the resource table:
 | View templates | `tableView()`, `tableGridView()`, `tableKanbanView()` |
 | Kanban query and settings | `kanbanQuery()`, `kanbanSettings()` |
 | Settings visibility | `showTableSettings()` |
-| Headers and index settings | `getHeaders()`, `indexTableSettings()` |
+| Headers and index settings | `getTableHeaders()`, `indexTableSettings()` |
 
-The grid and Kanban view methods return a Blade view name or `false`, rather
-than a boolean enable flag. See [Table](/docs/table).
+`tableGridView()` and `tableKanbanView()` return a Blade view name or `false`. A valid `kanbanSettings()` definition with `enabled => true` uses the built-in board unless a custom view is supplied. See [Table](/docs/table).
 
-`getActions()` and `getBulkActions()` read an `actions` or `bulkActions`
-method when present, otherwise the corresponding public array. The default
-`allowedToPerformActions()` returns `false`, so a resource that exposes actions
-must implement its authorization rules.
+`getActions()` and `getBulkActions()` use the `actions()` or `bulkActions()` method when present, then fall back to the matching public array. The default `allowedToPerformActions()` returns `false`, so record-page actions require `update` permission. Declare an explicit `ability` for custom table mutations.
 
 `navigation()` returns the resource's icon, slug, route, group, sort order,
 badge, and visibility values. Override `getIcon()`, `getBadge()`, or
 `getBadgeColor()` when the navigation entry needs custom values.
+
+### Package actions
+
+A plugin can add an action to a resource's record page during service provider boot. Register a unique namespaced key and supply a label, an authorization callback, and a handler. The optional `supports` predicate limits the action to a resource type, and `visible` controls whether it appears.
+
+~~~php
+use App\Aura\Resources\Post;
+use Aura\Base\Contracts\ResourceActionRegistry;
+use Aura\Base\Resource;
+
+$mayPublish = static fn (Resource $record, $actor): bool =>
+    $actor !== null && $actor->can('update', $record);
+
+app(ResourceActionRegistry::class)->register('editorial.publish', [
+    'label' => 'Publish',
+    'supports' => static fn (Resource $record): bool => $record instanceof Post,
+    'visible' => $mayPublish,
+    'authorize' => $mayPublish,
+    'handler' => static function (Post $record): void {
+        $record->update(['status' => 'published']);
+    },
+]);
+~~~
+
+The example treats publishing as an update. Replace `$mayPublish` with the application's publishing policy if it is a separate permission. The registry checks `supports` and `authorize` again before invoking the handler. A resource's own action takes precedence over a package action with the same key.
 
 ### Optional resource contracts
 
@@ -444,6 +479,7 @@ scopes that the reporting engine may call:
 
 ~~~php
 use Aura\Base\Contracts\DeclaresReportingQueryScopes;
+use Aura\Base\Resource;
 
 class Post extends Resource implements DeclaresReportingQueryScopes
 {
@@ -474,7 +510,7 @@ The base class exposes properties that control field behavior:
 | Property | Meaning |
 | --- | --- |
 | `$type` | `input`, `relation`, `repeater`, `group`, or another field type. |
-| `$optionGroup` | Group label in the field picker. |
+| `$optionGroup` | Group label returned by `Aura::getFieldsWithGroups()`. |
 | `$edit` and `$view` | Blade views for editing and viewing a value. |
 | `$index` | Optional Blade component for index output. |
 | `$on_forms` | Whether the field is available in forms. |
@@ -496,13 +532,15 @@ custom field example.
 
 ### Field lifecycle hooks
 
-Aura calls these hooks when the corresponding field behavior exists:
+Field classes can implement these hooks. The `set`, `saving`, and `saved` hooks below belong to the meta save pipeline. A custom table with `$usesMeta = false` writes columns through Eloquent casts and mutators.
 
 | Hook | Signature | Use |
 | --- | --- | --- |
 | `set` | `set($post, $field, $value)` | Transform submitted data before it is routed to a column, meta row, or relation. |
 | `saving` | `saving($post, $field, $value)` | Adjust the model before it is saved. A returned model replaces the current model for the remainder of the hook. |
-| `saved` | `saved($post, $field, $value)` | Persist relations or other data after the model row is saved. |
+| `saved` | `saved($post, $field, $value)` | Persist a queued value after the row is saved, replacing its default meta write. |
+| `hydrate` | `hydrate($value, $field)` | Prepare a stored value for the edit form. |
+| `dehydrate` | `dehydrate($value, $field)` | Convert form text before assigning a custom-table column with a cast or set mutator. |
 | `get` | `get($class, $value, $field = null)` | Cast a stored value when Aura reads it. |
 | `display` | `display($field, $value, $model)` | Format a value for a table or record page. |
 | `api` | `api($request)` | Respond to the internal relationship-field option request. |
@@ -522,8 +560,7 @@ closure. Aura calls that closure before the field class's `set()` hook:
 ~~~
 
 Resources can intercept a field with `get{StudlySlug}Field($value)` and
-`set{StudlySlug}Field($value)`. The setter can consume a custom payload that is
-not a regular Aura field.
+`set{StudlySlug}Field($value)`. A setter for a declared field runs after the resource is saved. A setter for a custom key in the `fields` payload runs during saving. See [Meta fields](/docs/meta-fields#serialization-and-save-hooks).
 
 ### Relation fields and table loading
 
@@ -659,13 +696,14 @@ Route::middleware('auth:sanctum')->get('/posts', function (Request $request) {
     $post = new Post;
     $query = Post::query();
 
-    if ($search = $request->string('q')->toString()) {
+    if ($request->filled('q')) {
+        $search = $validated['q'];
         $columns = $post->getSearchableFields()->pluck('slug')->all();
         $query->searchIn($columns, $search, $post);
     }
 
-    if ($status = $request->string('status')->toString()) {
-        $query->where('status', $status);
+    if ($request->filled('status')) {
+        $query->where('status', $validated['status']);
     }
 
     return $query->paginate($validated['per_page'] ?? 15)

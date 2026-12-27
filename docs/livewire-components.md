@@ -6,10 +6,15 @@ Aura CMS targets Livewire 4. Its admin pages, tables, forms, media picker, and m
 
 Aura resolves its built-in component names through Livewire 4's missing-component resolver. The service provider sets up this mapping in `bootLivewireComponents()`, without separate calls to `Livewire::component()`.
 
-Use the short `aura::` names when embedding a component in a Blade view:
+Use the short `aura::` names in Blade. To embed a complete index page for a registered Post resource, pass its slug.
 
 ```blade
 @livewire('aura::resource-index', ['slug' => 'post'])
+```
+
+The index already contains a table. To embed just the table, supply a resource instance.
+
+```blade
 @livewire('aura::table', [
     'model' => $resource,
     'settings' => $resource->indexTableSettings(),
@@ -41,16 +46,16 @@ The provider registers these short names.
 | `aura::bookmark-page` | `Aura\Base\Livewire\BookmarkPage` |
 | `aura::notifications` | `Aura\Base\Livewire\Notifications` |
 | `aura::modals` | `Aura\Base\Livewire\Modals` |
-| `aura::edit-resource-field` | `Aura\Base\Livewire\EditResourceField` |
-| `edit-field` | `Aura\Base\Livewire\EditResourceField` |
 | `aura::create-resource` | `Aura\Base\Livewire\CreateResource` |
-| `aura::choose-template` | `Aura\Base\Livewire\ChooseTemplate` |
 | `aura::invite-user` | `Aura\Base\Livewire\InviteUser` |
 | `aura::user-teams` | `Aura\Base\Livewire\UserTeams` |
 | `aura::two-factor-authentication-form` | `Aura\Base\Livewire\TwoFactorAuthenticationForm` |
 | `aura::user-two-factor-authentication-form` | `Aura\Base\Livewire\TwoFactorAuthenticationForm` |
 | `aura::plugins-page` | `Aura\Base\Livewire\PluginsPage` |
+| `aura::ai-provider-status` | `Aura\Base\Livewire\AiProviderStatus` |
+| `aura::appearance-fields` | `Aura\Base\Livewire\AppearanceFields` |
 | `aura::styleguide` | `Aura\Base\Livewire\Styleguide` |
+| `aura::styleguide-widget` | `Aura\Base\Livewire\StyleguideWidget` |
 | `aura::dashboard` | `config('aura.components.dashboard')` |
 | `aura::profile` | `config('aura.components.profile')` |
 | `aura::settings` | `config('aura.components.settings')` |
@@ -91,7 +96,7 @@ Saving a new record validates the form and keeps only declared input fields and 
 
 The edit page accepts a record id and optional resource slug. It loads the record, checks the `update` permission, and fills the form with the record's attributes and field values. Saving validates and sanitizes the submitted fields before updating the record. The page then sends a success notification, refreshes the form, and dispatches `refreshComponent`. In a modal, it also dispatches `closeModal` and `refreshTable`.
 
-The view page also accepts a record id and optional resource slug. It loads the record, checks the `view` permission, and copies the attributes into the form. It resolves the record layout and renders the resource's `viewView()` template. Custom views can refresh the record after an action by dispatching `reload` or `refreshComponent`.
+The view page also accepts a record ID and optional resource slug. It loads the record, checks the `view` permission, and copies the attributes into the form. It resolves the record layout and renders the resource's `viewView()` template. Dispatch `reload` to fetch the latest record. Dispatch `refreshComponent` to render the current state again.
 
 The page classes are full-page components when a route points at them. Do not point a resource route at `CreateModal`, `EditModal`, or `ViewModal`. Those classes exist for the modal container described below.
 
@@ -120,7 +125,7 @@ Create and edit components expose a public `$form` array. Aura's field Blade vie
 
 Use `wire:model.live` when a field must update the component immediately, or plain `wire:model` to send the value with the next action. Custom field views receive the field definition, form state, and page mode as `$field`, `$form`, and `$mode`. Keep bindings under `form.fields` so Aura can validate and sanitize their values when saving.
 
-The optional title input in the package templates still uses the outdated `post.title` binding. Resource page components expose form and model properties, but no public post property. In a custom view, bind the title to `form.fields.<slug>` instead.
+For a title input, declare a field with the slug `title` and bind it to `form.fields.title`.
 
 Declare resource actions in the `actions()` method or `$actions` property. The built-in action view runs them through `singleAction($action)`. Before calling the resource method, Aura checks that the action is declared, evaluates its conditions, and authorizes the resource when required. A successful action sends a notification.
 
@@ -145,7 +150,7 @@ public function archive(): void
 </x-aura::button>
 ```
 
-Do not expose a generic method name as an action. The component only invokes actions declared by the resource.
+Use a dedicated method for each action. Plugins can also contribute actions through the [resource action registry](/docs/plugins#resource-actions). An action declared on the resource takes precedence if the names match.
 
 ### Events used by the built-in components
 
@@ -157,7 +162,7 @@ Aura uses Livewire 4 events for component coordination. These are the main publi
 | `closeModal` | Create, edit, and other modal children | No argument closes all active modals. An id closes one entry. |
 | `refreshTable` | Create, edit, media, and table actions | Tells `Table` to refresh its rows. |
 | `refreshComponent` | Edit and View | Triggers the component's refresh listener. |
-| `reload` | Custom page or client event to Edit/View | Reloads the model and form, then dispatches `refreshComponent`. |
+| `reload` | Custom page or client event to Edit/View | Reloads the model and dispatches `refreshComponent`. View also replaces the form data. Edit preserves unsaved inputs. |
 | `saveModel` | Modal edit view | Calls `Edit::save()`. The built-in edit modal button dispatches this event to `aura::resource-edit`. |
 | `updateField` | Media picker/uploader to a form owner | Sends a `data` payload with `slug` and `value`; `MediaFields` writes it to `form.fields`. |
 | `selectedMediaUpdated` | Form owner to media uploader | Sends a `slug` and `value` payload so the uploader updates its selection. |
@@ -173,16 +178,16 @@ $this->dispatch('updateField', data: [
 ]);
 ```
 
-For a slide-over, use `target`, not `component`:
+To open the [notification center](/docs/notifications), use the slide-over's target key.
 
 ```php
 $this->dispatch('openSlideOver',
-    target: 'edit-field',
-    parameters: ['fieldSlug' => $slug, 'field' => $field, 'model' => $resourceSlug],
+    target: 'notifications',
+    parameters: [],
 );
 ```
 
-The matching `<x-aura::slide-over key="edit-field">` calls `activate($parameters)` on its Livewire component. The component must expose a public `open` property if it uses the package slide-over view.
+The matching `<x-aura::slide-over key="notifications">` calls `activate($parameters)` on its Livewire component. The component must expose a public `open` property if it uses the package slide-over view.
 
 Every Livewire component receives Aura's `notify()` macro after the package boots:
 
@@ -245,12 +250,12 @@ The modal classes are not alternate resource routes. The `edit-modal.blade.php` 
 
 ## Table component
 
-The resource index view mounts the table with the resource instance and its settings:
+The resource index view enables the widget strip and passes the resource's table settings. Override `widgets` in `indexTableSettings()` to hide it.
 
 ```blade
 <livewire:aura::table
     :model="$resource"
-    :settings="$resource->indexTableSettings()"
+    :settings="array_merge(['widgets' => true], $resource->indexTableSettings())"
 />
 ```
 
@@ -270,6 +275,7 @@ The default settings include:
 | `create` | `true` |
 | `actions` | `true` |
 | `bulk_actions` | `true` |
+| `widgets` | `false` for standalone tables, `true` on the standard resource index |
 | `create_in_modal` | `false` |
 | `edit_in_modal` | `false` |
 | `view_in_modal` | `false` |
@@ -284,7 +290,7 @@ The table calls a resource's optional `indexQuery($query, $table)` hook before a
 
 ```php
 $this->dispatch('openModal', 'aura::media-manager', [
-    'model' => App\Aura\Resources\Post::class,
+    'model' => \App\Aura\Resources\Post::class,
     'slug' => 'hero_image',
     'selected' => $selectedIds,
 ]);
@@ -314,7 +320,7 @@ Navigation::add([
         'route' => 'reports.index',
         'group' => 'Reports',
         'sort' => 100,
-        'icon' => "<x-aura::icon icon='chart' />",
+        'icon' => "<x-aura::icon icon='dashboard' />",
     ],
 ]);
 ```
@@ -335,7 +341,7 @@ Enable `aura.features.global_search` to include global search in the application
 
 ## Resource generator and widgets
 
-The resource generator modal, `aura::create-resource`, requires a super admin and cannot run in production. The plugins page and styleguide are separate admin pages with their own routes.
+The `aura::create-resource` modal runs only in the `local` environment with `aura.features.create_resource` enabled and an authenticated Super Admin. It uses `aura:resource` to generate a PHP class. Edit the fields in that class. The [Plugins page](/docs/plugins#plugin-discovery-and-the-admin-page) and [style guide](/docs/themes#style-guide) have separate routes.
 
 The `aura::widgets` container receives a resource's widget definitions and model:
 
@@ -360,7 +366,7 @@ php artisan aura:customize Product view edit --mode=full
 
 The command accepts `index`, `create`, `edit`, and `view` page types. Its modes are:
 
-- `full`, which creates `app/Livewire/{Type}{Resource}.php`, copies the package view to `resources/views/aura/{slug}/{type}.blade.php`, and writes the resource's static component hook.
+- `full`, which creates `app/Livewire/{Type}{Resource}.php`, copies the Blade view to `resources/views/aura/{slug}/{type}.blade.php`, and adds both the component and view hooks to the resource.
 - `view`, which copies the Blade view and writes `{type}View()` on the resource. No Livewire subclass is generated.
 - `component`, which creates the subclass and writes the static component hook. The subclass keeps the package view.
 
@@ -377,20 +383,20 @@ class ViewProduct extends BaseView
     {
         parent::mount($id, $slug ?? 'product');
     }
-
-    public function render()
-    {
-        return view('aura.product.view')->layout('aura::components.layout.app');
-    }
 }
 ```
 
-The resource hook is the only routing change needed:
+The generated subclass inherits `render()` so the copied Blade view receives `$recordLayout`. In full mode, the resource selects both the component and the view.
 
 ```php
 public static function viewComponent(): string
 {
     return \App\Livewire\ViewProduct::class;
+}
+
+public function viewView(): string
+{
+    return 'aura.product.view';
 }
 ```
 
@@ -433,17 +439,14 @@ The `media-manager` replacement must accept `model`, `slug`, `selected`, and opt
 
 ## Testing components
 
-Use Pest and the Livewire test helper. Mount page components by class or by a current `aura::` alias:
+Use the [host application fixture](/docs/testing#build-a-self-contained-resource-fixture) to sign in a user and register an Article resource. To use Pest's `livewire()` helper, install the optional Pest Livewire plugin. Add the helper import alongside the fixture's imports.
 
 ```php
-use Aura\Base\Livewire\Resource\Create;
 use function Pest\Livewire\livewire;
 
-beforeEach(fn () => $this->actingAs(createSuperAdmin()));
-
-test('creates a resource', function () {
-    livewire(Create::class, ['slug' => 'post'])
-        ->set('form.fields.title', 'Test post')
+test('creates an article from the page', function (): void {
+    livewire(Create::class, ['slug' => 'article'])
+        ->set('form.fields.title', 'Test article')
         ->call('save')
         ->assertHasNoErrors();
 });

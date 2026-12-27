@@ -32,7 +32,7 @@ The user resource defines which fields appear through `getProfileFields()`. The 
 
 The page renders the `aura::livewire.user.profile` view inside the `aura::components.layout.app` layout.
 
-The package view at `resources/views/livewire/user/profile.blade.php` displays the breadcrumbs, heading, Save button, validation errors, and profile fields. Use its two injection points to add content around the header:
+The package view at `resources/views/livewire/user/profile.blade.php` displays the heading, validation errors, and profile fields. The **Save** button appears beside the heading on larger screens and in a bottom bar on phones. The view exposes two injection points around the header.
 
 ```php
 use Aura\Base\Facades\Aura;
@@ -48,7 +48,7 @@ Aura::registerInjectView(
 );
 ```
 
-`profile_before_header` is above the breadcrumbs. `profile_after_header` is below the page heading and above the validation errors.
+`profile_before_header` is above the page heading. `profile_after_header` is between the heading and validation errors.
 
 To replace the layout markup, publish the package views and edit the published copy:
 
@@ -64,14 +64,13 @@ The default user resource gets its profile fields from the `Aura\Base\Traits\Pro
 
 | Tab | Fields |
 | --- | --- |
-| Details | Text inputs for the name and email address. Both are required, and the email must be valid. |
+| Details | Required name and email address, followed by a **Delete account** section using `aura::profile.delete-user-form`. |
 | Password | Password inputs for the current password, new password, and confirmation. |
-| 2FA | A Livewire component for managing two-factor authentication, rendered by `aura::two-factor-authentication-form`. |
-| Delete | An account deletion form, rendered by the view field `aura::profile.delete-user-form`. |
+| Two-factor | Authenticator setup and recovery codes, rendered by `aura::two-factor-authentication-form`. |
 
 Each tab uses a tab field with `global => true`, followed by a panel field. These profile definitions are separate from the user resource's regular fields. Disabling `aura.auth.2fa` does not remove the 2FA tab.
 
-The default user resource has an image field for the avatar on its regular edit form, but the profile page does not include an avatar editor. You can [add that field to the profile](#customize-profile-fields). The default navigation uses the `avatarUrl` accessor, which currently returns an image from ui-avatars.com based on the user's initials. It does not display the stored avatar.
+The user edit form includes an avatar image field. You can [add that field to the profile](#customize-profile-fields) too. The account menu in the top bar shows the stored image when the user can view the attachment and falls back to initials otherwise.
 
 ## Saving profile data
 
@@ -137,7 +136,7 @@ These challenge routes remain registered when `aura.auth.2fa` is `false`. Disabl
 
 ## Account deletion
 
-The Delete tab opens a Livewire confirmation dialog that asks for the user's password. Its view, `aura::profile.delete-user-form`, binds that password to the profile component instead of submitting to a separate account-deletion route.
+Under **Details**, choose **Delete account** to open a Livewire confirmation dialog. Its view, `aura::profile.delete-user-form`, binds the password to the profile component.
 
 `Profile::deleteUser()` requires the current password, deletes the user resolved from `aura.resources.user`, invalidates the current session, regenerates the CSRF token, logs out the guard, and redirects to `/`:
 
@@ -160,9 +159,9 @@ return Redirect::to('/');
 
 ## Customize profile fields
 
-Override `getProfileFields()` on your application's user resource to change the profile form. Include the parent fields to retain the password, 2FA, and Delete tabs. Declare custom inputs in the resource's regular `getFields()` method too, so Aura can resolve their field classes and save their values.
+Override `getProfileFields()` on your application's user resource to change the profile form. Include the parent fields to retain the account, password, and two-factor controls. Declare custom inputs in the resource's regular `getFields()` method too, so Aura can resolve their field classes and save their values.
 
-This example adds a Preferences tab with a theme selector. On the default user resource, the selection is saved in meta storage:
+This example adds a Preferences tab to `App\Models\User`. The theme selection is stored as a user meta field. To apply it to a frontend, read `$user->theme_preference` in your application. It does not change the admin's [Appearance](/docs/themes#the-appearance-page) settings.
 
 ```php
 <?php

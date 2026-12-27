@@ -1,6 +1,6 @@
 # Preferences
 
-Preferences let your application declare values with a type, a default, and rules for where they can be stored. A preference can belong to a user, a team, or everyone. Aura validates each value and reads it from the first applicable scope, using the existing option helpers for storage.
+Preferences let your application declare values with a type, a default, and rules for where they can be stored. The available scopes are User, Team, and Everyone. With teams enabled, Everyone shares the current team’s option storage. Aura validates each value and reads it from the first applicable scope, using the existing option helpers for storage.
 
 Register your preferences in an application or plugin service provider. Aura has no built-in definitions. Its service provider binds a shared `PreferenceRegistry` for definitions and a shared `PreferenceManager` for reading and writing values.
 
@@ -11,24 +11,21 @@ Aura has several stores with different jobs:
 | Store | Use it for | Main entry point |
 | --- | --- | --- |
 | Configuration | Values that belong to the deployed application and are defined in code or environment variables | `config()` |
-| Settings | The built-in appearance form and its current team or instance settings | `Aura::getOption('settings')` and `Aura::updateOption('settings', $value)` |
+| Settings | Appearance and registered application or plugin settings | `Aura::setting()` and `SettingsStore::put()` |
 | Options | Existing untyped key/value data that does not need a declaration or scope precedence | `Aura`, `User`, and `Team` option helpers |
 | Preferences | Declared values that need type validation, scope resolution, and write authorization | `PreferenceManager` or the `Preferences` facade |
 
 Preferences use the existing `options` table, so they need no new table or migration. The Settings page and the option resource keep their existing option names and APIs.
 
-For the built-in Settings page, read and write the `settings` option:
+For a setting, use the settings store to update one key and preserve the rest of the shared record. Authorize the change in the application first.
 
 ```php
-<?php
-
 use Aura\Base\Facades\Aura;
+use Aura\Base\Settings\SettingsStore;
 
-$settings = Aura::getOption('settings');
+$size = Aura::setting('sidebar-size', config('aura.theme.sidebar-size'));
 
-Aura::updateOption('settings', array_replace($settings, [
-    'sidebar-size' => 'compact',
-]));
+app(SettingsStore::class)->put('sidebar-size', 'compact');
 ```
 
 See [Settings](/docs/settings) for the page fields, authorization, and how storage differs when teams are enabled or disabled.
@@ -195,7 +192,7 @@ Pass the user performing the write as an explicit actor to `set()` and `reset()`
 | Scope | Required actor and context |
 | --- | --- |
 | User | `context->user` must exist and its key must equal the actor's key. |
-| Team | `context->team` must exist and the actor must pass Gate's `update` ability for that team. The built-in team policy allows a global admin or the team owner when team editing is enabled. |
+| Team | `context->team` must exist. The actor must be a Global Admin or pass the `update` policy for that team. The built-in policy allows the owner when team editing is enabled. |
 | Everyone | The actor must pass `User::GLOBAL_ADMIN_GATE`. |
 
 The manager throws `InvalidArgumentException` if the scope is unsupported, the actor is missing, or authorization fails. Writes also fail before reaching storage if the selected scope lacks its required user or team context. Guests cannot write preferences because an Aura user is required as the actor.

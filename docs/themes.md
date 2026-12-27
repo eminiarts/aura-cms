@@ -1,28 +1,34 @@
 # Themes
 
-Use the Settings page to choose color palettes, adjust the sidebar, and upload
-logos. Configure semantic colors and fonts in your application's
+Use **Appearance** to choose colors and fonts, adjust the sidebar, and upload
+logos. Configure semantic colors and custom fonts in your application's
 `config/aura.php`. Aura combines these settings with the package defaults when
 it renders the theme.
 
 ## Configuration defaults
 
-The published `config/aura.php` contains these theme defaults:
+These are the main defaults in the published `config/aura.php`. Edit individual keys in the existing `theme` array to keep the other defaults.
 
 ```php
 'theme' => [
-    'color-palette' => 'aura',
-    'gray-color-palette' => 'slate',
+    'color-palette' => 'aura-indigo',
+    'gray-color-palette' => 'neutral',
     'darkmode-type' => 'auto',       // auto, light, or dark
+    'font-family' => 'instrument',
     'sidebar-size' => 'standard',    // standard, compact, or dense
-    'sidebar-type' => 'dark',        // primary, light, or dark
+    'sidebar-type' => 'light',       // primary, light, or dark
     'sidebar-darkmode-type' => 'dark',
     'interface-density' => 'comfortable', // comfortable or compact
-    'corner-radius' => 'rounded',    // rounded, subtle, or square
+    'corner-radius' => 'square',     // rounded, subtle, or square
+    'border-style' => 'thin',        // none, thin, or medium
+    'button-color' => 'neutral',     // neutral or primary
     'appearance-expert-mode' => false,
 
     'login-bg' => false,
     'login-bg-darkmode' => false,
+    'login-line' => null,
+    'login-subline' => null,
+    'login-image' => null,
     'app-favicon' => false,
     'app-favicon-darkmode' => false,
 ],
@@ -43,9 +49,7 @@ makes the page return a 404.
 
 ## The Appearance page
 
-The controls sit on the left, a preview on the right. Every change shows at once on the whole admin and is saved
-only when you click Save. **Overview** is a sample page, **Fields** shows every field type with the theme, and
-**Presets** holds 15 complete looks (`Aura\Base\ThemePresets`).
+The controls preview changes in the admin before you save. **Overview** shows a sample page, **Fields** shows sample inputs, and **Presets** offers 15 themes (`Aura\Base\ThemePresets`). Choose **Aura Classic** for a dark sidebar, rounded corners, and Inter.
 
 | Setting | Slug | Options |
 | --- | --- | --- |
@@ -68,11 +72,11 @@ Choosing a custom palette starts from the shades on screen and opens a field for
 An app whose saved settings or theme config are older than `border-style` keeps its look: `ThemeTokens::resolve()`
 fills the gaps with the defaults of that time.
 
-On the first visit, Aura creates a settings record using your configured dark
-mode, sidebar appearance and size, and primary and gray palettes. It also
-includes the sidebar's dark mode appearance. Saving the form stores all its
-fields, including uploaded image IDs and custom colors, then clears the
-application cache.
+On the first visit, Aura creates a settings record from the configured
+appearance presets. **Save appearance** stores the form values, including logo attachment
+IDs and custom colors, and clears the affected settings cache entries.
+**Discard** restores the last saved theme. **Reset to defaults** saves the
+application's configured appearance while preserving logos and plugin settings.
 
 The record name depends on the teams setting:
 
@@ -98,10 +102,6 @@ Guest pages (login, register, forgot and reset password) have no current team.
 With teams enabled and exactly one team, they use that team's saved appearance.
 With several teams they show no team's settings and use the theme
 configuration.
-
-The appearance fields (dark mode, sidebar, density, radius, palettes and the
-expert values) preview live on the Settings page. "Discard changes" restores
-the saved values; nothing is stored until you save.
 
 ## Color palettes
 
@@ -138,8 +138,9 @@ space-separated RGB values:
 ],
 ```
 
-Provide all 12 shades for each custom palette. The conversion helper returns
-channel strings without `rgb(...)`:
+Provide all 12 shades to control the whole palette. Missing custom shades
+fall back to the corresponding shade of `aura` for primary or `slate` for gray.
+The conversion helper returns channel strings without `rgb(...)`.
 
 ```php
 use Aura\Base\TransformColor;
@@ -153,12 +154,13 @@ Semantic colors let you style elements by their purpose, such as a panel
 background or warning message. Define them under `theme.colors` to share the
 same colors between Aura's CSS and your application's stylesheet.
 
-Use space-separated RGB values or a single CSS variable reference such as
-`var(--primary-600)`. Do not wrap values in `rgb(...)`. The following example
-shows every supported color name, with separate values for light and dark mode:
+Use space-separated RGB channels, six-digit hex colors, or a single CSS
+variable reference such as `var(--primary-600)`. The following example
+shows every supported color name for light and dark mode.
 
 ```php
 'theme' => [
+    'font-family' => null,
     'font' => [
         'family' => [
             'ui-sans-serif',
@@ -172,6 +174,7 @@ shows every supported color name, with separate values for light and dark mode:
         'light' => [
             'primary' => 'var(--primary-600)',
             'background' => '255 255 255',
+            'canvas' => 'var(--gray-100)',
             'panel' => '250 250 250',
             'border' => '228 228 231',
             'text' => '24 24 27',
@@ -179,10 +182,13 @@ shows every supported color name, with separate values for light and dark mode:
             'success' => '22 163 74',
             'warning' => '217 119 6',
             'danger' => '220 38 38',
+            'white' => '255 255 255',
+            'black' => '0 0 0',
         ],
         'dark' => [
             'primary' => 'var(--primary-600)',
             'background' => '9 9 11',
+            'canvas' => 'var(--gray-950)',
             'panel' => '24 24 27',
             'border' => '63 63 70',
             'text' => '244 244 245',
@@ -190,6 +196,8 @@ shows every supported color name, with separate values for light and dark mode:
             'success' => '22 163 74',
             'warning' => '217 119 6',
             'danger' => '220 38 38',
+            'white' => '255 255 255',
+            'black' => '0 0 0',
         ],
     ],
 ],
@@ -201,6 +209,7 @@ The layout exposes the font and semantic colors as CSS variables:
 --aura-font-sans
 --aura-color-primary
 --aura-color-background
+--aura-color-canvas
 --aura-color-panel
 --aura-color-border
 --aura-color-text
@@ -208,11 +217,13 @@ The layout exposes the font and semantic colors as CSS variables:
 --aura-color-success
 --aura-color-warning
 --aura-color-danger
+--aura-color-white
+--aura-color-black
 ```
 
 Light values are declared on `:root`. Dark values replace the semantic
-variables under `.dark`. The package Tailwind configuration maps the same
-values to `aura.*` colors:
+variables under `.dark`. The package Tailwind configuration maps colors
+such as panel, text, and border to `aura.*` utilities.
 
 ```html
 <div class="bg-aura-panel text-aura-text border border-aura-border">
@@ -220,12 +231,13 @@ values to `aura.*` colors:
 </div>
 ```
 
-The `font-sans` utility uses `var(--aura-font-sans)` before Tailwind's default
-sans-serif fallbacks. The default system stack makes no font request. To load
-a custom font, place its stylesheet in the host application's public
-directory and set a local path:
+Aura ships Instrument Sans and Inter in its published assets. The system and
+monospace options use local fonts. To use a custom font, set `font-family`
+to `null` and place the stylesheet under the application's public directory.
+A font saved in Appearance takes precedence over the configured stack.
 
 ```php
+'font-family' => null,
 'font' => [
     'family' => ['Acme Sans', 'sans-serif'],
     'stylesheet' => 'fonts/acme-sans.css',
@@ -249,13 +261,12 @@ Aura applies dark mode by adding the `dark` class to the document root and
 removes it for light mode. Its Tailwind 3 configuration uses
 `darkMode: 'selector'`, so dark mode utilities respond to that class.
 
-The layout checks the setting on page load. Saving a new setting does not
-update the class or dispatch a `theme-changed` event. Reload the page to apply
-the change.
+The layout applies the setting on page load and after a Livewire navigation.
+Appearance previews it immediately. Saving triggers `appearance-saved` and
+reloads the page to apply the saved theme.
 
-Favicon switching is separate from the page dark mode setting. Its script
-listens to the operating system color-scheme media query and swaps the light
-and dark favicon paths when that preference changes.
+The favicon follows the browser's preferred color scheme independently of
+the admin color mode.
 
 ## Sidebar
 
@@ -340,8 +351,8 @@ variables, so one setting restyles the whole admin.
 | `--aura-sidebar-group-gap` | `0.125rem` (2px) | `0.125rem` (2px) | `0.0625rem` (1px) | `expert-sidebar-group-gap` |
 | `--aura-sidebar-heading-gap` | `1.25rem` (20px) | `1rem` (16px) | `0.75rem` (12px) | `expert-sidebar-heading-gap` |
 
-The sidebar variables apply inside `.aura-sidebar`. The sidebar width is not a
-variable: 18rem for `standard`, 14rem for `compact` and `dense`.
+The sidebar variables apply inside `.aura-sidebar`. The width follows
+`sidebar-size` even when Expert mode overrides the item dimensions.
 
 ### Control height
 
@@ -386,7 +397,7 @@ and xl heights stay fixed. Expert mode also exposes six light and six dark sideb
 and under `.dark`.
 
 The expert values start from the selected presets, and changing a preset
-updates the values it governs. "Restore expert defaults" resets them to the
+updates the values it governs. **Restore defaults** in Expert mode resets them to the
 presets. Turning expert mode off renders the presets unchanged and keeps the
 expert values for later.
 
@@ -433,7 +444,7 @@ They follow the settings only if they use the classes above.
 
 ### Style guide
 
-`/admin/styleguide` renders every component with the live tokens. Its Design
+`/admin/styleguide` shows component examples with the live tokens. Its Design
 tokens section lists the table above from `ThemeTokens::design()` together with
 the value this page actually uses. URL parameters make a render repeatable:
 
@@ -449,17 +460,35 @@ Previews are never saved.
 
 ## Logos, login backgrounds, and favicons
 
-The Settings form stores uploaded attachment IDs under `logo` and
-`logo-darkmode`. When both are set, the navigation renders both images and
-uses the sidebar type classes to show the light or dark variant. With no
-uploaded sidebar logo, it renders the component named by
-`config('aura.views.logo')`.
+The Appearance form stores uploaded attachment IDs under `logo` and
+`logo-darkmode`. One available logo works in both modes. With two, the
+sidebar uses the appropriate variant for its background. A signed-in user
+must be allowed to view the attachment. With a current team and no available
+logo, the sidebar shows the team identity.
 
-The login layout also renders `config('aura.views.logo')`. The default
-component is `aura::application-logo`. A host can point the `logo` view
-configuration at its own Blade component.
+The default login logo can use publicly visible images from the `public` disk
+when teams are off or there is exactly one team. With multiple teams,
+guests see the application branding. Set `aura.views.logo` to a custom Blade
+component to replace `aura::application-logo` on the login page and provide
+the fallback logo for navigation without teams.
 
-Set login background paths in `config/aura.php`. Use root-relative public URLs:
+By default, large screens show a brand panel beside the login form.
+Set `login-line` to a string to replace its heading or `false` to hide it.
+Use `login-subline` for a second line and `login-image` for a product image.
+An image can be a single path or separate paths for light and dark mode.
+
+```php
+// In config/aura.php, inside 'theme'
+'login-line' => 'Movie catalogue',
+'login-subline' => 'Manage films, actors, and reviews.',
+'login-image' => [
+    'light' => 'images/movies-light.png',
+    'dark' => 'images/movies-dark.png',
+],
+```
+
+To show a centered login card over a full-page background, set either
+background path in `config/aura.php`. Use root-relative public URLs.
 
 ```php
 'theme' => [
@@ -468,11 +497,9 @@ Set login background paths in `config/aura.php`. Use root-relative public URLs:
 ],
 ```
 
-With both paths set, the light image is used first and the dark image replaces
-it when the `dark` class is present at `DOMContentLoaded`. The login view does
-not react to later system or Settings changes. With only one path set, that
-image is used in every mode. With neither path set, the login view uses its
-default gradient background.
+With both paths set, the login page selects the background using the
+document's `dark` class. A single image works in both modes. Remove both
+backgrounds to restore the brand panel.
 
 The favicon values are inserted into the `<link rel="icon">` tag. Use explicit
 root-relative paths when customizing them:
@@ -484,12 +511,9 @@ root-relative paths when customizing them:
 ],
 ```
 
-The default favicon settings are `false`, which currently produces an empty
-icon URL. Set them to `null` or remove them to use the bundled icons. To use
-custom icons, provide paths as shown above.
-
-If you render the login layout without passing an `$appSettings` array, it
-uses the theme configuration. Check `/login` after changing the backgrounds.
+With neither path configured, Aura uses its bundled favicons. A single
+custom icon serves both schemes. With two icons, the browser selects the
+dark one through `media="(prefers-color-scheme: dark)"`.
 
 ## View overrides and extension points
 
@@ -500,12 +524,15 @@ The current `views` configuration contains these keys:
     'layout' => 'aura::layout.app',
     'login-layout' => 'aura::layout.login',
     'logo' => 'aura::application-logo',
+    'navigation' => null,
 ],
 ```
 
 `login-layout` wraps the guest authentication pages. `logo` controls the
-application logo component used by the login layout and the sidebar fallback.
-The main Livewire pages use `aura::components.layout.app` directly.
+application logo component on those pages. The main Livewire pages use
+`aura::components.layout.app` directly. Setting `navigation` to a Blade view
+replaces the sidebar and removes the default top bar. Your view then owns
+the user menu and controls for search, team switching, and notifications.
 
 For smaller additions, Aura's layout includes these extension points:
 
@@ -561,8 +588,7 @@ php artisan vendor:publish --tag=aura-assets --force
 If a host view needs a Tailwind utility that Aura's package config does not
 generate, add that utility to the host's own Tailwind configuration. The
 shipped config maps `aura.*`, `sidebar.*`, and primary and gray shades
-`25` through `900`. It emits the `950` CSS variables, but it does not map
-`primary-950` or `gray-950` to Tailwind classes by default.
+`25` through `950`.
 
 ### Host stylesheets on Aura pages
 

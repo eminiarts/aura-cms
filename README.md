@@ -1,113 +1,77 @@
-![Aura CMS](/resources/public/img/aura.png)
-
 # Aura CMS
 
-**A content management system for Laravel developers.** Define your content types as PHP classes — Aura generates the admin panel around them: forms, tables, search, media, and permissions. Built on the TALL stack (Tailwind CSS, Alpine.js, Laravel, Livewire).
+Define your content in PHP. Aura adds a Livewire admin panel to a Laravel application, with forms, tables, search, media, teams and permissions. You control how the content reaches your website or API.
 
-![Aura CMS Screenshot](/resources/public/img/screenshot.png)
+[Documentation](https://aura-cms.com/docs/introduction) · [Movies demo](https://demo.aura-cms.com) · [Packagist](https://packagist.org/packages/eminiarts/aura-cms) · [MIT license](LICENSE)
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/eminiarts/aura-cms.svg?style=flat-square)](https://packagist.org/packages/eminiarts/aura-cms)
-[![Tests](https://img.shields.io/github/actions/workflow/status/eminiarts/aura-cms/run-tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/eminiarts/aura-cms/actions/workflows/run-tests.yml)
-[![Total Downloads](https://img.shields.io/packagist/dt/eminiarts/aura-cms.svg?style=flat-square)](https://packagist.org/packages/eminiarts/aura-cms)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE.md)
+[![Movies, directors, release dates and ratings in the Aura CMS admin panel](art/movies.webp)](https://demo.aura-cms.com)
 
-## How it works
+## Install
 
-A resource is an Eloquent model that declares its fields. This class is a complete, working content type:
+Aura CMS 1.0 requires PHP 8.4 or later, Laravel 13, Composer 2 and GD for image thumbnails. Composer installs Livewire 4.
 
-```php
-<?php
-
-namespace App\Aura\Resources;
-
-use Aura\Base\Resource;
-
-class Article extends Resource
-{
-    public static string $type = 'Article';
-
-    public static ?string $slug = 'article';
-
-    public static function getFields(): array
-    {
-        return [
-            [
-                'type' => 'Aura\\Base\\Fields\\Text',
-                'name' => 'Title',
-                'slug' => 'title',
-                'validation' => 'required|max:255',
-            ],
-            [
-                'type' => 'Aura\\Base\\Fields\\Wysiwyg',
-                'name' => 'Content',
-                'slug' => 'content',
-            ],
-            [
-                'type' => 'Aura\\Base\\Fields\\BelongsTo',
-                'name' => 'Author',
-                'slug' => 'author_id',
-                'resource' => 'Aura\\Base\\Resources\\User',
-            ],
-        ];
-    }
-}
-```
-
-Drop it in `app/Aura/Resources` and `/admin/article` serves a full CRUD interface — index table with sorting, filtering and search, create/edit forms with validation, and policy-based permissions. No migration needed: fields are stored as meta by default, and you can move a resource to its own table when it grows.
-
-## Features
-
-- **42 field types** — text, dates, media, relationships, repeaters, tabs and panels — plus your own via `php artisan aura:field`
-- **Table views** — list, grid, and kanban, with saved filters and per-user column settings
-- **Media manager** — drag-and-drop uploads with automatic thumbnails
-- **Roles & permissions** — per-resource permissions enforced by policies
-- **Teams** — optional multi-tenancy with automatic scoping of every resource
-- **Global search** — Cmd+K across all resources, with bookmarks and recent pages
-- **Plugins** — package resources, fields, and pages with `php artisan aura:plugin`
-
-## Requirements
-
-- PHP 8.4+
-- Laravel 13
-- Livewire 4
-
-## Installation
-
-Aura 1.0 is on Packagist as a beta release. Default Composer stability resolves `eminiarts/aura-cms` to `0.2.x`, so require the 1.0 beta channel explicitly:
+In a fresh Laravel application with a configured database, run these commands.
 
 ```bash
-composer require 'eminiarts/aura-cms:^1.0@beta'
+composer require 'eminiarts/aura-cms:^1.0'
 php artisan aura:install
 ```
 
-The interactive installer publishes and configures Aura, connects your application user model, runs the package migrations, publishes the frontend assets, and creates the first administrator as a Global Admin by default. Then log in and open `/admin`. The [installation guide](docs/installation.md) also documents the non-interactive options and every underlying command for scripted or customized installations.
+The installer publishes the configuration, migrations and compiled assets. It can extend the standard user model, run migrations and create your first Global Admin. Choose whether to enable teams before migrating. Sign in at `/login` and open `/admin`.
 
-Aura 1.0 is a fresh baseline rather than an automated upgrade from 0.x. Existing 0.x applications should read [UPGRADING.md](UPGRADING.md) before changing constraints.
+See the [installation guide](https://aura-cms.com/docs/installation) for unattended setup. Aura 1.0 starts with a new schema. Read [UPGRADING.md](UPGRADING.md) before changing a 0.x or beta installation.
 
-## Documentation
+## Build a resource
 
-Full documentation at **[aura-cms.com/docs](https://aura-cms.com/docs)** — from the [15-minute quick start](https://aura-cms.com/docs/quick-start) to the [complete field reference](https://aura-cms.com/docs/fields).
-
-Working with an AI assistant? The docs are LLM-friendly: [aura-cms.com/llms.txt](https://aura-cms.com/llms.txt) indexes every page, and every page is available as raw markdown by appending `.md` to its URL.
-
-## Testing
+A resource is an Eloquent model that declares the fields editors work with. Generate a Movie resource.
 
 ```bash
-composer test
+php artisan aura:resource Movie
 ```
+
+Replace `getFields()` in `app/Aura/Resources/Movie.php` with this method.
+
+```php
+public static function getFields(): array
+{
+    return [
+        [
+            'name' => 'Title',
+            'slug' => 'title',
+            'type' => 'Aura\\Base\\Fields\\Text',
+            'validation' => 'required|string|max:255',
+            'searchable' => true,
+        ],
+        [
+            'name' => 'Release date',
+            'slug' => 'release_date',
+            'type' => 'Aura\\Base\\Fields\\Date',
+            'validation' => 'nullable|date',
+            'format' => 'Y-m-d',
+        ],
+    ];
+}
+```
+
+Open `/admin/movie` and select **New movie**. Aura uses the same fields for the form and table. The title participates in global search. The default resource uses the shared `posts` and `meta` tables, so this example needs no additional migration.
+
+## Explore
+
+- [Quick start](https://aura-cms.com/docs/quick-start) adds posters, tags, validation and roles to the Movie example.
+- [Fields](https://aura-cms.com/docs/fields) covers input types, relationships, repeaters and layout.
+- [Tables](https://aura-cms.com/docs/table) covers search, saved filters, columns and Kanban boards.
+- [Custom tables](https://aura-cms.com/docs/custom-tables) shows how to store fields in dedicated columns.
+- [Teams](https://aura-cms.com/docs/teams) and [permissions](https://aura-cms.com/docs/roles-permissions) explain access to records and administration.
+- [Custom views](https://aura-cms.com/docs/customizing-views) and [plugins](https://aura-cms.com/docs/plugins) cover extensions in your application or package.
+
+For coding assistants, use the [guide index](https://aura-cms.com/llms.txt), the [complete Markdown documentation](https://aura-cms.com/llms-full.txt) or append `.md` to an individual guide URL.
 
 ## Contributing
 
-Please see [CONTRIBUTING](CONTRIBUTING.md) for details.
+Install dependencies with `composer install` and run a focused test with `vendor/bin/pest path/to/Test.php`. Use `composer test` for the non-browser suite and `vendor/bin/pest -c phpunit-without-teams.xml` for teams-off behavior. For browser tests, run `npm ci`, `npx playwright install chromium` and `composer test-browser`.
 
-## Security
+When changing frontend sources, rebuild the distributed assets with `npm run build`. Use `npm run build:lib` for the on-demand editor, chart and picker libraries. Run `php artisan aura:publish` in a consuming application to refresh its copy.
 
-Please follow the private reporting process in [SECURITY.md](SECURITY.md).
+Report a reproducible bug in [GitHub Issues](https://github.com/eminiarts/aura-cms/issues). For suspected vulnerabilities, use the private reporting process in [SECURITY.md](SECURITY.md).
 
-## Credits
-
-Built by [Emini Arts](https://eminiarts.ch) and [all contributors](../../contributors). Aura CMS runs production applications for agencies and startups.
-
-## License
-
-MIT. See [LICENSE](LICENSE.md).
+Built by [Emini Arts](https://eminiarts.ch) and [contributors](https://github.com/eminiarts/aura-cms/graphs/contributors). Released under the [MIT license](LICENSE).

@@ -49,7 +49,7 @@ class Article extends Resource
 }
 ~~~
 
-Aura automatically registers the generated class. The default title field is saved in the shared posts table. The resource slug determines its URL segment and route names.
+Aura automatically registers the generated class. The generator leaves the example title field commented out. Once you declare it as shown here, Aura stores it in `posts.title`. The resource slug determines its URL segment and route names.
 
 With `--custom`, the generated class uses a dedicated table and disables meta storage. It declares a public static `$customTable` property set to true, a public static boolean `$usesMeta` property set to false, and a protected `$table` name. The command does not create the table. Add a migration with a column for every input field slug.
 
@@ -117,9 +117,24 @@ public static ?string $slug = 'article';
 
 An explicit slug controls the route. If you leave it null, `getSlug()` derives a slug from the configured name or the class basename.
 
-Navigation labels follow a separate fallback. Without a singular label, `singularName()` uses the raw static slug. The instance method `pluralName()` pluralizes that label. Use it for navigation labels. The static `getPluralName()` method instead pluralizes the resource type.
+Navigation labels are separate from route names. Without an explicit singular label, `singularName()` title-cases the declared slug. The instance method `pluralName()` pluralizes that label, while the static `getPluralName()` pluralizes the resource type. An explicit `$pluralName` overrides both.
 
-The generated stub makes `$slug` public. Keep that declaration even when you rely on a derived route slug, because the permission generator currently reads the static property directly.
+Keep the generated `$slug` public and give it a value. The permission generator reads that property directly.
+
+### Record names and avatars
+
+A record's `title()` supplies its name in search results, relationship pickers, and page headers. The base method returns the resource type and ID, such as `Article (#8)`. Override it to use a real field. The `$title` flag alone does not change the label.
+
+~~~php
+public function title(): string
+{
+    return $this->title ?: 'Untitled article';
+}
+~~~
+
+By default, a record has a square avatar. Aura looks for an `Image` field named `avatar`, `logo`, `image`, or `photo` in that order, then falls back to initials from `title()`. Return `'circle'` from `avatarShape(): ?string` for people, or `null` to hide the avatar. Override `avatarTones(): array` as a static method to change the color choices.
+
+The record header highlights the first visible status and number fields by default. Return an ordered list of field slugs from `recordHeaderFields(): ?array` to choose them explicitly, or an empty array to show none.
 
 ### Navigation
 
@@ -149,35 +164,16 @@ Aura uses the configured icon or its default SVG. Override `getIcon()` to comput
 | `$taxonomy` | public static = false | Mark the resource as a taxonomy. |
 | `$showActionsAsButtons` | public static = false | Render record actions as buttons instead of a dropdown. |
 
-Every resource also has these public arrays:
+The resource also exposes these public arrays.
 
 ~~~php
 public array $actions = [];
 public array $bulkActions = [];
 public array $metaFields = [];
 public array $taxonomyFields = [];
-public array $widgetSettings = [
-    'default' => '30d',
-    'options' => [
-        '1d' => '1 Day',
-        '7d' => '7 Days',
-        '30d' => '30 Days',
-        '60d' => '60 Days',
-        '90d' => '90 Days',
-        '180d' => '180 Days',
-        '365d' => '365 Days',
-        'all' => 'All',
-        'ytd' => 'Year to Date',
-        'qtd' => 'Quarter to Date',
-        'mtd' => 'Month to Date',
-        'wtd' => 'Week to Date',
-        'last-year' => 'Last Year',
-        'last-month' => 'Last Month',
-        'last-week' => 'Last Week',
-        'custom' => 'Custom',
-    ],
-];
 ~~~
+
+The `$widgetSettings` array controls the shared date range and defaults to the last 30 days. See [Widgets](/docs/widgets#date-ranges) for the available ranges and labels.
 
 The inherited Eloquent properties for the table, fillable attributes, casts, hidden attributes, and appended attributes keep their normal Laravel meaning.
 
@@ -234,10 +230,11 @@ Common field keys are:
 | validation | Laravel validation rules as a string or array. |
 | on_index | Include the field in the resource table. |
 | on_forms | Include it on create and edit forms. |
-| on_create, on_edit, on_view | Limit the field to one page. |
+| on_create, on_edit, on_view | Set a flag to `false` to hide the field on that page. |
+| computed | Mark a value supplied by the list query so the admin forms skip it on save. |
 | searchable | Include the field in Aura's resource search queries. |
 | default | Value used when the form initializes. |
-| instructions | Help text shown under the field. |
+| instructions | Help text shown in a tooltip beside the form label. |
 | conditional_logic | Rules or a closure that controls visibility. |
 
 Wrapper fields such as tabs and panels can pass display flags to nested fields. Use [Fields](/docs/fields) for the complete field catalogue and per-type options.
@@ -345,16 +342,20 @@ The fields accessor resolves input fields and caches the collection on the model
 
 By default, serialized resources include the computed fields map. If you do not need it, set `aura.features.legacy_fields_append` to false. You can still include it for an individual model with `$model->append('fields')`.
 
-A resource can intercept one field during reads and saves:
+To format a stored value for display, define a `display` closure. The table and record view can render its result as HTML, so escape text before returning it.
 
 ~~~php
-public function getStatusField($value)
-{
-    return strtoupper((string) $value);
-}
+[
+    'name' => 'Status',
+    'slug' => 'status',
+    'type' => \Aura\Base\Fields\Text::class,
+    'display' => static fn ($value, $resource) => e(strtoupper((string) $value)),
+]
 ~~~
 
-A `get{Slug}Field($value)` method transforms the resolved value. A `set{Slug}Field($value)` method consumes the submitted value instead of sending that field to a table column or ordinary meta write. Use the actual StudlyCase slug in the method name.
+A `get{StudlySlug}Field($value)` method takes precedence over the display closure. It can also supply a computed value when there is no Eloquent attribute. In that case it receives `null` before Aura falls back to meta. Read a stored meta value explicitly with `$this->getMeta('slug')` when a getter needs it.
+
+Use a [field setter](/docs/meta-fields#serialization-and-save-hooks) to take over persistence in the meta save pipeline.
 
 <a id="routes-and-pages"></a>
 ## Routes and page components
@@ -394,6 +395,8 @@ public static function viewComponent(): string;
 
 The defaults are `Aura\Base\Livewire\Resource\Index`, Create, Edit, and View. A custom edit or view component receives `mount($id, $slug = null)`. Index and create components receive `mount($slug = null)`.
 
+For a custom article view, extend Aura's component. Inherit its `render()` method so the view receives the resolved [record layout](/docs/record-layouts).
+
 ~~~php
 namespace App\Livewire;
 
@@ -401,25 +404,24 @@ use Aura\Base\Livewire\Resource\View as BaseView;
 
 class ViewArticle extends BaseView
 {
-    public function mount($id, $slug = null)
+    public function wordCount(): int
     {
-        parent::mount($id, $slug ?? 'article');
-    }
-
-    public function render()
-    {
-        return view('aura.article.view')
-            ->layout('aura::components.layout.app');
+        return str_word_count(strip_tags((string) $this->model->content));
     }
 }
 ~~~
 
-Point the resource hook at the custom component:
+Point the resource at the component and your Blade view. The view can call `{{ $this->wordCount() }}`.
 
 ~~~php
 public static function viewComponent(): string
 {
     return \App\Livewire\ViewArticle::class;
+}
+
+public function viewView(): string
+{
+    return 'aura.article.view';
 }
 ~~~
 
@@ -459,7 +461,7 @@ public function defaultTableSortDirection();  // desc
 public function defaultTableView();            // list
 public function showTableSettings();            // true
 public function tableView();                   // list view name
-public function tableRowView();                // row view name
+public function rowView();                     // default list row
 public function tableGridView();               // false, or a view name
 public function tableKanbanView();             // false, or a view name
 public function kanbanQuery($query);           // false
@@ -467,9 +469,9 @@ public function kanbanSettings(): array;
 public function indexTableSettings();          // []
 ~~~
 
-By default, the Kanban view groups cards by status, uses the title as the card heading, and shows empty columns without an explicit order. Configure it through `kanbanSettings()` using the enabled, group_field, columns, card_title, card_subtitle, order_by, and show_empty_columns options.
+Enable the board with `kanbanSettings()`. Its default grouping field is `status` and its default card title is `title`. See [Kanban view](/docs/table#kanban-view) for a working board, card details, and totals.
 
-The table uses input fields with on_index enabled for its headers and always prepends an ID column. It also prepends title when `usesTitle()` is true. Field classes provide filter behavior. Define an optional `indexQuery($query, $table = null)` method to constrain the index query before field filters run:
+The standard table reads its headers from `getTableHeaders()`. Declare an `ID` or title field explicitly to make it a column. Define an optional `indexQuery($query, $table = null)` method to constrain the query before field filters run.
 
 ~~~php
 public function indexQuery($query, $table = null)
@@ -478,7 +480,7 @@ public function indexQuery($query, $table = null)
 }
 ~~~
 
-`display($slug)` resolves a value through the field class's display method. `getHeaders()` returns the visible header map. `isNumberField($slug)` checks whether the field class is Aura's Number field.
+`display($slug)` resolves a value through the field class's display method. The separate `getHeaders()` helper prepends ID and, when `usesTitle()` is true, title. `isNumberField($slug)` checks whether the field class is Aura's Number field.
 
 <a id="widgets"></a>
 ## Widgets
@@ -516,34 +518,28 @@ public function actions(): array
             'ability' => 'update',
             'conditional_logic' => fn () => auth()->user()->hasRole('editor'),
         ],
-        'delete' => [
-            'label' => 'Delete',
-            'ability' => 'delete',
-            'icon-view' => 'aura::components.actions.trash',
-            'confirm' => true,
-            'confirm-title' => 'Delete article?',
-            'confirm-content' => 'Are you sure you want to delete this article?',
-            'confirm-button' => 'Delete',
-            'confirm-button-class' => 'ml-3 bg-red-600 hover:bg-red-700',
-        ],
     ];
 }
 
 public function publish(): void
 {
+    \Illuminate\Support\Facades\Gate::authorize('update', $this);
+
     $this->update(['status' => 'published']);
 }
 ~~~
 
 Actions can have a label, description, CSS class, click handler, visibility condition, and confirmation dialog. The supported options are label, description, icon, icon-view, class, onclick, conditional_logic, confirm, confirm-title, confirm-content, confirm-button, and confirm-button-class. Use icon for raw SVG or icon-view to include a Blade view.
 
-Table mutations use the ability option for authorization. On resource pages, `singleAction()` requires update authorization unless `allowedToPerformActions()` returns true. It then checks that the action is declared and allowed by its conditional closure.
+The table checks `ability` on every affected row. On record pages, `singleAction()` checks `update` unless `allowedToPerformActions()` grants access. It also checks that the resource declares the action and that its visibility closure passes. If an action needs another ability, authorize it inside the method as well.
+
+Packages can contribute [namespaced actions](/docs/api-reference#package-actions). Resource-defined actions take precedence when the keys match.
 
 Bulk actions use `bulkActions()` or the public `$bulkActions` array. The method takes precedence over the property:
 
 ~~~php
 public array $bulkActions = [
-    'deleteSelected' => [
+    'delete' => [
         'label' => 'Delete',
         'ability' => 'delete',
     ],
@@ -564,7 +560,7 @@ php artisan aura:create-resource-permissions
 php artisan aura:create-resource-permissions --team=3
 ~~~
 
-The optional `--team` value is a numeric team ID. Without it, the job uses the authenticated user's current team when teams are enabled. It creates these eight abilities for each eligible registered resource:
+The optional `--team` value is a numeric team ID. With teams enabled, omitting it uses the authenticated user's current team or a null team ID in a regular shell. It creates these eight abilities for each eligible registered resource:
 
 view-{slug}, viewAny-{slug}, create-{slug}, update-{slug}, restore-{slug}, delete-{slug}, forceDelete-{slug}, and scope-{slug}.
 
@@ -573,8 +569,11 @@ The all-resources job skips Team and its subclasses. Custom actions do not creat
 `Aura\Base\Policies\ResourcePolicy` applies the standard abilities:
 
 ~~~blade
-@can('create', App\Aura\Resources\Article::class)
-    <a href="{{ app(App\Aura\Resources\Article::class)->createUrl() }}">
+@php
+    $article = app(\App\Aura\Resources\Article::class);
+@endphp
+@can('create', $article)
+    <a href="{{ $article->createUrl() }}">
         New article
     </a>
 @endcan
@@ -590,14 +589,14 @@ When teams are enabled through `aura.teams`, most resource queries are restricte
 Every resource provides these Eloquent relationships:
 
 ~~~php
-$article->meta();     // morphMany when $usesMeta is true
+$article->meta();     // morphMany to Aura’s shared meta table
 $article->user();     // belongsTo the configured user resource
 $article->team();     // belongsTo the configured team resource
 $article->parent();   // belongsTo the same resource through parent_id
 $article->children(); // hasMany the same resource through parent_id
 ~~~
 
-When `$usesMeta` is false, `meta()` returns no relationship. Custom tables need the columns required by any inherited relationship you use.
+The base `meta()` relation exists even when `$usesMeta` is false. That flag disables automatic meta loading and storage. Custom tables need the columns required by any inherited relationship you use.
 
 A relationship field can point to another resource:
 
@@ -618,14 +617,14 @@ A belongs-to field stores the foreign key as an input value. It does not create 
 <a id="lifecycle"></a>
 ## Save lifecycle
 
-Resource saves use one saving listener followed by one saved listener.
+The resource save pipeline has a `saving` phase and a `saved` phase. A column-only custom table bypasses the meta pipeline and uses Eloquent casts and mutators for field conversion.
 
 1. Aura fills initial posts values when applicable: title, content, user_id, team_id, type, and slug.
 2. Aura packs submitted input fields into the transient fields attribute.
 3. Aura applies field setters and field-class `set()`, `saving()`, and `shouldSkip()` hooks, then routes each value to a table column or a queued meta write.
 4. The saved listener writes queued meta values, calls field-class `saved()` hooks, and fires the metaSaved model event.
 
-A field definition can also provide a set closure. The model-level `set{Slug}Field()` method is useful when a resource owns a non-column payload or needs to transform a submitted value before storage.
+A field definition can also provide a `set` closure. A model-level `set{StudlySlug}Field()` method takes precedence for that slug and owns its persistence.
 
 <a id="built-in-resources"></a>
 ## Built-in resources and soft deletes

@@ -100,11 +100,15 @@ Aura discovers resource classes in `app/Aura/Resources` automatically, so you do
 | `aura.movie.edit` | `/admin/movie/{id}/edit` |
 | `aura.movie.view` | `/admin/movie/{id}` |
 
-Open `/admin/movie`, choose **Create**, enter a title, add a poster, and save the record. The index table shows your movie with the fields you left visible.
+Open `/admin/movie`, choose **New movie**, enter a title and use **Choose image** to select or upload a poster. Set the status to **Published** and choose **Save**. Open **Movies** again to see the new row. Click its title to open the detail page.
+
+![The Movie index with a saved Paper Moons record](/images/docs/quick-start-resource-index.png)
+
+![The saved movie with its poster and metadata](/images/docs/quick-start-resource-view.png)
 
 ## Group fields with panels
 
-A panel groups the fields that follow it until the next panel. It controls the layout without storing a value:
+A panel groups the fields that follow it until the next panel. A layout field does not store a value. This separate example shows only three inputs. Keep the other definitions from the previous step if you still need them on the form.
 
 ```php
 public static function getFields(): array
@@ -297,13 +301,13 @@ Global Admins and users with a Super Admin role can access all resources. Other 
 php artisan aura:create-resource-permissions
 ```
 
-The command uses the current authenticated user's team by default. Pass `--team=123` to target a specific team. The generated permissions cover listing, viewing, creating, updating, deleting, and scoping records. Their names combine the action and resource, such as `create-movie`. Assign them through [Roles and permissions](/docs/roles-permissions).
+An Artisan session normally has no signed-in user. On a teams installation, pass `--team=123` with the intended team ID to create team-specific permissions. With teams off, omit the option. The generated permissions cover listing, viewing, creating, updating, deleting, and scoping records. Their names combine the action and resource, such as `create-movie`. Assign them through [Roles and permissions](/docs/roles-permissions).
 
 Aura provides the admin routes and resource UI. It does not generate a public REST API. Add Laravel routes and controllers in the host application when a public API is needed.
 
 ## Continue
 
-- [Installation](/docs/installation) for beta and development-checkout setup, scripted installs, and setup without teams
+- [Installation](/docs/installation) for local checkouts, scripted installs and setup without teams
 - [Resources](/docs/resources) for resource properties and lifecycle methods
 - [Fields](/docs/fields) for all field types and relationship options
 - [Custom tables](/docs/custom-tables) for dedicated schemas and migrations

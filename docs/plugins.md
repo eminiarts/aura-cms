@@ -12,48 +12,33 @@ Run the generator from the Laravel application that contains Aura:
 php artisan aura:plugin acme/blog
 ~~~
 
-If you omit the argument, the command asks for it. Use the `vendor/name` form. The command then asks which stub to copy:
+Use a lowercase `vendor/name`. Each part starts with a letter and can include digits, hyphens, and underscores. The command rejects an invalid PHP class name, an existing plugin directory, or an existing autoload namespace. If you omit the name, Aura asks for it.
+
+Choose a template.
 
 | Option | Value | Files added |
 | --- | --- | --- |
-| Complete plugin | `plugin` | Service provider, config, migration stub, command, facade, and package class |
-| Resource plugin | `plugin-resource` | Service provider, resource class, and two field view stubs |
-| Field plugin | `plugin-field` | Service provider, field class, and two field view stubs |
+| Complete plugin | `plugin` | Service provider, configuration, migration stub, command, facade, factory, and package class |
+| Resource plugin | `plugin-resource` | Service provider and a registered resource with a required Title field |
+| Field plugin | `plugin-field` | Service provider, registered field, and edit and display views |
 
-The generator offers these three templates. There is no separate template for widgets.
-
-The generator performs these steps:
-
-1. It creates `plugins/{vendor}/{name}` and copies the selected directory from Aura's `stubs` directory.
-2. It runs the generated `configure.php` script to replace placeholders and rename classes and files for your package. The script deletes itself when finished.
-3. The configure script asks for an author username. It uses the Git remote as its initial guess.
-4. The command offers to add the generated service provider to `config/app.php`.
-5. It adds a PSR-4 entry for the plugin source directory to the application's root `composer.json`.
-6. It runs `composer dump-autoload`.
-
-For the simple name `acme/blog`, the generated source namespace is `Acme\Blog\`, the source path is `plugins/acme/blog/src`, and the provider class is `Acme\Blog\BlogServiceProvider`.
-
-Use a lowercase vendor and package name separated by one slash, as in the example above. The generator does not validate malformed names before splitting them or writing the Composer namespace entry.
-
-The generated plugin becomes active once the application can autoload its classes and has registered its provider. For local development, the generator adds the autoload mapping to the application's Composer file and offers to register the provider in `config/app.php`. A distributed package can use Laravel package discovery instead, unless the host application disables it. See [Package a plugin](#package-a-plugin) for the Composer configuration.
+For `acme/blog`, Aura creates `plugins/acme/blog`, adds a PSR-4 mapping for `Acme\Blog\` to the application's `composer.json`, and runs `composer dump-autoload`. Accept the provider prompt to register `Acme\Blog\BlogServiceProvider` in `bootstrap/providers.php`. If you decline, add that class to the providers array when you want to enable the plugin.
 
 ## Generated files
 
-The resource and field templates produce the following files for the example package. The generator has already replaced placeholder names with your package name.
+All templates include package metadata, a README, a changelog, and a license. The resource template creates the following PHP files.
 
 ~~~text
 plugins/acme/blog/
 ├── composer.json
-├── resources/views/components/fields/blog.blade.php
-├── resources/views/components/fields/blog-view.blade.php
-├── src/Blog.php
-├── src/BlogServiceProvider.php
-├── README.md
-├── CHANGELOG.md
-└── LICENSE.md
+└── src/
+    ├── Blog.php
+    └── BlogServiceProvider.php
 ~~~
 
-The complete `plugin` stub also contains:
+With the field template, `Blog.php` is a field and the two anonymous components live at `resources/views/components/fields/blog.blade.php` and `blog-view.blade.php` inside the package. Both templates register the class in their service provider.
+
+The complete template also includes these files.
 
 ~~~text
 config/blog.php
@@ -63,17 +48,11 @@ src/Commands/BlogCommand.php
 src/Facades/Blog.php
 ~~~
 
-The resource template registers its resource automatically. With the field template, you need to add the registration yourself, as shown in [Field plugins](#field-plugins).
-
-Both templates retain an unused `Skeleton` facade alias under `extra.laravel` in their Composer files. Neither includes a facade class. Do not use the alias unless you add a facade class and update its name.
-
-The generated Composer constraints are older than Aura's current requirements. They allow PHP 8.1, package tools 1.14, and Laravel 10 contracts, while the current Aura source targets PHP 8.4, Laravel 13, Livewire 4, and package tools 1.16. Update the generated constraints for the host application before distributing your plugin.
-
-The template constraints are `php: ^8.1`, `spatie/laravel-package-tools: ^1.14.0`, and `illuminate/contracts: ^10.0`.
+Each package declares PHP `^8.4`, Aura CMS `^1.0`, Illuminate Contracts `^13.0`, and Laravel Package Tools `^1.16`. See [Package a plugin](#package-a-plugin) for distribution.
 
 ## Configure the service provider
 
-Plugin providers extend Spatie's `PackageServiceProvider`. Configure only the package features that the plugin actually ships:
+Plugin providers extend Spatie's `PackageServiceProvider`. This example assumes the complete template with an additional `routes/web.php` file. Omit `hasRoutes('web')` if your package has no routes.
 
 ~~~php
 <?php
@@ -106,7 +85,7 @@ This provider loads the package's configuration, views, and routes, makes its mi
 | `hasConfigFile()` | Loads `config/blog.php` under the package name. |
 | `hasViews('acme-blog')` | Registers `acme-blog::` as the namespace for views and anonymous components. |
 | `hasRoutes('web')` | Loads `routes/web.php` from the package. |
-| `hasMigration()` | Publishes the named migration into the host application when the package is installed. It does not run the migration. |
+| `hasMigration()` | Registers the migration for publication. The host publishes it and runs the migration. |
 | `hasCommand()` | Registers the command with Artisan. |
 
 The package-tools lifecycle is:
@@ -115,11 +94,13 @@ The package-tools lifecycle is:
 2. `packageRegistered()` runs later in the same registration phase, after package configuration has been merged.
 3. `packageBooted()` runs during the framework boot phase after package tools have loaded routes, views, migrations, and commands.
 
-Register Aura resources and fields in `configurePackage()` or in `packageBooted()` while the application is still booting. Register record layout panels before the application's booted callbacks run. Do not defer those registrations with `$this->app->booted()`, because the record layout registry is finalized at that point.
+Aura builds resource routes during boot. Register resources during provider registration, using `callAfterResolving()` in `configurePackage()` as in the generated providers. Registering a resource for the first time in `packageBooted()` can leave it in the registry without its routes.
+
+Settings pages and record layout panels can be registered in `packageBooted()`. Aura finalizes the record layout registry in an application booted callback, so register panels before then.
 
 ## A small resource plugin
 
-This example registers one resource and gives its index page a count widget. It is a complete plugin feature once the files are placed under the package's `src` directory.
+To replace the generated Blog resource with a Post resource and a count widget, use these two files inside `plugins/acme/blog`. The provider imports the concrete `Aura\Base\Aura` service for `callAfterResolving()`. Examples using static calls elsewhere on this page import the facade.
 
 `src/BlogServiceProvider.php`:
 
@@ -129,7 +110,7 @@ This example registers one resource and gives its index page a count widget. It 
 namespace Acme\Blog;
 
 use Acme\Blog\Resources\Post;
-use Aura\Base\Facades\Aura;
+use Aura\Base\Aura;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 
@@ -141,7 +122,9 @@ class BlogServiceProvider extends PackageServiceProvider
             ->name('blog')
             ->hasViews('acme-blog');
 
-        Aura::registerResources([Post::class]);
+        $this->callAfterResolving(Aura::class, function (Aura $aura): void {
+            $aura->registerResources([Post::class]);
+        });
     }
 }
 ~~~
@@ -199,7 +182,7 @@ class Post extends Resource
 }
 ~~~
 
-The provider registers the resource with Aura. Each field definition names its field class and uses a slug to identify the value in forms, storage, and tables. Plugin resources have the same default storage and custom-table options as application resources. See [Resources](/docs/resources), [Meta Fields](/docs/meta-fields), and [Custom Tables](/docs/custom-tables).
+Visit `/admin/blog-post` after enabling the provider. To check the four routes, run `php artisan route:list --name=aura.blog-post`. Each field definition names its field class and uses a slug to identify the value in forms, storage, and tables. Plugin resources have the same default storage and custom-table options as application resources. See [Resources](/docs/resources), [Meta Fields](/docs/meta-fields), and [Custom Tables](/docs/custom-tables).
 
 When a resource redeclares an inherited static property, keep the type declared by `Aura\Base\Resource`. For example, `$group` and `$name` are nullable strings. Some inherited properties are intentionally untyped. Adding a conflicting type causes a PHP fatal error.
 
@@ -209,17 +192,19 @@ The Aura facade exposes registration methods for common plugin extension points:
 
 | Method | Use |
 | --- | --- |
-| `Aura::registerResources([...])` | Add resource classes to Aura's resource registry. Registered resources receive navigation and admin routes when their class is valid. |
+| `Aura::registerResources([...])` | Add resource classes before Aura registers the admin routes. |
 | `Aura::registerFields([...])` | Add field classes and their option groups. |
 | `Aura::registerWidgets([...])` | Add widget classes to Aura's widget registry. A resource still needs a definition in `getWidgets()` for the index renderer to mount it. |
 | `Aura::registerSettingsPages($source, [...])` | Add plugin settings pages at `/admin/settings/{slug}` with a sidebar entry. |
 
-~~~php
-use Aura\Base\Facades\Aura;
+If a plugin includes all three kinds of classes, register them together in the provider's `configurePackage()` method.
 
-Aura::registerResources([\Acme\Blog\Resources\Post::class]);
-Aura::registerFields([\Acme\Blog\Fields\ColorPicker::class]);
-Aura::registerWidgets([\Acme\Blog\Widgets\ReadingTime::class]);
+~~~php
+$this->callAfterResolving(\Aura\Base\Aura::class, function (\Aura\Base\Aura $aura): void {
+    $aura->registerResources([\Acme\Blog\Resources\Post::class]);
+    $aura->registerFields([\Acme\Blog\Fields\ColorPicker::class]);
+    $aura->registerWidgets([\Acme\Blog\Widgets\ReadingTime::class]);
+});
 ~~~
 
 Registering a widget does not add it to the global dashboard. To display it above a resource's index table, include its definition in that resource's `getWidgets()` method. See [Widgets](/docs/widgets).
@@ -254,22 +239,16 @@ public function packageBooted(): void
 }
 ~~~
 
-To open a page to users other than super admins, pass `viewAbility` and `updateAbility` gate names. A declared gate decides alone and does not let super admins in by itself, so define it to allow them too:
+To allow delegated access, register [custom permissions](/docs/roles-permissions#custom-permissions) and pass those keys as `viewAbility` and `updateAbility`. Apply the following changes to the existing SEO page registration.
 
 ~~~php
-Gate::define('aura-seo.view', fn ($user) => $user->hasPermission('view-seo-settings'));
-Gate::define('aura-seo.manage', fn ($user) => $user->hasPermission('manage-seo-settings'));
-
-new SettingsPage(
-    slug: 'seo',
-    title: 'SEO',
-    fields: [/* ... */],
-    viewAbility: 'aura-seo.view',
-    updateAbility: 'aura-seo.manage',
-);
+Aura::registerPermissions([
+    'aura-seo.view' => ['name' => 'View SEO settings', 'group' => 'SEO'],
+    'aura-seo.manage' => ['name' => 'Manage SEO settings', 'group' => 'SEO'],
+]);
 ~~~
 
-`hasPermission()` grants every permission to super admins. Users with only the view ability see the fields read-only and get no Save button, and the server rejects their saves.
+Add `viewAbility: 'aura-seo.view'` and `updateAbility: 'aura-seo.manage'` to the `SettingsPage` constructor. The generated gates also allow Super Admins and Global Admins. An update grant includes view access. Users with only the view ability see read-only fields and no Save button. The server rejects their saves.
 
 Use the plugin's lowercase Composer package name as the source. Page slugs use kebab-case, and field slugs must be unique across every registered settings page. Registration fails immediately on a page or field collision.
 
@@ -282,7 +261,7 @@ $pattern = Aura::setting(
 );
 ~~~
 
-`Aura::setting()` reads the current team's settings. Public routes, console commands, and queued jobs have no authenticated team, so pass the team id explicitly: `Aura::setting('seo-site-name', teamId: $teamId)`. To find which team a public request belongs to, `app(SettingsStore::class)->all()` returns the settings of every team.
+`Aura::setting()` reads the current team's settings. For a public route or job without an authenticated team, pass a trusted team ID explicitly, for example `Aura::setting('seo-title-pattern', teamId: $teamId)`. The application must determine which team the caller may read.
 
 Settings pages are for non-sensitive application preferences. Keep credentials in environment-backed configuration and show only redacted, read-only status in the admin area.
 
@@ -359,25 +338,24 @@ class ColorPicker extends Field
 }
 ~~~
 
-The field template currently has a defect. It declares the edit view as `$component`, but Aura expects `$edit`. Rename that property before using the generated field.
-
-The generated provider sets the package name and registers its views, but does not register the field. Add the registration yourself:
+The field template already registers its generated class. If you add the `ColorPicker` class above to an existing plugin, register it alongside any other fields in `configurePackage()`.
 
 ~~~php
-use Aura\Base\Facades\Aura;
 use Acme\Blog\Fields\ColorPicker;
+use Aura\Base\Aura;
+use Spatie\LaravelPackageTools\Package;
 
 public function configurePackage(Package $package): void
 {
-    $package
-        ->name('blog')
-        ->hasViews('acme-blog');
+    $package->name('blog')->hasViews('acme-blog');
 
-    Aura::registerFields([ColorPicker::class]);
+    $this->callAfterResolving(Aura::class, function (Aura $aura): void {
+        $aura->registerFields([ColorPicker::class]);
+    });
 }
 ~~~
 
-The two generated views live under `resources/views/components/fields`. With the `acme-blog` view namespace, `acme-blog::fields.colorpicker` resolves to the anonymous component at `components/fields/colorpicker.blade.php`.
+Place the two ColorPicker views under `resources/views/components/fields`. With the `acme-blog` view namespace, `acme-blog::fields.colorpicker` resolves to the anonymous component at `components/fields/colorpicker.blade.php`.
 
 The edit view receives the field definition in `$field` and must bind to the form field slug:
 
@@ -402,9 +380,35 @@ The display view can delegate to the resource's display method:
 </x-aura::fields.wrapper>
 ~~~
 
-Tools read `getFields()` to show the field's configuration settings. Merge the parent's definitions, as in the example, to retain the standard name, slug, validation, type, view, and conditional-logic settings.
+The field class's `getFields()` method describes its configuration. The resource's `getFields()` method declares where to use the field. See [Creating fields](/docs/creating-fields) for both sides of that contract.
 
 Implement `set($post, $field, $value)` only when the field transforms a value before saving. Aura calls it when the concrete field class defines it. The base `Field` class does not define `set()`, so do not call `parent::set()`.
+
+## Resource actions
+
+A plugin can add an action to a record without editing the resource class. Register an action during boot with the `ResourceActionRegistry` contract. This example uses the Post class from the resource plugin above.
+
+~~~php
+use Acme\Blog\Resources\Post;
+use Aura\Base\Contracts\ResourceActionRegistry;
+use Aura\Base\Resource;
+use Aura\Base\Resources\User;
+
+$canArchive = static fn (Post $post, User|null $actor): bool =>
+    $actor?->can('update', $post) ?? false;
+
+app(ResourceActionRegistry::class)->register('acme-blog.archive', [
+    'label' => 'Archive',
+    'supports' => static fn (Resource $record): bool => $record instanceof Post,
+    'visible' => $canArchive,
+    'authorize' => $canArchive,
+    'handler' => static function (Post $post): void {
+        $post->update(['status' => 'archived']);
+    },
+]);
+~~~
+
+Use a unique namespaced key. `label`, `authorize`, and `handler` are required. `supports` limits the resources where the action applies. `visible` controls whether the action appears in the UI. Execution checks `supports` and `authorize` again before calling the handler. Actions defined directly on the resource take precedence when names collide.
 
 ## Resource layout panels
 
@@ -425,8 +429,7 @@ public function packageBooted(): void
             component: ReadingStatsPanel::class,
             order: 20,
             resources: ['blog-post'],
-            ability: 'view-reading-stats',
-            eagerLoad: ['author'],
+            ability: 'view',
         ),
     ]);
 }
@@ -468,7 +471,7 @@ public function packageBooted(): void
         [
             'name' => 'Reports',
             'slug' => 'reports',
-            'icon' => 'chart-bar',
+            'icon' => "<x-aura::icon icon='dashboard' />",
             'route' => 'aura.dashboard',
             'group' => 'Acme',
         ],
@@ -496,6 +499,8 @@ The callback is called through Laravel's container and its result is cast to a s
 
 | Location | Slots |
 | --- | --- |
+| Dashboard | `dashboard_stats`, `dashboard_main`, `dashboard_side` |
+| Top bar | `navigation_footer_actions`, `navigation_mobile_actions` |
 | Resource index | `index_before`, `widgets_before`, `widgets_after` |
 | Table | `table_before`, `table_after`, `table_before_{Type}`, `table_after_{Type}` |
 | Table header | `header_before`, `header_after` |
@@ -503,7 +508,7 @@ The callback is called through Laravel's container and its result is cast to a s
 | Resource edit | `post_edit_title_before`, `post_edit_title_after`, `post_edit_breadcrumbs_before`, `post_edit_breadcrumbs_after` |
 | Profile | `profile_before_header`, `profile_after_header` |
 
-There is no core `head` or `dashboard.footer` slot. A plugin that needs those locations must own the relevant layout or view override.
+See [Hooks and events](/docs/hooks-events#view-injection-hooks) for dashboard behavior and the mobile and desktop action slots. For styles and scripts, use the [layout stacks](/docs/themes#view-overrides-and-extension-points).
 
 ## Config, routes, and migrations
 
@@ -513,88 +518,54 @@ Package tools loads your routes without adding Aura's middleware or URL prefix. 
 // routes/web.php
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(config('aura-settings.middleware.aura-admin'))
+Route::domain(config('aura.domain'))
+    ->middleware(config('aura-settings.middleware.aura-admin'))
     ->prefix(config('aura.path'))
     ->name('aura.')
     ->group(function () {
-        Route::get('/blog', \Acme\Blog\Livewire\Feed::class)
+        Route::get('/blog-feed', \Acme\Blog\Livewire\Feed::class)
             ->name('blog.feed');
     });
 ~~~
 
 The admin middleware defaults to `web` and `auth` in `config/aura-settings.php`. The URL prefix comes from `config('aura.path')`, which defaults to `admin`. There is no `aura.middleware.*` configuration key.
 
-For a package migration, call `hasMigration('create_blog_table')` or `hasMigrations([...])` with the files the package ships. The default package-tools behavior publishes those files into the host application's `database/migrations` directory. The host then runs `php artisan migrate`. Do not assume that installing a plugin changes the database without a migration step.
+For a package migration, call `hasMigration('create_blog_table')` or `hasMigrations([...])` with the files the package ships. For the `blog` package, run `php artisan vendor:publish --tag=blog-migrations` in the host application. Review the published files in `database/migrations` before running `php artisan migrate`. Do not assume that installing a plugin changes the database without a migration step.
 
 Use `hasConfigFile()` for package-owned settings. Use Aura's `config/aura.php` and `config/aura-settings.php` only for host-level Aura configuration. A plugin's config file is not an Aura feature flag unless the plugin reads that config key itself.
 
 ## Plugin discovery and the admin page
 
-Aura does not scan `plugins/` and does not discover a provider from a directory name. The local generator updates the host Composer autoload map and can add a provider to `config/app.php`. A separately installed Composer package can use Laravel package discovery through its own `extra.laravel.providers` metadata.
+Aura does not scan `plugins/` and does not discover a provider from a directory name. The local generator updates the host Composer autoload map and can add a provider to `bootstrap/providers.php`. A separately installed Composer package can use Laravel package discovery through its own `extra.laravel.providers` metadata.
 
 Super admins can view installed package information on the Plugins page. Its URL is `/admin/plugins` by default, or `/{aura-path}/plugins` if you changed the admin prefix. The route name is `aura.plugins`.
 
-The page reads the application's Composer file and lockfile, along with each installed package's Composer file. It shows the package name, locked version, description, and keywords. It does not install or update packages, or check Packagist for newer versions.
+The page lists direct dependencies from `require` and `require-dev` when their package files are installed. It shows the core version separately, groups Aura plugins apart from other packages, and identifies development dependencies. A plugin loaded only through the host's PSR-4 mapping can be active without appearing here. The page does not install or update packages.
 
 The `aura.features.plugins` setting defaults to `true` and controls the Plugins quick action on the dashboard. The `/plugins` route is registered regardless of that setting, so disabling the flag does not disable the route or its authorization check.
 
 ## Test a plugin
 
-Orchestra Testbench can boot both Aura and the plugin provider:
+Start with a [Laravel feature test](/docs/testing) using the plugin provider and the application's Aura migrations. Authenticate a user with the required permissions. Keep the real resource registry so the test catches a provider registered too late. If you reuse the testing guide's setup, omit `Aura::fake()` and `Aura::setModel()`.
 
 ~~~php
-namespace Acme\Blog\Tests;
-
-use Acme\Blog\BlogServiceProvider;
-use Aura\Base\AuraServiceProvider;
-use Orchestra\Testbench\TestCase as Orchestra;
-
-class TestCase extends Orchestra
-{
-    protected function getPackageProviders($app): array
-    {
-        return [
-            AuraServiceProvider::class,
-            BlogServiceProvider::class,
-        ];
-    }
-
-    protected function defineEnvironment($app): void
-    {
-        $app['config']->set('database.default', 'testing');
-        $app['config']->set('aura.teams', false);
-    }
-}
-~~~
-
-The test application still needs Aura's schema and the plugin's own migrations. In a package test suite, load the migration stub or migration files from the checked-out Aura package and run the plugin migrations before creating records. Do not point tests at an unrelated `vendor/aura/base` path. The current package name is `eminiarts/aura-cms`.
-
-Aura's resource pages are Livewire components behind GET routes. There are no POST `*.create` routes. Drive the component or the model in a feature test:
-
-~~~php
+use Acme\Blog\Resources\Post;
 use Aura\Base\Livewire\Resource\Create;
-use function Pest\Livewire\livewire;
+use Livewire\Livewire;
 
-test('creates a blog post', function () {
-    $this->actingAs($this->user);
+test('creates a blog post', function (): void {
+    $this->get(route('aura.blog-post.index'))->assertOk();
 
-    livewire(Create::class, ['slug' => 'blog-post'])
+    Livewire::test(Create::class, ['slug' => 'blog-post'])
         ->set('form.fields.title', 'Hello')
         ->call('save')
         ->assertHasNoErrors();
+
+    expect(Post::query()->sole()->title)->toBe('Hello');
 });
 ~~~
 
-Test a custom field's transformation directly when the field implements `set()`:
-
-~~~php
-test('normalises a color', function () {
-    $field = new \Acme\Blog\Fields\ColorPicker;
-
-    expect($field->set(null, ['slug' => 'color'], '#FF0000'))
-        ->toBe('#FF0000');
-});
-~~~
+For an isolated plugin test suite, Orchestra Testbench can boot the package providers. Load Aura's published migrations and any plugin migrations before creating records. For a custom field, test both its editor binding and the value read from a freshly loaded record.
 
 For more examples, see Aura's focused tests:
 
@@ -615,6 +586,12 @@ For a Composer-installed plugin, ship a package `composer.json` with a PSR-4 map
 ~~~json
 {
     "name": "acme/blog",
+    "require": {
+        "php": "^8.4",
+        "eminiarts/aura-cms": "^1.0",
+        "illuminate/contracts": "^13.0",
+        "spatie/laravel-package-tools": "^1.16"
+    },
     "autoload": {
         "psr-4": {
             "Acme\\Blog\\": "src/"

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The admin now includes a top bar, a compact resource summary, updated tables and record pages, and 15 appearance presets. New installations use Instrument Sans and the Aura Indigo palette. See [UPGRADING.md](UPGRADING.md) for layout overrides.
+- The browser Resource Editor and its source rewriting hooks have been removed. Use PHP resource classes and the Artisan generators. Browser-based resource generation is limited to local Super Admins.
+- Plugin and resource generators support Laravel 13 paths and provider registration. Conversion from shared storage now checks the source and destination, preserves IDs and ownership, and refuses relationships or ambiguous data that need a manual migration.
+
+### Fixed
+
+- Installation on an empty database no longer requires an existing cache table. Generated detail pages retain the record layout.
+- Account lookup handles case differences and ambiguous legacy addresses. Invitation controls follow permissions, and stored user preferences and aggregate widget results are isolated by team and user.
+- Table and global search match the intended resource and metadata, including zero values. Relationship links prefill singular fields correctly and read-only records display repeater content without edit controls.
+- Custom widget dates refresh the displayed values. Unbounded counts and grouped charts include older records.
+- The notifications button, saved logos, favicons and the installed package version appear correctly in the new admin. Editor fonts and language workers load from the published assets.
+
 ### Added
 
 - Appearance page with controls on the left and an instant preview on the right: a sample page, every field type and 15 presets. Nothing is saved before Save.

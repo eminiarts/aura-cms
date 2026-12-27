@@ -27,15 +27,15 @@ The default app layout mounts the component when the flag is true:
 @endif
 ```
 
-Set the flag to `false` to remove search and its navigation button. A separately mounted instance also returns HTTP 403 while the feature is disabled.
+Set the flag to `false` to remove search and its top bar button. A separately mounted instance also returns HTTP 403 while the feature is disabled.
 
 ## Open search
 
-Open search with the sidebar Search button, the `/` key, or Command+K. These controls dispatch a `search` event from the default app layout. The sidebar button appears only while global search is enabled.
+Open **Search** in the top bar, or press `/` or Command+K. On smaller screens, use the magnifying glass. The controls dispatch a `search` event from the default layout.
 
 The current layout registers the Command+K binding. It does not register a separate Ctrl+K binding.
 
-The event toggles the modal and focuses the search input. Search updates after a 300 millisecond debounce and accepts at most 64 characters. Use the arrow keys to move through the list and Enter to open the selected link.
+The event toggles the modal and focuses the search input. Search updates after a 300 millisecond debounce and accepts at most 64 characters. Use the arrow keys to move through the list and Enter to open the selected link. Long result lists scroll to keep the current selection visible.
 
 ## Exclude a resource
 
@@ -56,7 +56,7 @@ The component also excludes these slugs before it searches, even if the resource
 
 ```text
 resource, flow, flowlog, operation, flowoperation,
-operationlog, option, team, user, product
+operationlog, option, team, user
 ```
 
 The built-in permission and role resources disable global search through their resource property. Options and teams are excluded by both the property and the slug list. Aura searches users separately, so the user slug is also excluded from the resource queries.
@@ -72,7 +72,12 @@ class Post extends Resource
 {
     public static string $type = 'Post';
 
-    protected static ?string $slug = 'post';
+    public static ?string $slug = 'post';
+
+    public function title(): string
+    {
+        return (string) $this->title;
+    }
 
     public static function getFields(): array
     {
@@ -118,7 +123,7 @@ The resource's storage settings determine where Aura searches. Default resources
 
 The query reads stored values. It does not resolve a related record's title, a computed field value, or a field's display output before matching. Use a searchable field whose stored table or meta value contains the text users need to find.
 
-Search loads all matching rows without adding query ordering, ranking, pagination, or a per-resource limit. It combines resources in their registration order, adds matching users at the end, and keeps the first 15 rows. The modal groups these rows by resource type.
+Search visits resources in registration order. It stops after 15 matches across the entire list. If space remains, it includes matching users after the resource results. There is no separate quota per resource and no relevance ranking.
 
 ## Permissions and team scoping
 
@@ -130,24 +135,26 @@ The search permission check applies to the resource type. When a user opens a re
 
 ## Result display and limits
 
-The component returns no search results for an empty query. When it has matches, the modal shows up to 15 rows across all resources and users. There is no per-type quota and no relevance ranking.
+An empty query shows recent pages and bookmarks. The string `0` is a valid search term.
 
-Each resource result shows its icon, record ID prefixed with #, title, and resource type. It links to the resource's `aura.<slug>.view` route. Custom components must provide the same result data, as described below.
+Each result shows the resource icon, record ID, `title()`, and type. Override `title()` on your resource to show a meaningful label. The default is the resource type and record ID.
 
-User matches come from the user resource's name and email columns. These results have no assigned type, so the returned collection places them in a separate group with an empty key.
+The result link uses `viewUrl()` when available and falls back to `indexUrl()`. For example, a matching attachment opens the Media Library because attachments have no individual view route.
+
+Aura groups matches by `getType()`, including user matches. Users are matched by name and email.
 
 ## Keyboard controls
 
 | Shortcut | Action |
 | --- | --- |
-| Command+K | Toggle the search modal. |
-| `/` | Toggle the search modal. |
+| Command+K or Ctrl+K | Open global search from the page. |
+| `/` | Open search when the focus is outside an input or editor. |
 | Escape | Clear the query when it is non-empty. Press it again to close the modal. |
 | Up and Down | Move through search results, recent pages, or bookmarks. |
 | Enter | Open the selected link. |
 | Command+1 through Command+9 | Open bookmark 1 through bookmark 9 when that bookmark exists. |
 
-The modal ignores a `search` event whose target is an input or textarea. The default keyboard shortcuts dispatch from the layout root, however, so this does not prevent them from opening search while another input has focus.
+The shortcuts leave text inputs, selects and rich text editors alone. For example, typing a slash in a title keeps the form in focus.
 
 ## Recent pages and bookmarks
 
@@ -161,28 +168,35 @@ The first nine saved bookmarks have Command+number handlers. The stored bookmark
 
 ## Customize the component
 
-To change the search query or result mapping, extend `Aura\Base\Livewire\GlobalSearch`. Register your replacement under the same Livewire name in an application service provider:
+A replacement can reuse the permission and team checks in `Aura\Base\Livewire\GlobalSearch`. For example, to alphabetize matches within each group, save this class in `app/Livewire/CustomGlobalSearch.php`.
 
 ```php
+<?php
+
+namespace App\Livewire;
+
 use Aura\Base\Livewire\GlobalSearch;
-use Livewire\Livewire;
+use Illuminate\Support\Collection;
 
 class CustomGlobalSearch extends GlobalSearch
 {
-    public function getSearchResultsProperty()
+    public function getSearchResultsProperty(): Collection
     {
-        if (! $this->search) {
-            return [];
-        }
-
-        return collect([])->take(15)->groupBy('type');
+        return collect(parent::getSearchResultsProperty())
+            ->map(fn (Collection $group) => $group
+                ->sortBy(fn ($record) => $record->title())
+                ->values());
     }
 }
-
-Livewire::component('aura::global-search', CustomGlobalSearch::class);
 ```
 
-To use the default view, return results grouped by resource type. Each result must have an `id` and the methods the view calls: `getIcon()`, `getSlug()`, `getType()`, and `title()`.
+In your application service provider's `boot()` method, register it under the same Livewire name after Aura has registered its components.
+
+```php
+\Livewire\Livewire::component('aura::global-search', \App\Livewire\CustomGlobalSearch::class);
+```
+
+This changes the order of the returned matches, keeping the 15-result limit. The default view expects groups keyed by type. Each result must expose `id`, `view_url`, `getIcon()`, `getType()`, and `title()`.
 
 ## Source files and focused tests
 
@@ -191,7 +205,7 @@ The implementation is in:
 - `src/Livewire/GlobalSearch.php`
 - `resources/views/livewire/global-search.blade.php`
 - `resources/views/components/layout/app.blade.php`
-- `resources/views/livewire/navigation.blade.php`
+- `resources/views/components/layout/topbar.blade.php`
 - `resources/js/app.js`
 - `src/Resource.php` and `src/Traits/Concerns/AuraResourceMeta.php`
 

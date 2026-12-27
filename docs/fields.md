@@ -13,6 +13,10 @@ use Aura\Base\Resource;
 
 class Article extends Resource
 {
+    public static string $type = 'Article';
+
+    public static ?string $slug = 'article';
+
     public static function getFields(): array
     {
         return [
@@ -33,7 +37,7 @@ class Article extends Resource
 }
 ```
 
-Use a fully qualified class name, such as `Aura\Base\Fields\Text`, for the field type. Aura resolves it through Laravel's container, so a container binding also works. Short aliases such as `Text` do not resolve.
+Use an existing, fully qualified class such as `Aura\Base\Fields\Text::class`. Aura checks that the class exists before asking the Laravel container to instantiate it. A container alias alone cannot pass that check.
 
 ## Shared options
 
@@ -45,15 +49,16 @@ All field classes extend `Aura\Base\Fields\Field` and share the following option
 | `slug` | string | Unique field key. Layout fields need a slug even though they store no value. |
 | `type` | string | The field class (fully-qualified). |
 | `validation` | string/array | Laravel validation rules, applied on create and update. |
-| `instructions` | string | Help text rendered under the field. |
+| `instructions` | string | Help text shown in a tooltip beside the form label. |
 | `searchable` | bool | Include the field in resource search. |
 | `on_index` | bool | Show as a column in the table. |
+| `computed` | bool | Mark a value supplied by the [index query](/docs/table#computed-columns) so the admin forms skip it when saving. |
 | `on_forms` | bool | Show on create and edit forms. |
 | `on_view` | bool | Show on the view page. |
 | `style.width` | string/int | Field width in the form, in percent (`'style' => ['width' => '50']`). |
 | `conditional_logic` | array/Closure | Show/hide rules. See [Conditional logic](#conditional-logic). |
 
-You can also set two options that the base editor does not expose. Use `default` to provide an initial value on the create form, as described in [Defaults](#defaults). On supported inputs, including text fields, set `live` to update the form state on each keystroke instead of when the input loses focus. This uses Livewire's `wire:model.live` binding.
+Use `default` for the initial create form value, as described in [Defaults](#defaults). On supported inputs such as text fields, `live => true` switches from `wire:model` to `wire:model.live` so dependent controls can react as the user types.
 
 Other options, such as `placeholder`, depend on the field type. The descriptions below explain where they apply. Input views and the shared `Field::isDisabled()` helper also read the `disabled` option.
 
@@ -67,7 +72,7 @@ Use these options to choose where a field appears. Aura applies them while prepa
 - `on_view => false` removes it from the view page.
 - `on_index => false` removes it from the table.
 
-If you omit the create and edit options, form visibility depends only on `on_forms`. Fields inside a group, panel, or tab inherit its display settings.
+Fields inherit display settings from their parent group, panel, or tab unless they set their own. Visibility and disabled controls affect the interface. Use policies and server-side checks for authorization.
 
 <a id="defaults"></a>
 
@@ -75,11 +80,11 @@ If you omit the create and edit options, form visibility depends only on `on_for
 
 The create form uses the `default` value from each input field's definition. For a checkbox field with an options array, a scalar default becomes a single-element array.
 
-Without an explicit default, boolean fields start as false, tag fields start as an empty array, and other fields start as null.
+Without an explicit default, `Boolean` starts as `false` and `Tags` starts as an empty array. Other ordinary inputs start as `null`. Create-page query parameters and modal parameters can prefill declared fields. Validate those values on save.
 
 Set defaults explicitly when writing a resource definition by hand. Aura does not apply class defaults to handwritten arrays when rendering a form.
 
-The `Aura\Base\Traits\DefaultFields` trait provides reusable definitions through `Aura::fields($key)`. The `created_at` and `updated_at` definitions are date fields with `enable_time => true`. The `user_id` definition is a belongs-to field. Add these definitions where you need them. The trait does not add them to every resource automatically.
+Use `Aura::fields('created_at')` or `Aura::fields('updated_at')` for reusable date definitions. `Aura::fields('user_id')` supplies a `BelongsTo` definition. Set its `resource` option to the configured user class before rendering it. The create and edit forms assign record ownership on the server, so use a separate field such as `author_id` for an editable author.
 
 <a id="conditional-logic"></a>
 
@@ -137,15 +142,14 @@ A text field accepts a single line of text.
     'validation' => 'required|max:255',
     'placeholder' => 'Enter a title',
     'default' => '',
-    'prefix' => 'https://',
-    'suffix' => '.com',
     'autocomplete' => 'off',
-    'max_length' => 255,
     'live' => true,
 ]
 ```
 
-Use `default`, `placeholder`, and `autocomplete` to configure the input. A prefix or suffix displays text before or after the input value.
+Use `default`, `placeholder`, and `autocomplete` to configure the input. A prefix or suffix displays text before or after the input value. Aura hides a placeholder that repeats the field label.
+
+On lists and record pages, a value consisting of a single HTTP or HTTPS URL becomes a link. A bare site such as `https://www.example.com/` displays as `example.com`. The stored text stays unchanged.
 
 To limit the value's length, add a `max:` validation rule. The field accepts a `max_length` option, but the input does not enforce it.
 
@@ -161,13 +165,11 @@ A textarea accepts multiple lines of text.
     'slug' => 'excerpt',
     'type' => 'Aura\\Base\\Fields\\Textarea',
     'validation' => 'nullable|max:300',
-    'placeholder' => 'Short summary',
     'rows' => 3,
-    'max_length' => 300,
 ]
 ```
 
-The input supports `default`, `placeholder`, and `autocomplete`. Set `rows` to choose its height. An input with no rows setting uses four.
+The input supports `default` and `autocomplete`. Set `rows` to choose its height. An input with no rows setting uses four.
 
 Use a validation rule to limit the value's length. The field accepts `max_length`, but the input does not enforce it.
 
@@ -184,14 +186,17 @@ A number field accepts numeric input.
     'type' => 'Aura\\Base\\Fields\\Number',
     'validation' => 'required|numeric|min:0',
     'placeholder' => '0',
-    'prefix' => '$',
-    'suffix' => 'USD',
+    'prefix' => 'CHF',
+    'decimals' => 2,
+    'decimal_separator' => '.',
+    'thousands_separator' => ',',
+    'trim_zero_decimals' => true,
 ]
 ```
 
-Number fields support the same default value, placeholder, autocomplete, prefix, and suffix options as text fields. Aura casts the stored value to an integer when reading it.
+`prefix` and `suffix` apply to both the input and the displayed value. With the options above, `84500` displays as `CHF 84,500` and `84500.5` as `CHF 84,500.50`. Remove `trim_zero_decimals` to always show both decimal places.
 
-For exact-query configuration, the class also reads `number_type`, `precision`, and `scale`. The editor does not expose these options, and they do not change the integer cast.
+Display formatting leaves the stored value unchanged. `Number::value()` casts to an integer when called explicitly, while the field's `get()` returns the stored value. For decimal amounts on a custom table, change the generated integer column to a decimal column and add a matching Eloquent cast. The reporting options `number_type`, `precision`, and `scale` do not change the migration.
 
 Numeric filter operators are `equals`, `not_equals`, `greater_than`, `less_than`, `greater_than_or_equal`, `less_than_or_equal`, `is_empty`, and `is_not_empty`.
 
@@ -234,7 +239,7 @@ Column type: `string`.
 
 ### Password
 
-A password field hashes its value with `Hash::make()` when saved, unless the value is already hashed. Leaving the input blank keeps the stored password unchanged.
+The built-in User resource hashes new passwords and keeps the stored password when an editor leaves the input blank. For a [custom table](/docs/custom-tables) with `$usesMeta = false`, use an Eloquent `hashed` cast or a mutator. That storage mode bypasses field save hooks.
 
 ```php
 [
@@ -350,14 +355,12 @@ A time field lets users pick a time.
     'format' => 'H:i',
     'display_format' => 'H:i',
     'enable_input' => true,
-    'enable_seconds' => false,
     'minTime' => '09:00',
     'maxTime' => '17:00',
 ]
 ```
 
 Both `format` and `display_format` default to `H:i`. Typed input is enabled by default through `enable_input`. Use `minTime` and `maxTime` to limit the selectable time, or `options.native` to use a native input. The field also accepts `weekStartsOn`, with a default of 1.
-
 
 Column type: `string`.
 
@@ -403,7 +406,14 @@ A select field displays a dropdown with choices defined as key/value pairs.
 ]
 ```
 
-Define choices as key/value pairs in `options`, and use `default` to choose the initial value. The dropdown currently allows only one selection. Its template does not add the HTML multiple attribute, so `allow_multiple` has no effect.
+Define choices in `options` and set `default` to a choice key. The dropdown accepts one selection. Add a `color` class to a choice to show tagged options in the dropdown and the table. Plain and grouped options use a native select. To show a color sample beside the native input, pass `swatches` as a map of option keys to CSS colors.
+
+```php
+'options' => [
+    ['key' => 'low', 'value' => 'Low', 'color' => 'bg-gray-100 text-gray-800'],
+    ['key' => 'high', 'value' => 'High', 'color' => 'bg-red-100 text-red-800'],
+],
+```
 
 To calculate choices at runtime, add a `get{Slug}Options()` method to the resource. Return an array whose keys are stored values and whose values are labels:
 
@@ -481,7 +491,7 @@ A status field is a dropdown whose choices each have a color. Tables and view pa
 ]
 ```
 
-Define each choice with a key, label, and color. The color value contains Tailwind classes. The editor offers blue, green, red, yellow, indigo, purple, pink, gray, orange, and teal presets, including dark-mode variants. Use `default` to choose the initial status.
+Each choice needs a stored `key`, a visible `value`, and a `color` string containing CSS classes. Set `default` to the key for the initial status. Add an `in:` validation rule when only these keys may be saved.
 
 The form reads choices directly from the field definition. A `get{Slug}Options()` method cannot replace them, even though the field class provides an `options()` helper for other callers. Only one status can be selected, so `allow_multiple` has no effect.
 
@@ -502,15 +512,12 @@ An image field provides uploads with thumbnail previews. Aura stores the attachm
     'name' => 'Featured Image',
     'slug' => 'featured_image',
     'type' => 'Aura\\Base\\Fields\\Image',
-    'validation' => 'nullable',
-    'use_media_manager' => true,
-    'min_files' => 1,
+    'validation' => 'nullable|array|max:5',
     'max_files' => 5,
-    'allowed_file_types' => 'jpg, png, gif',
 ]
 ```
 
-Use `max_files` to limit how many files users can select in the media picker. The uploader accepts at most 20 files per batch and applies its own MIME type and blocked-extension rules. Its file size limit comes from `aura.media.max_file_size`, which defaults to 102400 KiB.
+`max_files` limits selection in the picker. Use `array|max:5` to validate the count on save too. The browser upload queue accepts up to 20 files in a batch. The published `aura.media.max_file_size` setting is 10,000 KiB per file. The uploader uses 102,400 KiB only if the configuration key is absent.
 
 The field also accepts `use_media_manager`, `min_files`, and `allowed_file_types`, a comma-separated list of extensions. These settings currently have no effect. The form always uses the media uploader and does not enforce the field's minimum file count or extension list.
 
@@ -564,7 +571,7 @@ The selector supports these options:
 | Option | Behavior |
 |--------|----------|
 | `resource` | Required related resource class. |
-| `multiple` | Allows multiple selections. The editor default is true. |
+| `multiple` | Allows multiple selections. Defaults to true for `AdvancedSelect`. |
 | `create` | Shows the inline create action. Defaults to false. |
 | `return_type` | Accepts `id` or `object` in the field configuration. |
 | `polymorphic_relation` | Defaults to true when resolving the relationship. See storage behavior below. |
@@ -573,9 +580,7 @@ The selector supports these options:
 | `thumbnail` | Field slug used by custom views. |
 | `view_select`, `view_selected`, `view_view`, `view_index` | Custom view slugs. |
 
-The editor does not expose the API and reverse relationship options. Set them directly in the field definition.
-
-When `polymorphic_relation` is truthy, Aura syncs the selected records through the `post_relations` pivot table. Set it to false to store selected IDs as JSON in the resource's meta instead.
+With the default `polymorphic_relation => true`, Aura syncs the selected records through `post_relations`. Set it to `false` to store a single ID or a JSON list in meta. Only pivot-backed selections support Eloquent eager loading by field slug.
 
 Selected records remain visible even when they fall outside the first page of search results.
 
@@ -620,7 +625,7 @@ A code field provides an editor with syntax highlighting. It formats JSON values
 ]
 ```
 
-The editor supports HTML, CSS, JavaScript, PHP, JSON, YAML, and Markdown. Set the required `language` option to the lowercase language name. Use `line_numbers` to control line numbering and `min_height` to set the editor height in pixels, with a minimum of 100.
+Set `language` to a Monaco language ID such as `html`, `css`, `javascript`, `php`, `json`, `yaml`, or `markdown`. HTML is the default. Use `line_numbers` to turn on line numbering and `min_height` to set the minimum height in pixels. The default is 300.
 
 Column type: `string`.
 
@@ -657,13 +662,13 @@ This field selects one related record, stores its ID, and links to it from the t
 ]
 ```
 
-Options: `resource` (required related resource class), `api` (search over AJAX instead of preloading all records), and `relation` when the field is used to resolve a named relationship. In AJAX mode the search covers the related resource's searchable fields, including meta fields. The API returns up to 20 results for shared-table resources and up to 50 for custom-table resources.
+With `api => true`, the picker searches the related resource's title and searchable meta fields on shared storage. A custom-table resource uses its declared searchable fields. The API returns up to 20 matches from a shared table or 50 from a custom table. It can also include the current selection if still accessible. A `BelongsTo` field stores a scalar ID. Define your own Eloquent relationship for eager loading.
 
 Column type: `bigInteger`.
 
 ### HasMany
 
-This field displays an embedded table of related records and stores no value on the resource itself. Set `resource` to the related resource class unless you provide a custom relationship closure.
+This field displays an embedded table of related records and stores no value on the parent. Set `resource` to the related resource class. This example assumes a physical `post_id` column on the comments table.
 
 ```php
 [
@@ -671,13 +676,14 @@ This field displays an embedded table of related records and stores no value on 
     'slug' => 'comments',
     'type' => 'Aura\\Base\\Fields\\HasMany',
     'resource' => 'App\\Aura\\Resources\\Comment',
+    'column' => 'post_id',
     'foreign_key' => 'post_id',
 ]
 ```
 
 By default, Aura finds related records through the `post_relations` pivot using the field slug. Set `column` to resolve a direct Eloquent has-many relationship on that column. Use `reverse` and `reverse_slug` to resolve the inverse through the pivot.
 
-For a custom query, supply a `relation` closure that receives the query and parent model. You can also set `foreign_key` to prefill the create link.
+For a custom query, supply a `relation` closure that receives the query and parent model. The separate `foreign_key` option prefills the create form. It sends one ID to a `BelongsTo` field and an array of IDs to a field that accepts multiple values.
 
 Type: `relation`.
 
@@ -697,7 +703,7 @@ The class extends the advanced selector with multiple selection disabled, API lo
 ]
 ```
 
-The field inherits the [advanced selector options](#advancedselect), including the required related resource, inline creation, return type, relationship storage, and custom views. Although the class fixes multiple selection to false, handwritten field definitions should still set `multiple => false` so Aura normalizes the value correctly.
+The class inherits the [advanced selector options](#advancedselect), but its default view does not render them. For an interactive field, replace the type with `AdvancedSelect::class` and set `multiple => false`.
 
 Type: `relation`.
 
@@ -758,7 +764,7 @@ If a repeater or group is the last field in its tab or panel, the end of the arr
 
 ### Group
 
-A group places child fields in one visual block on the form. Declare the child fields immediately after it.
+A group places child fields in one visual block. On record pages its children use their read-only views. Declare the child fields immediately after the group.
 
 ```php
 [
@@ -776,7 +782,7 @@ Type: `group`.
 
 ### Repeater
 
-A repeater lets users add rows containing the same set of child fields. Aura stores the rows as JSON. Declare the child fields immediately after the repeater. Their runtime slugs include the repeater slug and row index.
+A repeater lets users add rows containing the same set of child fields. Aura stores the rows as JSON in meta. On the record view, users see formatted values without editing controls. Declare the child fields immediately after the repeater. Their runtime slugs include the repeater slug and row index.
 
 ```php
 [
@@ -835,7 +841,7 @@ Type: `tabs`.
 
 ## Layout fields
 
-Layout fields render presentation only and store no value.
+Layout fields add content to the form. The migration generator still treats `Heading`, `HorizontalLine`, and `ViewValue` as inputs. Check the generated schema and exclude presentation-only fields from the table with `on_index => false`.
 
 ### Heading
 
@@ -855,7 +861,9 @@ A horizontal line separates sections of the form. It requires a slug.
 
 ```php
 [
+    'name' => 'Divider',
     'slug' => 'content-divider',
+    'on_index' => false,
     'type' => 'Aura\\Base\\Fields\\HorizontalLine',
 ]
 ```
@@ -928,14 +936,14 @@ Stores a value without rendering an input.
 
 ```php
 [
-    'name' => 'Type',
-    'slug' => 'type',
+    'name' => 'Source',
+    'slug' => 'source',
     'type' => 'Aura\\Base\\Fields\\Hidden',
-    'default' => 'post',
+    'default' => 'admin',
 ]
 ```
 
-Options: none beyond the shared options; `default` works as described in [Defaults](#defaults).
+A hidden field is still client-provided input. Use server-side code for trusted values. Aura assigns the resource `type` and ownership columns itself.
 
 Column type: `string`.
 
@@ -957,20 +965,23 @@ Column type: `string`.
 
 ### Json
 
-Stores structured data. Arrays are JSON-encoded on save and decoded on read.
+Use the JSON editor for structured data. Add `json` to the validation rule to reject malformed input on save. Arrays use JSON encoding in meta and decode on read. Set `decode => false` to leave the stored string intact.
 
 ```php
 [
     'name' => 'Settings',
     'slug' => 'settings',
     'type' => 'Aura\\Base\\Fields\\Json',
-    'validation' => 'nullable',
+    'validation' => 'nullable|json',
+    'min_height' => 250,
+    'max_height' => 600,
+    'list_summary' => true,
 ]
 ```
 
-Options: `height` (editor height in pixels, default 300) plus the shared options. The class does not override the column type, so on custom tables it maps to `string`.
+`min_height` and `max_height` are in pixels and default to 250 and 600. Lists normally show a single-line preview. Set `list_summary => true` for a short label such as “3 items”. A custom `display` closure or `display_view` takes precedence.
 
-Column type: `string`.
+The migration generator uses `string`. For larger payloads, choose a JSON or text column and add an `array` cast to the resource. For casted custom-table columns, Aura decodes validated editor text before assigning the value to Eloquent.
 
 ### Permissions
 
@@ -981,7 +992,7 @@ This field displays the permission matrix used by the [Roles & Permissions](/doc
     'name' => 'Permissions',
     'slug' => 'permissions',
     'type' => 'Aura\\Base\\Fields\\Permissions',
-    'resource' => 'App\\Aura\\Resources\\Permission',
+    'resource' => 'Aura\\Base\\Resources\\Permission',
 ]
 ```
 
@@ -1041,7 +1052,7 @@ Type: `relation`. The built-in definition shows this field only on the user's vi
 
 ## Field reference
 
-Column types apply only to [custom tables](/docs/custom-tables). In the shared meta store, scalar values use the meta table's `value` column. Aura does not generate value columns for relationship or layout fields.
+The column types below are the defaults emitted by `aura:create-resource-migration` for [custom tables](/docs/custom-tables). The generator uses the resource's `inputFields()` list. Review the schema for computed, presentation, and relationship fields. In a resource with meta storage, a field can use a pivot or meta row even when its generator default is `string`.
 
 The option group names the kind of field, for tools that list the available types.
 
@@ -1065,7 +1076,7 @@ The option group names the kind of field, for tools that list the available type
 | Status | input | no | string | Choice Fields |
 | Image | input | no | string | Media Fields |
 | File | input | no | string | Media Fields |
-| AdvancedSelect | input | no | string or pivot | JS Fields |
+| AdvancedSelect | input | no | string | JS Fields |
 | Color | input | no | string | JS Fields |
 | Code | input | no | string | JS Fields |
 | Wysiwyg | input | no | text | JS Fields |
@@ -1073,28 +1084,28 @@ The option group names the kind of field, for tools that list the available type
 | HasMany | relation | no | none | Relationship Fields |
 | HasOne | relation | no | none | Relationship Fields |
 | BelongsToMany | relation | yes | none | Relationship Fields |
-| Tags | input | no | string or pivot | Fields |
+| Tags | input | no | string | Fields |
 | Group | group | yes | none | Structure Fields |
 | Repeater | input | yes | string | Structure Fields |
 | Panel | panel | yes | none | Structure Fields |
 | Tab | tab | yes | none | Structure Fields |
 | Tabs | tabs | yes | none | Fields |
-| Heading | input | no | none | Layout Fields |
-| HorizontalLine | input | no | none | Layout Fields |
+| Heading | input | no | string | Layout Fields |
+| HorizontalLine | input | no | string | Layout Fields |
 | View | view | no | none | Fields |
-| ViewValue | input | no | none | Fields |
+| ViewValue | input | no | string | Fields |
 | LivewireComponent | livewire-component | no | none | Fields |
 | ID | input | no | bigIncrements | Fields |
 | Hidden | input | no | string | Fields |
 | Embed | input | no | string | Fields |
 | Json | input | no | string | Fields |
 | Permissions | input | no | string | Fields |
-| Roles | input | no | string or pivot | Fields |
+| Roles | input | no | string | JS Fields |
 | UserTeams | relation | yes | none | Relationship Fields |
 
 ## Field lifecycle and storage hooks
 
-Field hooks let you transform values, control storage, and customize display. When saving a resource, Aura calls the save hooks that your field class defines. Implement only the hooks you need.
+For posts-backed resources and custom tables with meta enabled, Aura runs field save hooks for submitted values. A custom table with `$usesMeta = false` writes ordinary fields directly through Eloquent. Use casts or mutators for those columns.
 
 The base field class defines `display`, `get`, and `value`. The remaining hooks in the table are optional and are called only if they exist on your class:
 
@@ -1103,7 +1114,7 @@ The base field class defines `display`, `get`, and `value`. The remaining hooks 
 | `set($post, $field, $value)` | Transforms the value before it is written. Return the value to store. |
 | `saving($post, $field, $value)` | Runs during the model's `saving` event; return a modified model to replace it. |
 | `shouldSkip($post, $field)` | Return true to skip writing this field entirely. |
-| `saved($post, $field, $value)` | Runs after the model is saved. Relationship fields use it to sync pivots. |
+| `saved($post, $field, $value)` | Takes over a queued meta write after the resource row is saved. Relationship fields use it to sync pivots. |
 | `get($class, $value, $field = null)` | Transforms the raw stored value when it is read back. |
 | `value($value)` | Casts the value for display/use (e.g. `Number` casts to int). |
 | `display($field, $value, $model)` | Returns the HTML shown on the table and view page. |
@@ -1115,7 +1126,7 @@ You can also attach a per-field `set` closure in the field array, which runs bef
     'name' => 'Title',
     'slug' => 'title',
     'type' => 'Aura\\Base\\Fields\\Text',
-    'set' => fn ($post, $field, $value) => trim($value),
+    'set' => fn ($post, $field, $value) => trim((string) $value),
 ]
 ```
 
@@ -1187,9 +1198,10 @@ class Rating extends Field
 
     public function display($field, $value, $model)
     {
-        $max = $field['max_stars'] ?? 5;
+        $max = max(1, (int) ($field['max_stars'] ?? 5));
+        $rating = min($max, max(0, (int) $value));
 
-        return str_repeat('★', (int) $value) . str_repeat('☆', $max - (int) $value);
+        return str_repeat('★', $rating).str_repeat('☆', $max - $rating);
     }
 }
 ```
@@ -1204,7 +1216,7 @@ Aura::registerFields([
 ]);
 ```
 
-For a full walkthrough of the generated Blade files and editor wiring, see [Creating Fields](/docs/creating-fields).
+For a full walkthrough of the generated Blade files and Livewire bindings, see [Creating Fields](/docs/creating-fields).
 
 ## Related
 

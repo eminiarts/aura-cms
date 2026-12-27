@@ -11,10 +11,18 @@ Use the host application setup below to test resources and fields in a Laravel a
 
 ### Install test dependencies
 
-Install Pest and the Laravel plugin in the host application if they are not already present:
+If the application already uses Pest and its Laravel plugin, keep its existing setup. For a Laravel 13 application with PHPUnit 12, the following command installs Pest 4 and lets Composer resolve a compatible PHPUnit patch release.
 
 ```bash
-composer require --dev pestphp/pest pestphp/pest-plugin-laravel
+composer require --dev 'pestphp/pest:^4.0' 'pestphp/pest-plugin-laravel:^4.1' --with-all-dependencies
+```
+
+Ensure `tests/Pest.php` binds feature tests to the Laravel test case. Add this line if the file does not already have an equivalent binding.
+
+```php
+<?php
+
+pest()->extend(Tests\TestCase::class)->in('Feature');
 ```
 
 The examples use Livewire 4's test facade, so you do not need the Pest Livewire plugin.
@@ -22,7 +30,7 @@ The examples use Livewire 4's test facade, so you do not need the Pest Livewire 
 If you prefer Pest's `livewire()` function, install the plugin and import `Pest\Livewire\livewire` in your test file:
 
 ```bash
-composer require --dev pestphp/pest-plugin-livewire
+composer require --dev 'pestphp/pest-plugin-livewire:^4.0'
 ```
 
 The plugin is a convenience layer. It does not make the package's internal tests or helpers available to the host application.
@@ -77,11 +85,11 @@ afterEach(function (): void {
 });
 ```
 
-Keep this reset in your application's `tests/Pest.php` when several test files use `Aura::fake()`.
+Use this reset in the feature test files that call `Aura::fake()`. A global hook in `tests/Pest.php` would also run for unit tests that do not boot Laravel.
 
 ## Build a self-contained Resource fixture
 
-The following test defines an article resource and creates an authenticated Aura user. It works with teams enabled or disabled and defines everything it needs without relying on package test helpers.
+Save this example as `tests/Feature/AuraGuideTest.php`. It defines an article resource and creates an authenticated Aura user. It works with teams enabled or disabled without relying on package test helpers.
 
 The fixture assumes your application uses Aura's built-in user model. If you use a custom user resource, create that class instead and preserve its `roles` relationship.
 
@@ -95,7 +103,6 @@ use Aura\Base\Resources\Role;
 use Aura\Base\Resources\Team;
 use Aura\Base\Resources\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Livewire\Livewire;
 
@@ -117,6 +124,12 @@ final class Article extends Resource
                 'validation' => 'required|max:255',
                 'conditional_logic' => [],
             ],
+            [
+                'name' => 'Contact email',
+                'type' => 'Aura\\Base\\Fields\\Email',
+                'slug' => 'contact_email',
+                'validation' => 'nullable|email',
+            ],
         ];
     }
 }
@@ -137,7 +150,6 @@ beforeEach(function (): void {
         ]);
 
         $this->user->refresh();
-        Cache::forget(User::currentTeamCacheKey($this->user->id));
     } else {
         $role = Role::firstOrCreateGlobalAdmin();
         $this->user->roles()->sync([$role->id]);
@@ -151,6 +163,7 @@ beforeEach(function (): void {
 test('creates an article', function (): void {
     Livewire::test(Create::class, ['slug' => 'article'])
         ->set('form.fields.title', 'Hello World')
+        ->set('form.fields.contact_email', 'writer@example.test')
         ->call('save')
         ->assertHasNoErrors();
 
@@ -158,7 +171,8 @@ test('creates an article', function (): void {
 
     $article = Article::query()->latest('id')->firstOrFail();
 
-    expect($article->fields['title'])->toBe('Hello World');
+    expect($article->title)->toBe('Hello World')
+        ->and($article->fields['contact_email'])->toBe('writer@example.test');
 });
 
 test('requires a title', function (): void {
@@ -169,24 +183,29 @@ test('requires a title', function (): void {
 });
 ```
 
-When teams are enabled, creating a team for the authenticated user assigns the shared global admin role and sets the current team. Clearing the cache makes subsequent team-scoped queries use that team.
+When teams are enabled, creating a team for the authenticated user assigns the shared `admin` role and sets the current team. This grants Super Admin permissions within the team. It leaves the separate Global Admin flag off.
 
 With teams disabled, the fixture creates or reuses the admin role in the flat catalog and assigns it through the user's roles relationship.
 
-Define fields as arrays, as shown above. Aura does not provide a fluent field builder such as `Text::make()->rules(...)`.
+Run the example in two separate processes so each receives the right schema.
+
+```bash
+AURA_TEAMS=true vendor/bin/pest tests/Feature/AuraGuideTest.php
+AURA_TEAMS=false vendor/bin/pest tests/Feature/AuraGuideTest.php
+```
 
 ## Assert Resource storage
 
-Resources use the shared `posts` table by default. With meta storage, declared field values live in the `meta` table, while `posts.type` identifies the resource:
+Resources use the shared `posts` table by default. In this fixture, `title` is a column on `posts`, while `contact_email` is a meta field. To verify both inside the create test, use the saved record.
 
 ```php
 $this->assertDatabaseHas('posts', [
+    'id' => $article->getKey(),
     'type' => 'Article',
+    'title' => 'Hello World',
 ]);
 
-$article = Article::query()->latest('id')->firstOrFail();
-
-expect($article->fields['title'])->toBe('Hello World');
+expect($article->fresh()->contact_email)->toBe('writer@example.test');
 ```
 
 Read fields stored as metadata through the resource's `fields` accessor or the individual field accessor. These values do not have their own physical columns.
@@ -195,21 +214,17 @@ For a resource that uses a custom table, set `public static $customTable = true`
 
 ## Test fields and validation
 
-Declare each field in `getFields()` with its type class and slug, then test validation through the resource's Livewire component:
+Add this test below the existing ones in `AuraGuideTest.php`. It exercises the `nullable|email` rule on the contact field.
 
 ```php
-use Aura\Base\Livewire\Resource\Create;
-use Livewire\Livewire;
-
 test('rejects an invalid email', function (): void {
     Livewire::test(Create::class, ['slug' => 'article'])
-        ->set('form.fields.email', 'not-an-email')
+        ->set('form.fields.title', 'Hello World')
+        ->set('form.fields.contact_email', 'not-an-email')
         ->call('save')
-        ->assertHasErrors(['form.fields.email']);
+        ->assertHasErrors(['form.fields.contact_email' => 'email']);
 });
 ```
-
-The resource used in this test must declare an email field with a validation rule such as `required|email`.
 
 To test rendered field markup, resolve the field class through the container and call its `edit()` or `view()` method. Render the view with `withViewErrors([])->blade(...)`.
 
@@ -217,21 +232,22 @@ For conditional visibility, define an array or closure under `conditional_logic`
 
 ## Test Livewire resource pages
 
-Use Livewire's facade for component tests:
+Create a fresh record inside the edit test. The preceding test's article is removed between tests.
 
 ```php
-use Aura\Base\Livewire\Resource\Edit;
-use Livewire\Livewire;
+test('updates an article', function (): void {
+    $article = Article::create(['title' => 'First draft']);
 
-$article = Article::query()->latest('id')->firstOrFail();
+    Livewire::test(\Aura\Base\Livewire\Resource\Edit::class, [
+        'slug' => 'article',
+        'id' => $article->id,
+    ])
+        ->set('form.fields.title', 'Updated title')
+        ->call('save')
+        ->assertHasNoErrors();
 
-Livewire::test(Edit::class, [
-    'slug' => 'article',
-    'id' => $article->id,
-])
-    ->set('form.fields.title', 'Updated title')
-    ->call('save')
-    ->assertHasNoErrors();
+    expect($article->fresh()->title)->toBe('Updated title');
+});
 ```
 
 Aura provides create, edit, index, and view page components. Saving a new record redirects to its edit page unless the create component is running in a modal:
@@ -285,7 +301,7 @@ if (config('aura.teams')) {
 $role = Role::query()->create($roleAttributes);
 
 if (config('aura.teams')) {
-    $this->user->roles()->syncWithPivotValues(
+    $this->user->roles()->wherePivot('team_id', $this->user->current_team_id)->syncWithPivotValues(
         [$role->id],
         ['team_id' => $this->user->current_team_id],
     );
@@ -298,7 +314,7 @@ $this->user->refresh();
 expect($this->user->hasPermission('viewAny-article'))->toBeTrue();
 ```
 
-When teams are enabled, assign the role with `syncWithPivotValues()` to include the team ID on the pivot row. With teams disabled, use `sync()` because the pivot table has no team column.
+With teams enabled, scope the sync to the target team so it leaves memberships in other teams intact. `syncWithPivotValues()` sets the team ID on the new pivot row. With teams off, use `sync()` because the pivot table has no team column.
 
 To test global admin access, set the flag in a trusted fixture with `forceFill(['global_admin' => true])->saveQuietly()`. This field is intentionally protected from mass assignment.
 
@@ -353,7 +369,7 @@ The package configures its test directories in `tests/Pest.php`. Feature, migrat
 
 The test namespace is registered through Composer's development autoloader. The base test case, resource fixtures, and helpers in `tests/Pest.php` are available only inside the package checkout. Composer does not autoload them into an application that requires `eminiarts/aura-cms`.
 
-The current main branch declares these test-related versions:
+The package declares these test dependencies.
 
 | Package | Constraint |
 | --- | --- |
@@ -369,12 +385,13 @@ Run the package scripts from the package checkout:
 
 ```bash
 composer test
+composer test-browser
 composer test-coverage
 composer analyse
 composer format
 ```
 
-The `composer test` script runs Pest in parallel without coverage and excludes the separate browser test suite. Use `composer test-coverage` for coverage. These scripts belong to the package checkout and are not installed in your application.
+The `composer test` script runs Pest in parallel without coverage and excludes the separate browser suite. Before running `composer test-browser`, install the package's JavaScript dependencies with `npm ci` and the browser with `npx playwright install chromium`. Use `composer test-coverage` for coverage. These scripts belong to the package checkout.
 
 The package helpers are internal fixtures and are not a public API. Their current behavior is:
 

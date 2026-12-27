@@ -2,8 +2,6 @@
 
 This page covers failures caused by Aura's installer, resources, fields, teams, permissions, assets, and configuration. For Composer, PHP extensions, database drivers, and HTTP limits, use the Laravel documentation.
 
-This guide covers Aura CMS 1.0 beta 5. Check your installed version with `composer show eminiarts/aura-cms`.
-
 <a id="common-issues"></a>
 <a id="common-issues-and-solutions"></a>
 
@@ -17,7 +15,7 @@ php -v
 php artisan about
 ```
 
-Aura CMS 1.0 beta 5 requires PHP 8.4 or newer, Laravel 13, Livewire 4, and the GD extension used by Intervention Image3.
+Aura CMS 1.0 requires PHP 8.4 or newer, Laravel 13, and Livewire 4. Thumbnail generation uses Intervention Image 3 with the GD extension.
 
 Then check the route, configuration, and migration state that match the failure:
 
@@ -53,7 +51,7 @@ Review a custom user model manually. It should extend `Aura\Base\Resources\User`
 
 ### Teams-off installation behaves like teams-on
 
-Choose whether to enable teams before creating the schema. Pass that choice to the installer for a non-interactive installation:
+Choose whether to enable teams before creating the schema. For a scripted install, supply the initial password through the shell variable `AURA_ADMIN_PASSWORD` and pass the team choice to the installer.
 
 ```bash
 php artisan aura:install \
@@ -62,7 +60,7 @@ php artisan aura:install \
     --registration=false \
     --admin-name="Aura Admin" \
     --admin-email="admin@example.com" \
-    --admin-password="replace-this-value"
+    --admin-password="$AURA_ADMIN_PASSWORD"
 ```
 
 Changing `AURA_TEAMS` after the schema exists needs a planned schema migration.
@@ -77,16 +75,23 @@ When `.env` or `config/aura.php` changes do not affect the request, clear the co
 
 ```bash
 php artisan config:clear
-php artisan cache:clear
 ```
 
-`aura:install-config` clears both the configuration and application caches after writing your settings.
+`aura:install-config` clears compiled configuration after updating the settings. A saved [Appearance](/docs/themes#the-appearance-page) value still takes precedence over a theme default in configuration.
 
 The current layout component alias is `aura::layout.app`. If an older published config still contains `aura::layouts.app`, update the `views.layout` value and clear the config cache. The shipped component is `resources/views/components/layout/app.blade.php`.
 
 ### A new resource or permission is missing from the sidebar
 
-Adding a registered resource refreshes the relevant sidebar entry because the navigation cache key includes the resource list. A permission change can still leave the sidebar showing an older result. If reloading the page does not show the newly granted access, run `php artisan cache:clear`.
+The navigation cache key includes the registered resource list. Changing permissions alone can leave the previous result cached for an hour. In a request authenticated as the affected user, forget the entry for that user and team.
+
+```php
+use Illuminate\Support\Facades\Cache;
+
+Cache::forget(app('aura')->navigationCacheKey());
+```
+
+If the resource is missing from `php artisan route:list` too, check [resource discovery](#a-resource-does-not-appear-in-the-sidebar).
 
 <a id="assets-and-media"></a>
 <a id="media--file-upload-problems"></a>
@@ -121,7 +126,7 @@ Check GD before investigating the upload record:
 php -m | grep -i '^gd$'
 ```
 
-Aura uses Intervention Image3 with the GD driver. Imagick is not required by the core thumbnail path.
+Aura uses Intervention Image 3 with the GD driver. Imagick is not required by the core thumbnail path.
 
 ### A thumbnail request returns `Requested thumbnail dimensions are not allowed.`
 
@@ -140,11 +145,15 @@ Thumbnails are intentionally skipped in the `testing` environment. Tests should 
 
 Aura looks for application resources in `app/Aura/Resources` by default, using the `App\Aura\Resources` namespace. You can change the discovery path through `aura-settings.paths.resources.path`. Each resource must extend `Aura\Base\Resource` to be registered.
 
-A resource goes missing when:
+Check these cases if the resource is missing.
 
-- The file is not under `app/Aura/Resources`.
+- The file is outside the configured discovery path and no provider registers it.
 - The class does not extend the base resource class.
-- The class name or namespace does not match the file path, causing PSR-4 autoloading to fail silently.
+- The namespace or class name does not match the file path.
+- The user lacks `viewAny` access, the index is disabled, or the resource is hidden in `aura.navigation`.
+- A plugin registers a resource after Aura has already built its routes. See [Plugin registration](/docs/plugins#configure-the-service-provider).
+
+A minimal resource with the default namespace looks like this.
 
 ```php
 namespace App\Aura\Resources;
@@ -163,7 +172,7 @@ class Project extends Resource
             [
                 'name' => 'Title',
                 'slug' => 'title',
-                'type' => 'Aura\Base\Fields\Text',
+                'type' => 'Aura\\Base\\Fields\\Text',
                 'validation' => 'required|max:255',
             ],
         ];
@@ -173,13 +182,11 @@ class Project extends Resource
 
 Aura resources are Eloquent models themselves. There is no separate `$model` property pointing at an `App\Models` class.
 
-After adding a resource, generate its permissions so roles can be granted access:
+Generate the checkbox entries for the relevant team. Replace `12` with its ID. In teams-off mode, omit `--team`.
 
 ```bash
-php artisan aura:create-resource-permissions
+php artisan aura:create-resource-permissions --team=12
 ```
-
-Adding a registered resource refreshes the relevant sidebar entry because the navigation cache key includes the resource list. A permission change can still leave the sidebar showing an older result. If reloading the page does not show the newly granted access, run `php artisan cache:clear`.
 
 
 ## Teams and missing records
@@ -208,22 +215,13 @@ $user?->current_team_id;
 $user?->belongsToTeam($team);
 ```
 
-Use `withoutGlobalScope(TeamScope::class)` or `withoutGlobalScopes()` only in controlled administrative or diagnostic code where the wider result set is intended. Do not remove a scope from a normal web query to work around a missing permission:
-
-```php
-use Aura\Base\Models\Scopes\TeamScope;
-use Aura\Base\Models\Scopes\TypeScope;
-
-$all = Project::withoutGlobalScope(TeamScope::class)
-    ->withoutGlobalScope(TypeScope::class)
-    ->get();
-```
+For [queued work](/docs/teams#queued-work-for-one-team), make sure the job establishes the intended team and actor. Do not remove the query scopes from a normal request to work around a missing permission.
 
 The base resource already registers these scopes, so do not add them again in your resource's `booted()` method. The team scope does nothing when `aura.teams` is `false`.
 
 ### Switching teams does not change the result set
 
-A user can switch only to a team they belong to, unless they are a global admin visiting that team. The `User::switchTeam()` method enforces this restriction. On the current main branch, saving a change to `current_team_id` through the user model clears the cached team ID at `user_{id}_current_team_id`.
+A user can switch only to a team they belong to, unless they are a global admin visiting that team. The `User::switchTeam()` method enforces this restriction. Saving a change to `current_team_id` through the user model clears the cached team ID at `user_{id}_current_team_id`.
 
 If an integration writes the column through `DB::table()` instead of the User model, clear the same key through the public helper:
 
@@ -298,18 +296,18 @@ class Project extends Resource
 }
 ```
 
-When converting existing posts to a custom table, review the generated migration first. The transfer command is explicit and does not preserve IDs or make the operation idempotent:
-
-```bash
-php artisan aura:transfer-from-posts-to-custom-table "App\Aura\Resources\Project"
-```
-
-Run the transfer in a new PHP process after the target migration exists. Do not accept a bulk transfer without checking the target schema and a backup or recovery plan.
+To copy existing posts into a dedicated table, check the [conversion requirements](#migration-troubleshooting) first.
 
 <a id="authentication--permissions"></a>
 <a id="permissions-and-403s"></a>
 
 ## Authentication, permissions, and 403 responses
+
+### Local sign-in or invitation links return 404
+
+The sign-in shortcut requires the `local` environment, a host ending in `.test`, and `aura.auth.local_login` enabled. Use normal password login elsewhere.
+
+For invitations, check `aura.auth.user_invitations` and the [team mode](/docs/teams). A previously accepted or revoked invitation has no record to open. With teams off, the registration URL starts with `/user-invitations/`. Disabling public registration alone leaves invitations available.
 
 ### A valid password leads to the two-factor challenge
 
@@ -351,15 +349,13 @@ $user->isSuperAdmin();
 $user->hasPermissionTo('viewAny', \App\Aura\Resources\Project::class);
 ```
 
-When a new resource returns 403 for everyone, its permissions probably do not exist yet. Generate the missing ones:
+If a list is visible to Super Admins but missing from a restricted role's permission matrix, generate the missing rows. This creates labels in the matrix. You still need to grant the permissions to the role.
 
 ```bash
 php artisan aura:create-resource-permissions
 ```
 
-Then grant the relevant abilities to the appropriate role. The command is named `aura:create-resource-permissions`; there is no `aura:permissions` command.
-
-In teams-on mode, pass a numeric target team when the rows belong to a team other than the authenticated user's current team:
+When teams are enabled, supply the target team ID explicitly in a console session.
 
 ```bash
 php artisan aura:create-resource-permissions --team=12
@@ -381,23 +377,23 @@ Put each field's validation rules in its `validation` option as a Laravel rule s
 [
     'name' => 'Email',
     'slug' => 'email',
-    'type' => 'Aura\Base\Fields\Text',
+    'type' => 'Aura\\Base\\Fields\\Text',
     'validation' => 'required|email|unique:users,email',
 ],
 ```
 
 Two patterns from older docs do not work as you might expect:
 
-- Aura ignores `validation_messages` because it is not a supported field option. Customize messages through Laravel or the resource-level hook below.
+- Aura ignores `validation_messages`. Customize validation messages in Laravel's translation files.
 - A closure in `validation` is passed to the validator as-is. Use a plain Laravel rule string or array, and adjust rules dynamically with `modifyValidationRules()` below.
 
-To adjust rules dynamically, add a `modifyValidationRules()` method to the resource. Both the create and edit components call it if it exists:
+To adjust rules dynamically, add `modifyValidationRules()` to the resource. The create and edit components pass rules keyed by the full Livewire path. For example, a resource with `account_type` and `email` fields can require an address for business accounts.
 
 ```php
-public function modifyValidationRules($rules, $form, $component)
+public function modifyValidationRules(array $rules, array $form, \Livewire\Component $component): array
 {
-    if (($form['fields']['type'] ?? null) === 'business') {
-        $rules['fields.email'] = 'required|email|unique:businesses,email';
+    if (($form['fields']['account_type'] ?? null) === 'business') {
+        $rules['form.fields.email'] = 'required|email|unique:businesses,email';
     }
 
     return $rules;
@@ -423,7 +419,7 @@ The operator must be one of the following exact strings. Any other value, includ
 [
     'name' => 'Weight',
     'slug' => 'weight',
-    'type' => 'Aura\Base\Fields\Number',
+    'type' => 'Aura\\Base\\Fields\\Number',
     'conditional_logic' => [
         [
             'field' => 'product_type', // must match the other field's slug exactly
@@ -440,7 +436,7 @@ The `field` value must exactly match the slug of the field you want to check. To
 
 ### A bulk action says a selected row is unavailable
 
-On the current main branch, a bulk action checks that each selected row still belongs to the table's filtered search results, then authorizes each record. The results come from `rowsQuery()`. If you change a filter after selecting rows, some may no longer be available to the action. Clear the selection and select rows from the current results.
+A bulk action checks that each selected row still belongs to the table's filtered search results, then authorizes each record. The results come from `rowsQuery()`. If you change a filter after selecting rows, some may no longer be available to the action. Clear the selection and select rows from the current results.
 
 Selecting all rows is limited to 500 records. A larger selection returns `Selection exceeds the maximum of 500 rows.` Split the operation or define a reviewed collection action that handles a bounded set.
 
@@ -517,8 +513,7 @@ Changing `current_team_id` through the user model clears the current-team cache.
 `find()` and `first()` still apply global scopes in tests. If a controlled diagnostic needs an unscoped record, bypass only the named scopes needed for that check:
 
   ```php
-  $record = Project::withoutGlobalScope(TeamScope::class)
-      ->withoutGlobalScope(TypeScope::class)
+  $record = Project::withoutGlobalScope(\Aura\Base\Models\Scopes\TeamScope::class)
       ->find($id);
   ```
 
@@ -544,13 +539,21 @@ php artisan aura:schema-update database/migrations/2026_01_01_000000_create_proj
 
 The command adds missing columns and only drops unlisted columns when `--drop` is supplied and the drop is confirmed or `--force` is supplied. Review the migration before using either option. It does not change the type of an existing column. Use a normal Laravel migration for a type change.
 
-To move a resource from the shared posts table to a custom table, use:
+### A conversion or transfer stops
+
+For a resource still using `posts`, start with the conversion command on a backed-up development copy.
 
 ```bash
-php artisan aura:transfer-from-posts-to-custom-table "App\Aura\Resources\Project"
+php artisan aura:migrate-from-posts-to-custom-table 'App\Aura\Resources\Project'
 ```
 
-Review the generated custom table migration and run the transfer in a new PHP process after the migration has completed. The transfer reads the old `posts` and `meta` rows, inserts new records, does not preserve IDs, and is not idempotent or transactional. If the target table does not contain every column included by the transfer payload, the insert can fail.
+The converter prepares a migration and updates the application resource to use a dedicated table with `$usesMeta = false`. It offers to run the migration and then copy the records. Review the generated schema before accepting. If you deferred the copy, migrate the table first, then run this command in a new PHP process.
+
+```bash
+php artisan aura:transfer-from-posts-to-custom-table 'App\Aura\Resources\Project'
+```
+
+The copy runs in a transaction, preserves IDs, ownership, team IDs when present, and timestamps, and leaves the original posts and meta rows in place. It refuses a populated destination. Check that both schemas match the team mode, that the destination includes the required columns, and that every meta key maps to one input. Duplicate or unmapped values stop the copy. For a resource with relationships, write an application migration that preserves those links.
 
 ### Migrating legacy per-type meta tables
 
@@ -560,7 +563,7 @@ If an older application has `post_meta`, `team_meta`, or `user_meta`, run:
 php artisan aura:migrate-post-meta-to-meta
 ```
 
-The command creates the current polymorphic `meta` table when needed and skips orphaned rows. The table is shared by posts, teams, users, and custom resources. Do not delete rows from `meta` manually before the migration.
+The command creates the polymorphic `meta` table when needed. It skips orphaned rows and posts whose resource cannot be resolved. It inserts copies without checking for duplicates, so inspect the destination before retrying an interrupted run. It handles only legacy meta rows. A 0.x upgrade requires an application-specific migration plan.
 
 <a id="performance-issues"></a>
 
@@ -580,13 +583,15 @@ See [Performance](/docs/performance) for query and table rendering guidance.
 
 ## Upgrade checks
 
-After updating the Aura package:
+For a 1.x update, compare published configuration and views with the package, then check whether the release includes new migrations. Publish and review any new migrations before running them. Republish the compiled assets after the update.
 
 ```bash
-php artisan migrate
+php artisan vendor:publish --tag=aura-migrations
+php artisan migrate:status
 php artisan aura:publish
-php artisan config:clear
 ```
+
+Aura 1.0 is a fresh baseline. For a 0.x project, read [Migration](/docs/migration) before changing the Composer constraint.
 
 Review [Installation](/docs/installation) before upgrading. Check changed keys such as `views.layout`, `features.legacy_fields_append`, and the teams settings before copying an old published config over a new one.
 

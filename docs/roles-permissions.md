@@ -68,7 +68,7 @@ With teams enabled, roles can have either of two scopes:
 - A global role is defined once and is available in every team. Its `team_id` is null.
 - A team role belongs to one team and is available only there.
 
-Only a Global Admin may define a global role. The role form provides a **Global Role** switch when teams are enabled. Aura checks the acting user before saving it. Submissions from other users create a role in their current team, even if they submit the switch as enabled.
+Only a Global Admin may define a global role. The role form provides a **Global role** switch when teams are enabled. Aura checks the acting user before saving it. Submissions from other users create a role in their current team, even if they submit the switch as enabled.
 
 The switch uses the form field `is_global`. It is not a database column. A guarded save hook applies its value.
 
@@ -154,7 +154,7 @@ The role picker hides overridden global roles and submits the active team role's
 
 Use the membership editor to attach, replace, or remove a user's role in another team.
 
-Invitations follow the same rules. The selected role must be visible in the current team, and only a Super Admin can invite a user with a Super Admin role.
+For a team invitation, the role must be visible in the current team. Both a Global Admin and a Super Admin in that team can invite a user with full access. [Without teams](/docs/authentication#invitations-without-teams), the invitation form offers full-access roles only to Super Admins.
 
 ![Role edit](/images/docs/roles-permissions/role-edit.png)
 
@@ -186,7 +186,7 @@ Without `--team`, the command uses the authenticated user's current team when on
 
 With teams enabled, Aura registers the custom permission `invite-users-team` in code. It appears under **Team** in the role form's **Features** section without a permission row. Grant it to a role to allow team invitations. The team policy checks this grant in the target team.
 
-Generated permissions are grouped under the resource's plural name. These rows populate the checkbox matrix in the role form. Authorization reads the grants stored on the role, so creating a permission row alone does not grant access.
+Generated permissions are grouped under the resource's `permissionName()`, which defaults to its plural name. These rows populate the checkbox matrix in the role form. Authorization reads the grants stored on the role, so creating a permission row alone does not grant access.
 
 ![Permissions index](/images/docs/roles-permissions/permissions-index.png)
 
@@ -200,23 +200,18 @@ The user resource provides these methods:
 | `hasPermission($slug)` | An effective role grants the exact slug, such as `publish-post` |
 | `hasPermissionTo($ability, $resource)` | An effective role grants `{$ability}-{$resource::$slug}` |
 | `hasRole($slug)` | An effective role has that slug |
-| `hasAnyRole([$slugs])` | An effective role has any supplied slug |
+| `hasAnyRole($slugs)` | An effective role has any slug in the supplied array |
 | `isSuperAdmin()` | An effective role has `super_admin = true` |
 | `isAuraGlobalAdmin()` | The `AuraGlobalAdmin` gate allows the user |
 
 Role and permission checks use the effective roles for the current team, including any team overrides. Aura resolves them through `User::cachedRoles()` and caches the result on that user instance. Saving or deleting a role changes the catalog version used by the cache.
 
 ~~~php
-if ($user->hasPermission('publish-post')) {
-    $post->publish();
-}
+$mayPublish = $user->hasPermission('publish-post');
+$mayCreate = $user->can('create', new Post);
 
-if ($user->hasPermissionTo('create', Post::class)) {
-    $post = Post::create($attributes);
-}
-
-if ($user->hasPermissionTo('update', $post)) {
-    // Update the Resource after the policy check.
+if ($user->can('update', $post)) {
+    $post->update($changes);
 }
 ~~~
 
@@ -230,33 +225,18 @@ Use Laravel abilities to authorize resource actions:
 @endcan
 
 @superadmin
-    <a href="{{ route('aura.settings') }}">Settings</a>
+    <a href="{{ route('aura.settings') }}">Appearance</a>
 @endsuperadmin
 ~~~
 
-Aura does not register generated resource permission slugs as Gate abilities, so `Gate::denies('create-post')` does not check the resource policy. Use `$user->can('create', Post::class)` for the policy check or `$user->hasPermission('create-post')` to check the permission directly.
+For `create` and `viewAny`, pass an unsaved resource instance to Laravel's Gate. Aura's shared policy needs that instance to read the resource flags and slug. For an existing record, pass the record itself. A direct `$user->hasPermission('create-post')` check reads the grant only. Aura does not register generated permission slugs as Gate abilities.
 
 <a id="resource-policy"></a>
 ## ResourcePolicy and TeamPolicy
 
 Aura registers `ResourcePolicy` for resources. The user resource uses `UserPolicy`, which extends that base policy. With teams enabled, the team resource uses `TeamPolicy`.
 
-For ordinary resource actions, the policy first checks whether the action is enabled on the resource. It then checks for administrative access before checking the specific permission:
-
-~~~php
-public function create($user, $resource)
-{
-    if ($resource::$createEnabled === false) {
-        return false;
-    }
-
-    if ($this->hasBlanketAccess($user)) {
-        return true;
-    }
-
-    return $user->hasPermissionTo('create', $resource);
-}
-~~~
+For ordinary resource actions, the policy checks that the user and resource use the same database connection and that the action is enabled. It then checks for administrative access before checking the specific permission.
 
 The toggles and ownership checks are:
 
@@ -396,7 +376,8 @@ These are independent checks.
 | ScopedScope bypass | Yes | No |
 | Changes to global roles | No in a team context | Yes |
 | Enter a team without membership | No | Yes |
-| Settings navigation | Yes | No, unless the user also is a Super Admin |
+| Appearance page | Yes | Only with a Super Admin role |
+| AI provider status | Only with Global Admin status | Yes |
 | Team policy access | Add members and the permission-based invite path | The Global Admin rows in the TeamPolicy table |
 | Impersonation | No | Yes |
 
@@ -411,11 +392,11 @@ The role form contains these fields:
 | Name | `Text` | Display name |
 | Slug | `Slug` | Derived from Name and disabled in the form |
 | Description | `Textarea` | Optional description |
-| Admin | `Boolean`, `super_admin` | Grants administrative resource access in the current team |
-| Global Role | `Boolean`, `is_global` | Changes the role scope, shown only to Global Admins with teams enabled |
+| Full access | `Boolean`, `super_admin` | Grants administrative resource access in the current team |
+| Global role | `Boolean`, `is_global` | Changes the role scope, shown only to Global Admins with teams enabled |
 | Permissions | `Aura\Base\Fields\Permissions` | Registered custom permissions and a resource permission matrix |
 
-Enabling the **Admin** toggle hides the whole permissions field, including Features and the resource matrix, because Super Admins do not need individual permission grants.
+Enabling **Full access** hides the permissions field, including Features and the resource matrix, because Super Admins do not need individual permission grants.
 
 The permission form contains name, slug, description, and group fields. The group organizes the checkbox matrix and does not affect authorization.
 

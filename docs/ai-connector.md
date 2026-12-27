@@ -16,7 +16,7 @@ Laravel AI includes providers such as OpenAI, Anthropic, Gemini, Ollama, and Ope
 
 For example, OpenAI uses `OPENAI_API_KEY`. An OpenAI-compatible GLM or local endpoint can use `OPENAI_COMPATIBLE_URL` and `OPENAI_COMPATIBLE_API_KEY`. A trusted local endpoint may omit the key if the server accepts unauthenticated requests. Refer to the published file for the complete provider list.
 
-Aura reports a provider as configured only when the SDK can prompt it:
+Aura checks the provider's local configuration without sending a prompt. These checks do not verify credentials, connectivity, or model access.
 
 - **OpenAI-compatible** needs a URL and a default text model. The SDK has no model default for this driver, so add one to the provider entry:
 
@@ -42,7 +42,7 @@ This sets `aura.ai.enabled` to `false`. `AiStatus::configured()` then returns `f
 
 ## Provider status
 
-Global Admins can open `/admin/settings/ai` to see which providers are configured, which one is the default, and whether credentials are present. The page never renders credential values and has no editable inputs or Save action. A connection test sends a short prompt through the selected Laravel AI provider and redacts configured credentials from errors.
+With `aura.features.settings` enabled, Global Admins can open **AI** under Settings (`/admin/settings/ai` by default). The page lists configured providers, marks the default when present, and shows whether credentials are set. There is no Save action. **Test connection** sends a short prompt through the selected Laravel AI provider and may incur a charge.
 
 After changing environment values in production, rebuild or clear the configuration cache before checking this page.
 
@@ -60,7 +60,7 @@ $response = agent(
 $text = $response->text;
 ```
 
-Omitting the provider lets the host application's `ai.default` configuration control deployment. Before presenting an AI action, check the shared status service:
+Omitting the provider uses the host application's `ai.default`. Before presenting or executing an AI action, check the shared status service. `configured()` checks the default provider and the Aura feature flag. Calling the SDK directly does not enforce that flag.
 
 ```php
 use Aura\Base\Ai\AiStatus;
@@ -77,12 +77,11 @@ Use the Laravel AI SDK's fakes in automated tests so tests do not make network r
 - Call `laravel/ai` directly.
 - Do not set a provider or model in plugin code. The application's default applies.
 - Do not read `config('ai.*')` to decide whether AI is available. Use `AiStatus::configured()`.
-- Protect every AI route or action with a permission check and a rate limit. Every call spends the application owner's tokens.
+- Protect each AI action with a permission check and a rate limit. Usage is charged according to the configured provider's terms.
 
 ## Costs and data processing
 
-- **One key and one bill for all teams.** Anyone with a plugin's AI permission in any team spends the application owner's tokens. Aura has no per-team limits.
-- **Content from every team goes to one provider account.** Customers with data-processing requirements need to know which provider and region the application uses.
+Teams share the application's provider configuration. Aura has no per-team usage limits. Before sending customer content to a model, check which provider, account, and region will receive it.
 
 ## Installation footprint
 

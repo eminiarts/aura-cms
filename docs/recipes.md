@@ -23,7 +23,7 @@ created_at, updated_at, deleted_at
 
 When teams are enabled, the migration also adds a `team_id` column. Fields listed in the resource's original `$fillable` property use columns in the resource table. With meta enabled, Aura stores the remaining input fields as rows in the meta table. The temporary `fields` array carries values during saving and is removed before the SQL write.
 
-Use `isTableField()` and `isMetaField()` when code needs to make the same decision as Aura:
+The examples below use the `BlogPost` resource defined in the next section. Use `isTableField()` and `isMetaField()` to choose the right query.
 
 ```php
 $resource = new BlogPost;
@@ -43,7 +43,8 @@ $featured = BlogPost::query()
     ->orderByDesc('created_at')
     ->get();
 
-$withAnyTagId = BlogPost::query()
+// For a separate JSON field named related_ids.
+$withRelatedId = BlogPost::query()
     ->whereMetaContains('related_ids', 42)
     ->get();
 ```
@@ -72,7 +73,7 @@ $published = BlogPost::query()
     ->get();
 ```
 
-Resource queries respect Aura's type, team, and ownership scopes. Custom tables still need a `team_id` column when teams are enabled. A role with the `scope-{resource-slug}` permission can restrict results to records owned by the user through the `user_id` column. Keep these scopes in place. See [Roles and permissions](/docs/roles-permissions) for the policy and role rules.
+These examples assume an authenticated editor. For guest requests, explicitly scope the site, related records, and media as shown in [Frontend integration](/docs/frontend-integration#protect-public-reads). Resource queries respect Aura's type, team, and ownership scopes. Custom tables still need a `team_id` column when teams are enabled. A role with the `scope-{resource-slug}` permission can restrict results to records owned by the user through the `user_id` column. Keep these scopes in place. See [Roles and permissions](/docs/roles-permissions) for the policy and role rules.
 
 ## Blog posts with tags, status, and an image
 
@@ -102,6 +103,11 @@ class Category extends Resource
 
     protected static ?string $group = 'Blog';
 
+    public function title(): string
+    {
+        return (string) $this->title;
+    }
+
     public static function getFields(): array
     {
         return [
@@ -118,6 +124,9 @@ class Category extends Resource
                 'slug' => 'slug',
                 'type' => 'Aura\\Base\\Fields\\Slug',
                 'based_on' => 'title',
+                'disabled' => true,
+                'custom' => true,
+                'validation' => 'required|alpha_dash|max:255',
             ],
         ];
     }
@@ -135,7 +144,7 @@ class BlogPost extends Resource
 {
     public static string $type = 'BlogPost';
 
-    public static ?string $slug = 'blogpost';
+    public static ?string $slug = 'blog-post';
 
     public static $singularName = 'Blog post';
 
@@ -144,6 +153,11 @@ class BlogPost extends Resource
     protected static ?string $group = 'Blog';
 
     protected static ?int $sort = 10;
+
+    public function title(): string
+    {
+        return (string) $this->title;
+    }
 
     public static function getFields(): array
     {
@@ -168,6 +182,7 @@ class BlogPost extends Resource
                 'slug' => 'status',
                 'type' => 'Aura\\Base\\Fields\\Status',
                 'default' => 'draft',
+                'validation' => 'required|in:draft,published',
                 'on_index' => true,
                 'options' => [
                     ['key' => 'draft', 'value' => 'Draft', 'color' => 'bg-gray-100 text-gray-800'],
@@ -194,7 +209,7 @@ class BlogPost extends Resource
                 'name' => 'Featured image',
                 'slug' => 'featured_image',
                 'type' => 'Aura\\Base\\Fields\\Image',
-                'validation' => 'nullable',
+                'validation' => 'nullable|array|max:1',
                 'max_files' => 1,
             ],
             [
@@ -225,15 +240,15 @@ $posts = BlogPost::query()
     ->where('status', 'published')
     ->whereMeta('published_at', '<=', today()->toDateString())
     ->whereMeta('is_featured', true)
-    ->whereHas('categories', fn ($query) => $query->where('slug', 'laravel'))
+    ->whereHas('categories', fn ($query) => $query->where($query->qualifyColumn('slug'), 'laravel'))
     ->with('categories')
     ->latest('created_at')
     ->paginate(10);
 ```
 
-On a saved post, `$post->categories` returns a collection of category models. The field's computed value, `$post->fields['categories']`, contains only their IDs. Each tags relation uses its field slug, so two tag fields can point to the same resource without sharing their selections.
+Qualify the slug column because `post_relations` also has a `slug`. On a saved post, `$post->categories` returns a collection of category models. The field's computed value, `$post->fields['categories']`, contains only their IDs. Each tags relation uses its field slug, so two tag fields can point to the same resource without sharing their selections.
 
-Set `'searchable' => true` on fields that users should be able to search in the resource table. Global search uses the same definitions and checks each field's storage to query either a table column or meta. To exclude a resource from global search, declare `public static $globalSearch = false`. Built-in global search also skips several internal resource slugs, including `product`.
+Set `'searchable' => true` on fields that users should be able to search in the resource table. Global search uses the same definitions and checks each field's storage to query either a table column or meta. To exclude a resource from global search, declare `public static $globalSearch = false`. See [Global search](/docs/global-search#exclude-a-resource) for excluded system slugs.
 
 ## Render an image field
 
@@ -244,9 +259,7 @@ use Aura\Base\Resources\Attachment;
 
 $attachmentClass = config('aura.resources.attachment', Attachment::class);
 $ids = $post->featured_image ?? [];
-$attachment = $ids[0] ?? null
-    ? $attachmentClass::find($ids[0])
-    : null;
+$attachment = isset($ids[0]) ? $attachmentClass::find($ids[0]) : null;
 
 if ($attachment) {
     $originalUrl = $attachment->path();
@@ -254,11 +267,11 @@ if ($attachment) {
 }
 ```
 
-The default media configuration includes five sizes: `xs`, `sm`, `md`, `lg`, and `thumbnail`. If the attachment is not an image or the requested size is not configured, `thumbnail($size)` returns the original path. In Blade, check for an ID and resolve the attachment with its scopes intact:
+The default media configuration includes five sizes: `xs`, `sm`, `md`, `lg`, and `thumbnail`. If the attachment is not an image or the requested size is not configured, `thumbnail($size)` returns the original path. The thumbnail route is intended for authenticated users. In an admin Blade view, check for an ID and keep the attachment resource's scopes intact.
 
 ```blade
-@php($ids = $post->featured_image ?? [])
 @php
+    $ids = $post->featured_image ?? [];
     $attachmentClass = config('aura.resources.attachment', \Aura\Base\Resources\Attachment::class);
     $image = isset($ids[0]) ? $attachmentClass::find($ids[0]) : null;
 @endphp
@@ -267,7 +280,7 @@ The default media configuration includes five sizes: `xs`, `sm`, `md`, `lg`, and
 @endif
 ```
 
-For a field with multiple images, look up each attachment ID. Aura's built-in table uses the same attachment resource and batches these lookups through `PreloadsTableDisplay`.
+For a field with multiple images, [fetch the gallery in one query](/docs/media-manager#media-fields). Aura's built-in table batches these lookups through `PreloadsTableDisplay`.
 
 ## Use relationship fields
 
@@ -279,8 +292,8 @@ An advanced select field can store relationships in the pivot table and return t
 
 ```php
 [
-    'name' => 'Related products',
-    'slug' => 'related_products',
+    'name' => 'Related categories',
+    'slug' => 'related_categories',
     'type' => 'Aura\\Base\\Fields\\AdvancedSelect',
     'resource' => Category::class,
     'multiple' => true,
@@ -289,7 +302,7 @@ An advanced select field can store relationships in the pivot table and return t
 ]
 ```
 
-With polymorphic relations enabled, you can filter with `whereHas('related_products')`, eager load with `with('related_products')`, or read the related models from the record. When the return type is `object`, multiple selections return a collection. A single selection returns one model or `null`.
+With polymorphic relations enabled, you can filter with `whereHas('related_categories')`, eager load with `with('related_categories')`, or read the related models from the record. When the return type is `object`, multiple selections return a collection. For a single selection, check that an ID was selected before using the result as a model.
 
 Set `polymorphic_relation => false` if you only need an ID or JSON list in meta. That mode does not provide an Eloquent relation for filtering or eager loading.
 
@@ -309,7 +322,7 @@ Use the `column` option when the child resource has a foreign-key column:
 
 This defines a has-many relation through the child table's `product_id` column. It stores no value on the product row, and the child table must contain that column.
 
-For an inverse relation through the pivot table, set `reverse => true` and use `reverse_slug` to identify the field on the other side. The separate `foreign_key` option controls the create link. It does not select the relationship column.
+For an inverse relation through the pivot table, set `reverse => true` and use `reverse_slug` to identify the field on the other side. The separate `foreign_key` option controls the create link. A `BelongsTo` field receives a single parent ID. Other pickers receive an array of IDs.
 
 ### Scalar IDs with `BelongsTo`
 
@@ -351,11 +364,10 @@ Use a custom table when the fields should be physical columns and you need norma
 php artisan aura:resource Product --custom
 ```
 
-The generated stub uses the products table with meta storage disabled. Add your fields, then generate the migration. Review it before migrating:
+The generated stub uses the products table with meta storage disabled. Add the fields below before generating the migration. Review the schema before running `php artisan migrate`.
 
 ```bash
 php artisan aura:create-resource-migration "App\Aura\Resources\Product"
-php artisan migrate
 ```
 
 This example keeps every input field on the `products` table:
@@ -486,7 +498,7 @@ For resources using the posts table, a field definition can normalize input with
 
 The display closure returns table markup. Escape untrusted text with `e()`, as shown above. Field classes can also implement hooks for reading, writing, saving, display, and API output: `get`, `set`, `saving`, `saved`, `display`, and `api`. These are conventions rather than abstract methods on the base field class. Use `saved()` for work that needs the saved row, such as syncing a relation.
 
-Custom-table create and edit forms pass values directly to Eloquent, without the posts resource's temporary fields array. For these resources, use an Eloquent cast or mutator to normalize input. A field definition's setter closure does not replace one.
+Custom-table resources with `$usesMeta = false` pass ordinary values directly to Eloquent. For these resources, use an Eloquent cast or mutator to normalize input. A field definition's setter closure does not replace one.
 
 Before running a custom action, authorize it through Laravel's gate:
 
@@ -503,7 +515,7 @@ After adding a resource, generate its standard permission rows:
 php artisan aura:create-resource-permissions
 ```
 
-Generated permissions include the resource's static slug, such as `update-blogpost`. The same naming applies to viewing lists, viewing records, creating, and deleting. In application code, continue to authorize through Laravel's policy abilities, such as `update` in the example above. Keep resource scopes intact and do not substitute raw permission strings for policy checks. See [Roles and permissions](/docs/roles-permissions) for custom abilities and scoped access.
+Pass `--team=ID` to target one team when teams are enabled. Generated permissions include the resource's static slug, such as `update-blog-post`. The same naming applies to viewing lists, viewing records, creating, and deleting. In application code, continue to authorize through Laravel's policy abilities, such as `update` in the example above. Keep resource scopes intact and do not substitute raw permission strings for policy checks. See [Roles and permissions](/docs/roles-permissions) for custom abilities and scoped access.
 
 ## Related
 

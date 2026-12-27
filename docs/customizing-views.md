@@ -33,7 +33,7 @@ The last row contains two different names for the same file. Blade's anonymous c
 
 ## Overriding resource views
 
-To replace a page's markup, override the corresponding view method on your resource. Return the name of an existing application view or a package view in the `aura::` namespace. The resource inherits these methods from the AuraModelConfig trait.
+To replace a page's markup, override the corresponding view method on your resource. Return the name of an existing application view or a package view in the `aura::` namespace. Keep the resource's existing fields and identity when adding these methods.
 
 ```php
 namespace App\Aura\Resources;
@@ -42,22 +42,26 @@ use Aura\Base\Resource;
 
 class Product extends Resource
 {
-    public function indexView()
+    public static string $type = 'Product';
+
+    public static ?string $slug = 'product';
+
+    public function indexView(): string
     {
         return 'aura.products.index';
     }
 
-    public function createView()
+    public function createView(): string
     {
         return 'aura.products.create';
     }
 
-    public function editView()
+    public function editView(): string
     {
         return 'aura.products.edit';
     }
 
-    public function viewView()
+    public function viewView(): string
     {
         return 'aura.products.view';
     }
@@ -82,6 +86,8 @@ Keep the field loop when you customize a form. It passes each field definition t
 <div>
     @section('title', __('Edit :resource', ['resource' => __($model->singularName())]))
 
+    <x-aura::validation-errors />
+
     @foreach ($this->editFields as $key => $field)
         @checkCondition($model, $field, $form)
             <x-dynamic-component
@@ -92,6 +98,8 @@ Keep the field loop when you customize a form. It passes each field definition t
                 wire:key="resource-field-{{ $key }}" />
         @endcheckCondition
     @endforeach
+
+    <x-aura::button wire:click="save">{{ __('Save') }}</x-aura::button>
 </div>
 ```
 
@@ -100,27 +108,23 @@ A minimal index view can keep Aura's table and widgets while changing the surrou
 ```blade
 {{-- resources/views/aura/products/index.blade.php --}}
 <div>
-    @section('title', __($resource->getPluralName()))
+    @section('title', __($resource->pluralName()))
 
     {{ app('aura')::injectView('index_before') }}
 
-    <h1 class="text-2xl font-bold">{{ __($resource->getPluralName()) }}</h1>
-
-    {{ app('aura')::injectView('widgets_before') }}
-
-    @if ($widgets = $resource->widgets())
-        @livewire('aura::widgets', ['widgets' => $widgets, 'model' => $resource])
-    @endif
-
-    {{ app('aura')::injectView('widgets_after') }}
+    <p class="mb-4">{{ __('Review prices before publishing the catalogue.') }}</p>
 
     <livewire:aura::table
         :model="$resource"
-        :settings="$resource->indexTableSettings()" />
+        :settings="array_merge(['widgets' => true], $resource->indexTableSettings())" />
 </div>
 ```
 
-The edit and detail header views are independent of the main page views. Override `editHeaderView()` or `viewHeaderView()` when you need to replace them. The table header has a separate resource-specific convention described below.
+The table renders the page heading and widget strip. To add a short line below the existing heading, override `indexDescription(): ?string` on the resource. Use `indexBreadcrumbParent(): ?array` to supply a parent with `title` and `href` keys.
+
+Override `editHeaderView()` or `viewHeaderView()` to change a record header. If you replace the detail page, preserve the [record layout](/docs/record-layouts) includes so registered panels keep rendering.
+
+The default create, edit, and detail views expose `data-aura-resource` and `data-aura-page`. The field wrapper exposes `data-aura-field`. Keep these attributes in custom views if local development tools depend on them. The attributes are part of Aura core. Design Mode requires a separate integration.
 
 ## Customizing table views
 
@@ -280,10 +284,12 @@ public function boot(): void
 
 Aura calls the callback through Laravel's container. Return a rendered string or a view. When several callbacks use the same name, Aura combines their output.
 
-These are the injection points currently rendered by the package views:
+The package views expose these injection points.
 
 | Name | Location |
 | --- | --- |
+| `dashboard_stats`, `dashboard_main`, `dashboard_side` | Dashboard counts, main column, and side column |
+| `navigation_footer_actions`, `navigation_mobile_actions` | Top bar actions on desktop and phones |
 | `index_before` | Before the resource index content |
 | `widgets_before`, `widgets_after` | Around index-page widgets |
 | `table_before`, `table_after` | Around the table body |
@@ -333,20 +339,7 @@ The top-level component settings live in `config/aura.php`:
 
 The dashboard, profile, and settings entries choose the components for `/admin`, `/admin/profile`, and `/admin/settings`. The media manager entry chooses the component used by the `aura::media-manager` modal.
 
-Aura registers these Livewire aliases:
-
-| Alias | Class or source |
-| --- | --- |
-| `aura::resource-index` | `Aura\\Base\\Livewire\\Resource\\Index` |
-| `aura::resource-create` | `Aura\\Base\\Livewire\\Resource\\Create` |
-| `aura::resource-edit` | `Aura\\Base\\Livewire\\Resource\\Edit` |
-| `aura::resource-view` | `Aura\\Base\\Livewire\\Resource\\View` |
-| `aura::table` | `Aura\\Base\\Livewire\\Table\\Table` |
-| `aura::widgets` | `Aura\\Base\\Widgets\\Widgets` |
-| `aura::modals` | `Aura\\Base\\Livewire\\Modals` |
-| `aura::media-manager` | The class in `config('aura.components.media-manager')` |
-| `aura::global-search` | `Aura\\Base\\Livewire\\GlobalSearch` |
-| `aura::notifications` | `Aura\\Base\\Livewire\\Notifications` |
+See the [registered Livewire names](/docs/livewire-components#registered-names) for the complete component map.
 
 To replace a resource page's Livewire component, override its static component method on the resource. Return the class you want the existing route to use:
 
@@ -377,17 +370,19 @@ php artisan aura:customize Product edit --mode=full
 
 The command accepts `index`, `create`, `edit`, and `view` page types. Its modes are:
 
-- `full` copies the Blade view, creates `app/Livewire/EditProduct.php`, and adds `editComponent()` to the resource.
+- `full` copies the Blade view, creates `app/Livewire/EditProduct.php`, and adds both `editView()` and `editComponent()` to the resource.
 - `view` copies only the Blade view and adds `editView()` to the resource.
-- `component` creates only the Livewire subclass and leaves the package view in place.
+- `component` creates the Livewire subclass and adds `editComponent()`. The existing view selection stays in place.
 
-For a package resource such as User or Team, the command creates an application subclass under `app/Aura/Resources` before adding the hook.
+Generated subclasses inherit the package's `render()` method. On a detail page, this gives the copied view its resolved `$recordLayout`. If you already have an override, the command keeps that method. Check that it points at the intended file. Use `--force` only to replace an existing generated file.
+
+For a package resource such as User or Team, the command offers to create an application subclass under `app/Aura/Resources` before adding the hook.
 
 ## Layouts for full-page components
 
 Resource pages select Aura's application layout in their Livewire render methods. The dashboard, profile, settings, attachment index, and other routed package components select their layouts the same way. Changing the `aura.views.layout` configuration setting does not change these pages' layouts.
 
-Livewire 4 supports both a `#[Layout]` attribute and the `->layout()` view method for full-page components. Aura's generated component uses the method because it also selects the custom page view:
+To replace the layout for one page, use Livewire's `->layout()` method on the inherited view. Calling `parent::render()` preserves any data supplied by Aura.
 
 ```php
 namespace App\Livewire;
@@ -398,8 +393,7 @@ class EditProduct extends BaseEdit
 {
     public function render()
     {
-        return view('aura.product.edit')
-            ->layout('layouts.admin');
+        return parent::render()->layout('layouts.admin');
     }
 }
 ```
@@ -422,7 +416,7 @@ return view('livewire.project-page')
     ->layout('aura::components.layout.app', ['flush' => true]);
 ```
 
-Use `aura::components.layout.app` when referring to Aura's package layout from `->layout()` or `#[Layout]`. Use `aura::layout.app` only where Blade expects the anonymous component alias, such as:
+Use `aura::components.layout.app` when referring to Aura's package layout from `->layout()` or `#[Layout]`. Use `aura::layout.app` where Blade expects the anonymous component alias.
 
 ```blade
 <x-dynamic-component :component="config('aura.views.layout')">
@@ -433,6 +427,10 @@ Use `aura::components.layout.app` when referring to Aura's package layout from `
 Set `aura.views.layout` to `aura::layout.app` when using the package layout. The plural spelling `aura::layouts.app` does not resolve to a package component, and the Livewire view name cannot be used as the dynamic component alias.
 
 This distinction also applies to custom dashboard, profile, and settings components selected in `config/aura.php`. Their routed pages choose a layout in their render methods, while Blade wrappers read the layout configuration setting.
+
+### Replace the navigation
+
+Set `aura.views.navigation` to the name of an application Blade view, such as `layouts.sidebar`. The layout includes that view for signed-in users and omits both the standard sidebar and top bar. Provide your own account menu, logout form, team switcher, and controls for enabled features such as search and notifications. A normal page still renders its breadcrumb section above the content. A flush page handles its own navigation.
 
 ### Requirements for a replacement layout
 

@@ -1,6 +1,6 @@
 # Installation
 
-Install Aura CMS 1.0 beta 5 in a fresh Laravel application, then sign in to the admin panel.
+Add Aura CMS 1.0 to a fresh Laravel 13 application, create the first administrator and sign in at `/admin`. For existing installations, read the [migration guide](/docs/migration) first.
 
 ## Requirements
 
@@ -8,12 +8,12 @@ Install Aura CMS 1.0 beta 5 in a fresh Laravel application, then sign in to the 
 - Laravel 13
 - Livewire 4, installed by Composer
 - Composer 2
-- The PHP GD extension, which Aura uses to generate thumbnails with Intervention Image3.
+- The PHP GD extension for image thumbnails
 - A configured database connection
 
 Configure the database in `.env` before running the installer. A fresh Laravel application can use its default SQLite database. If you use Laravel Herd, open the application's `.test` URL after installation instead of running `php artisan serve`.
 
-## Install the public beta
+## Install Aura CMS
 
 Create a Laravel 13 application without authentication scaffolding:
 
@@ -29,16 +29,16 @@ APP_NAME="Aura New"
 APP_URL=http://aura-new.test
 ```
 
-Install the public beta and start the guided installer:
+From your application directory, start the guided installer.
 
 ```bash
-composer require 'eminiarts/aura-cms:^1.0@beta'
+composer require 'eminiarts/aura-cms:^1.0'
 php artisan aura:install
 ```
 
 Follow the prompts to update Laravel's standard user model, configure Aura, run the migrations, and create the first administrator. The installer creates the public storage link if it is missing.
 
-The first administrator receives Global Admin status by default. Disable public registration if only administrators should create accounts.
+The first administrator is a **Global Admin** by default and can manage all teams. Public registration lets visitors create accounts. Turn it off for an invitation-only admin panel. You can still invite people with registration disabled.
 
 <a id="without-teams"></a>
 
@@ -48,7 +48,7 @@ Answer **No** to the teams prompt or use `--teams=false` as shown below. Aura ap
 
 ## Scripted installation
 
-The installer validates your options before publishing files or changing the database. Supply all administrator details as shown below. To create the administrator later, pass `--no-admin`, then run `php artisan aura:user` after installation:
+For automation, supply all administrator options or pass `--no-admin` and run `php artisan aura:user` later. Set `AURA_ADMIN_PASSWORD` in the calling environment before running this example. The installer validates its options before it publishes files or changes the database.
 
 ```bash
 php artisan aura:install \
@@ -57,16 +57,16 @@ php artisan aura:install \
     --registration=false \
     --admin-name="Aura Admin" \
     --admin-email="admin@example.com" \
-    --admin-password="use-a-secret-value"
+    --admin-password="${AURA_ADMIN_PASSWORD:?Set an administrator password}"
 ```
 
-Replace the example password with a secret of at least eight characters. To enable teams, use `--teams=true`. You can also supply `--team-name` or use `--no-global-admin` to create an administrator without Global Admin status.
+The password must contain at least eight characters. Prefer the interactive prompt on a shared machine, where command arguments can be visible to other users. To install with teams, use `--teams=true` and optionally set `--team-name="Studio"`. Add `--no-global-admin` for an administrator whose role applies only inside the team.
 
 <a id="local-checkout"></a>
 
-## Use current main from a local checkout
+## Use a local checkout
 
-Use a path repository when you need the current package checkout during development. The example assumes the Aura checkout is next to the Laravel application at `../aura-cms`.
+For package development, point Composer at a sibling clone checked out on `main`. The following commands run in the Laravel application, with Aura in `../aura-cms`.
 
 ```bash
 composer config repositories.aura-cms path ../aura-cms
@@ -74,7 +74,7 @@ composer require 'eminiarts/aura-cms:dev-main'
 php artisan aura:install
 ```
 
-For a regular installation, use the public beta above instead of a local checkout.
+Substitute the appropriate `dev-branch-name` constraint if the clone is on a different branch. Use the `^1.0` constraint above for the published package.
 
 ## What `aura:install` does
 
@@ -92,7 +92,7 @@ Aura's media library uses Laravel's public disk by default. Uploaded media will 
 
 ## Sign in
 
-The default admin path is `/admin`, and the login path is `/login`. Open the application's URL followed by `/login` and use the administrator credentials entered during installation.
+The default admin path is `/admin`, and the login path is `/login`. Sign in with the administrator credentials entered during installation. On a local `.test` host, disable the development shortcut by setting `auth.local_login` to `false` in `config/aura.php`.
 
 For the `aura-new` Herd application, the usual URL is:
 

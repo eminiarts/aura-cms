@@ -1,5 +1,19 @@
 # Upgrading Aura CMS
 
+## Moving from 1.0 beta 5 to 1.0
+
+Review application overrides of the sidebar, login and record layouts before updating. The stable admin uses the new top bar and Appearance page. The Resource Editor is removed. Define fields in your resource classes and generate new resources with `php artisan aura:resource`. The optional browser shortcut for generating a resource requires a local environment, an enabled `features.create_resource` flag and a Super Admin.
+
+```bash
+composer require 'eminiarts/aura-cms:^1.0' --with-all-dependencies
+php artisan vendor:publish --tag=aura-migrations
+php artisan migrate
+php artisan aura:publish
+php artisan view:clear
+```
+
+Compare the new defaults with `config/aura.php`. Keep existing database and team settings. Check custom authentication, team switching, saved filters and uploads with a non-admin account. The layout and theme changes below apply to beta applications as well.
+
 ## Upgrading from 0.x to 1.0
 
 Aura CMS 1.0 is a fresh baseline. There is no automated upgrade path for 0.x schemas or data. Existing 0.x applications should remain on `^0.2` until they have tested a manual migration on a complete database and file backup.
@@ -9,7 +23,7 @@ The main breaking changes are:
 - PHP 8.4 or newer is required.
 - Laravel 13 is required; Laravel 12 and earlier are not supported.
 - Livewire 4 is required; Livewire 3 compatibility is not maintained.
-- The Resource Editor is gone, with its `SaveFields` event, the migration listeners, the templates and the config keys `features.resource_editor` and `features.custom_tables_for_resources`. Edit fields in the resource class, or let a coding agent do it with [Aura AI](https://github.com/eminiarts/aura-ai).
+- The Resource Editor is gone, with its `SaveFields` event, the migration listeners, the templates and the config keys `features.resource_editor` and `features.custom_tables_for_resources`. Edit fields in the resource class.
 - Teams-disabled installations are supported, but custom resources and application migrations must not assume team columns exist.
 - `getFields()` must declare `: array` on every resource (`DefinesFields` does). Field definitions without `type` or `slug` throw at boot.
 - The GET login route is named `login` (was `aura.login`); `/admin` redirects straight to `/login`.
@@ -23,7 +37,7 @@ The main breaking changes are:
   - `aura.views.navigation` must be `null`, or a view of your app that replaces the sidebar. Older published configs hold `aura::components.navigation`, which does not exist, so every admin page fails with a missing view.
 - New installs get a new look: Aura Indigo, neutral grays, a light sidebar, square corners, near-black buttons and Instrument Sans. An app whose saved settings or theme config are older than `border-style` keeps its colors, sidebar, density, corners, buttons and font. To switch, choose the preset "Aura Default" on the Appearance page. To keep the old look after publishing the config again, choose "Aura Classic".
 - The Settings page is called Appearance. `Settings::generalFields()` only names the settings now, the controls live in `livewire/appearance.blade.php`.
-- Laravel Octane is supported. When `laravel/octane` is installed, Aura resets its process-level static state on every `RequestReceived`/`TaskReceived`/`TickReceived` event; queue callbacks clear the same state after jobs. Custom long-running loops that resolve Aura resources outside the normal request lifecycle may call `Aura::flushState()` at their own boundary. See the [Laravel Octane](docs/performance.md#laravel-octane) section of the performance guide.
+- Laravel Octane is supported. When `laravel/octane` is installed, Aura resets its process-level static state on every `RequestReceived`/`TaskReceived`/`TickReceived` event; queue callbacks clear the same state after jobs. Custom long-running loops that resolve Aura resources outside the normal request lifecycle may call `Aura::flushState()` at their own boundary. See the [Laravel Octane](https://aura-cms.com/docs/performance#laravel-octane) section of the performance guide.
 
 For an existing 0.x application:
 

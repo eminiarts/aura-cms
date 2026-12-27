@@ -18,7 +18,7 @@ resources/views/components/fields/rating.blade.php
 resources/views/components/fields/rating-view.blade.php
 ```
 
-The command uses the name you provide for the class and a lowercase slug for the views. It does not overwrite existing class or view files.
+Use `php artisan aura:field Catalog/Rating` to place the class in a subdirectory. The view names use the short class name, so choose a unique name across namespaces. The command leaves existing files intact.
 
 The generated class points to the edit and display views and provides a method for adding field settings:
 
@@ -55,7 +55,7 @@ The class namespace and path come from `config/aura-settings.php`:
 ],
 ```
 
-Aura discovers and registers fields under the configured path when its service provider boots. Discovery uses both the path and namespace settings. The current generator still writes the default namespace into the class, so update the generated file manually if you change the namespace setting.
+Aura discovers and registers fields under the configured path when its service provider boots. Discovery uses both the path and namespace settings. Keep the path and namespace in sync with the application autoloader.
 
 For a field outside that path, register the class in your service provider:
 
@@ -69,7 +69,7 @@ public function boot(): void
 }
 ```
 
-Registration adds the field to the picker and its option group. Resources can also use any autoloadable field class directly, without registration.
+Registration makes the field available through `Aura::getFields()` and `Aura::getFieldsWithGroups()`. A resource can also use an autoloadable field class directly.
 
 ## Reference a custom field
 
@@ -96,6 +96,7 @@ class Product extends Resource
                 'name' => 'Rating',
                 'type' => Rating::class,
                 'slug' => 'rating',
+                'maximum' => 5,
                 'validation' => 'nullable|integer|min:0|max:5',
             ],
         ];
@@ -115,7 +116,7 @@ Define each setting as a field array. The base settings and common built-in fiel
 | --- | --- |
 | `type` | Fully qualified field class name. Required. |
 | `slug` | Key used in the resource field data. Required. |
-| `name` | Label shown in the editor and field wrapper. |
+| `name` | Label shown by the field wrapper. |
 | `validation` | Laravel validation rules for the setting or resource field. |
 | `default` | Value placed in the create form when the setting has no value. |
 | `instructions` | Help text shown by the field wrapper. |
@@ -143,7 +144,7 @@ public function getFields()
 }
 ```
 
-Read the setting through `$field['maximum']` in your field views and methods. You can arrange settings with built-in fields such as tabs and repeaters.
+Read the setting through `$field['maximum'] ?? 5` in your field views and methods. Set it explicitly on the resource and keep the validation rule in sync. The field's own `getFields()` describes available settings. It does not fill missing entries in the resource definition.
 
 ## Field properties
 
@@ -188,7 +189,7 @@ public function hydrate($value, $field)
 
 ### Save hooks
 
-For a normal field class, Aura applies the hooks in this order while the resource is being saved:
+The following hooks run on posts-backed resources and custom tables with meta enabled. A column-only custom table uses Eloquent casts and mutators for storage. On a custom table, the create and edit forms call `dehydrate($value, $field)` before assigning a field with a cast or set mutator.
 
 1. A resource method named `set{StudlySlug}Field($value)` takes precedence. Aura queues the raw value and calls that method after the resource row has been saved. The resource method owns persistence for that slug.
 2. A `set` closure in the field definition runs as `$set($post, $field, $value)`.
@@ -216,7 +217,7 @@ public function shouldSkip($post, $field)
 }
 ```
 
-After saving the resource row, Aura calls `saved($post, $field, $value)` if you define it. Use this hook for work that requires the resource's ID, such as saving relationships. Aura does not store the method's return value.
+For a queued meta value, `saved($post, $field, $value)` replaces the default meta write. Use this hook for work that requires the saved resource ID, such as syncing a relationship. The return value is ignored.
 
 ```php
 public function saved($post, $field, $value)
@@ -236,12 +237,12 @@ public function get($class, $value, $field = null)
 }
 ```
 
-Use `display($field, $value, $model)` to format a value for a resource view or table. By default, Aura uses the field definition's `display_view` component, then falls back to the class's `$index` component. If neither is set, it escapes scalar values. When you override this method to return HTML, you must escape any data you insert into the markup.
+Use `display($field, $value, $model)` to format a value for a resource view or table. By default, Aura renders the Blade view named by `display_view`, then falls back to the class's `$index` component if no view is set. If neither is set, it escapes scalar values. When you override this method to return HTML, you must escape any data you insert into the markup.
 
 ```php
 public function display($field, $value, $model)
 {
-    return $value === null ? '' : (string) $value;
+    return $value === null ? '' : e((string) $value);
 }
 ```
 
@@ -260,16 +261,18 @@ The generated application views live under `resources/views/components/fields`. 
 
 ### Edit view
 
-The generator writes this binding. Keep the `form.fields.{slug}` path when creating a custom control:
+The generated input binds to `form.fields.{slug}`. For the rating field, keep that binding and set the number range on the input.
 
 ```blade
 <x-aura::fields.wrapper :field="$field">
     <x-aura::input.text
-        :disabled="optional($field)['disabled']"
-        wire:model="form.fields.{{ optional($field)['slug'] }}"
-        error="form.fields.{{ optional($field)['slug'] }}"
-        placeholder="{{ optional($field)['placeholder'] ?? optional($field)['name'] }}"
-        id="resource-field-{{ optional($field)['slug'] }}"
+        type="number"
+        min="0"
+        :max="$field['maximum'] ?? 5"
+        :disabled="$field['field']->isDisabled($form, $field)"
+        wire:model="form.fields.{{ $field['slug'] }}"
+        error="form.fields.{{ $field['slug'] }}"
+        id="resource-field-{{ $field['slug'] }}"
     />
 </x-aura::fields.wrapper>
 ```
@@ -302,7 +305,7 @@ Create `resources/views/components/fields/rating-index.blade.php` with the marku
 <span>{{ $value }}</span>
 ```
 
-The component receives the current row, field configuration, and resolved value as `$row`, `$field`, and `$value`. A field definition can override the component with `display_view`. That component receives the same variables.
+The component receives the current row, field configuration, and resolved value as `$row`, `$field`, and `$value`. To use a regular Blade view instead, set `display_view` to its name, for example `fields.rating-cell` for `resources/views/fields/rating-cell.blade.php`. It receives the same variables.
 
 ## Filtering and field-specific options
 
@@ -336,31 +339,16 @@ Aura's plugin generator can create a field-plugin skeleton:
 php artisan aura:plugin acme/rating
 ```
 
-Choose **Field plugin** when prompted. The command creates `plugins/acme/rating`, runs the plugin configuration script, updates the application's Composer autoload mapping, and optionally adds the generated service provider to `config/app.php`.
+Choose **Field plugin** when prompted. The command creates `plugins/acme/rating`, updates the application's Composer autoload mapping, runs `composer dump-autoload`, and optionally registers the generated service provider in `bootstrap/providers.php`.
 
-The field-plugin stub uses a namespaced view directory and a service provider similar to this:
-
-```php
-public function configurePackage(Package $package): void
-{
-    $package
-        ->name('rating')
-        ->hasViews('acme-rating');
-}
-```
-
-Point the field class at the namespaced views:
+The provider loads views under `acme-rating` and registers the field when Aura resolves. The generated `Acme\Rating\Rating` class points to these Blade components.
 
 ```php
-class Rating extends Field
-{
-    public $edit = 'acme-rating::fields.rating';
-
-    public $view = 'acme-rating::fields.rating-view';
-}
+public $edit = 'acme-rating::fields.rating';
+public $view = 'acme-rating::fields.rating-view';
 ```
 
-The current plugin generator names the edit view property `$component`. Rename it to `$edit`, as shown above, so Aura can find the view when rendering forms.
+Edit `plugins/acme/rating/resources/views/components/fields/rating.blade.php` and `rating-view.blade.php`. Reference `\Acme\Rating\Rating::class` in the resource.
 
 ## Related documentation
 

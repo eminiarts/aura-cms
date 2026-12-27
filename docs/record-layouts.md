@@ -12,10 +12,56 @@ panels itself.
 Record layouts apply only to detail pages. To arrange fields in create and edit
 forms, use panel and tab fields as described in [Creating fields](/docs/creating-fields).
 
-The application layout, navigation, theme, and sidebar have separate settings.
-Use `config('aura.views.layout')` for the application layout and
-`config('aura.theme.*')` for theme options, along with the Settings and Navigation
-APIs. See [Configuration](/docs/configuration) and [Themes](/docs/themes).
+For the outer Livewire layout, see [Customizing views](/docs/customizing-views#layouts-for-full-page-components).
+For colors, fonts, and spacing, see [Themes](/docs/themes).
+
+## Default record page
+
+Records with only values use the same form layout as the edit page. In a flat
+field list, Aura can show related lists beside the details, or cards for
+viewable `BelongsTo` records when there are no embedded lists. Fields grouped
+in tabs stay inside their tabs.
+
+The default header promotes the first list-visible Number and Status fields.
+To choose specific values, return their slugs in display order on the resource.
+
+```php
+public function recordHeaderFields(): array
+{
+    return ['amount', 'stage'];
+}
+```
+
+Return `[]` to turn off promoted values, or keep the default `null` for automatic
+selection. For additional computed values, `recordHighlights()` may return
+entries with `label`, `value`, and an optional shorter `short` value for phones.
+Aura fills up to three header positions, counting promoted fields first.
+
+## Record history
+
+To show a history of changes, add `Aura\Base\Traits\RecordsActivity` to the
+resource. The `create_aura_activities_table` migration must have run. Without
+the table, the trait does not record or display activity.
+
+```php
+// Inside the resource class
+use \Aura\Base\Traits\RecordsActivity;
+
+public function activityFields(): array
+{
+    return ['stage', 'amount'];
+}
+```
+
+By default, the trait tracks list-visible Status, Select, Number, Date,
+Datetime, and BelongsTo fields. Override `activityFields()` to narrow that list
+or include other values. Each model save records a change only if the stored
+value differs. Creation and deletion have their own entries. The table keeps
+the old and new values, so exclude credentials and other sensitive fields.
+
+Read a record's history with `$record->activities()->get()`, newest first.
+The full record page displays the built-in Activity section. An
+`ActivityTimeline` panel is a separate extension point for custom content.
 
 ## Regions
 
@@ -23,7 +69,7 @@ Choose a region for each panel using the `RecordLayoutRegion` enum:
 
 | Case | Value | Location in the default record view |
 | --- | --- | --- |
-| `HeaderActions` | `header-actions` | The view header, before Aura's resource actions and Edit button |
+| `HeaderActions` | `header-actions` | The action area in the record header |
 | `LeftSummary` | `left-summary` | The left three-column aside when panels are present |
 | `MainContent` | `main-content` | After the default resource fields in the main column |
 | `RightSidebar` | `right-sidebar` | The right three-column aside when panels are present |
@@ -187,7 +233,14 @@ final class Contact extends Resource implements DefinesRecordLayoutPanels
 {
     public static string $type = 'Contact';
 
-    protected static ?string $slug = 'contact';
+    public static ?string $slug = 'contact';
+
+    public static function getFields(): array
+    {
+        return [
+            ['name' => 'Name', 'slug' => 'title', 'type' => \Aura\Base\Fields\Text::class],
+        ];
+    }
 
     public static function recordLayoutPanels(): array
     {

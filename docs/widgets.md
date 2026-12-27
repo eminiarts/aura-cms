@@ -1,6 +1,6 @@
 # Widgets
 
-Resource widgets display values and charts above a resource's index table. Each widget is a Livewire component, and the row shares a date-range selector. Define the widgets in the resource's static `getWidgets()` method.
+Resource widgets display values and charts between the list page header and its toolbar. Each widget is a Livewire component, and the widgets share a date range. Define the widgets in the resource's static `getWidgets()` method.
 
 The default dashboard is separate. It calculates its own resource counts and recent activity and does not read resource widget definitions.
 
@@ -15,11 +15,15 @@ use Aura\Base\Widgets\ValueWidget;
 
 class Order extends Resource
 {
+    public static string $type = 'Order';
+
+    public static ?string $slug = 'order';
+
     public static function getWidgets(): array
     {
         return [
             [
-                'name' => 'Total orders',
+                'name' => 'Orders in :period',
                 'slug' => 'total-orders',
                 'type' => ValueWidget::class,
                 'method' => 'count',
@@ -51,18 +55,18 @@ Use these keys in a definition:
 
 | Key | Used by | Description |
 | --- | --- | --- |
-| name | All built-in widgets | Header text. |
+| name | All built-in widgets | Header text. In views that use `title()`, `:period` expands to a label such as “last 30 days”. |
 | slug | All built-in widgets | Identifier used for the Livewire key and the base cache key. Keep it unique within the resource. |
 | type | All widgets | The Livewire component class to mount. |
 | column | ValueWidget, Sparkline, Bar, Pie, Donut | A table field or meta field used by the calculation. |
 | method | ValueWidget, Sparkline, Bar, Pie, Donut | count, sum, avg, min, or max. The default is count for calculations. |
-| style.width | The container | Percentage width for the widget wrapper. The wrapper becomes full width below 768 pixels. |
+| style.width | The container | Relative width for compact widgets, percentage width for cards. |
 | previous | ValueWidget, Bar | On ValueWidget, false hides the comparison display. On Bar, the presence of the key adds the previous series to the chart. |
-| goal | ValueWidget | A numeric target. The view displays the current value as a percentage of the target and draws a progress bar. |
-| queryScope | Built-in aggregate widgets | The name of an Eloquent scope method on the resource query. |
+| goal | ValueWidget | A positive numeric target. The full card displays progress toward the target. |
+| queryScope | Built-in aggregate widgets | The name of a no-argument Eloquent scope declared for reporting on the resource. |
 | cache.duration | ValueWidget, Pie, Donut, and custom widgets that use the base properties | The value passed to Laravel's cache remember call. The default is 60. |
 
-Unknown keys are ignored by the built-in components. Definitions are PHP arrays. The package does not provide a fluent widget builder.
+Keep widget definitions serializable. Aura removes closures and unsupported objects before Livewire stores the definition. Use a named `queryScope` rather than a `query` closure.
 
 ## Built-in widget classes
 
@@ -82,7 +86,7 @@ The area sparkline, bar sparkline, and bar chart extend `Sparkline`. They share 
 
 ### ValueWidget
 
-The value widget compares the selected period with the preceding period of equal length. It shows the current value and percentage change. Set `previous` to `false` to hide the comparison.
+The value widget compares the selected period with the preceding period of equal length. It shows a percentage change when the previous value is nonzero. Set `previous` to `false` to hide the comparison.
 
 ~~~php
 [
@@ -95,11 +99,11 @@ The value widget compares the selected period with the preceding period of equal
 ],
 ~~~
 
-By default, the widget counts records and ignores the selected column. To calculate a sum, average, minimum, or maximum, set `method` to `sum`, `avg`, `min`, or `max` and choose a `column`. This can be a physical table field or a meta field. The widget casts numeric meta values to signed integers before calculating the result.
+By default, the widget counts records and ignores the selected column. To calculate a sum, average, minimum, or maximum, set `method` to `sum`, `avg`, `min`, or `max` and choose a `column`. This can be a physical table field or a meta field. Use a physical `Number` column for decimal metrics. The fallback for numeric meta values uses a signed-integer SQL cast, which can lose fractional precision and is not portable to every database.
 
-To filter the records, set `queryScope` to the name of an Eloquent scope on the resource. The value widget applies the scope if it exists. Its legacy query path ignores a missing scope.
+To filter a count or a supported numeric column, set `queryScope` to a no-argument Eloquent scope name such as `published`. Implement [DeclaresReportingQueryScopes](/docs/api-reference#optional-resource-contracts) on the resource and return that name from `reportingQueryScopes()`. The reporting engine checks `viewAny`, keeps the resource scopes, and calls `indexQuery($query)` when defined. Make its second table parameter optional.
 
-Set a numeric `goal` to display progress toward a target:
+Set a positive `goal` to show progress in the full card. The compact list uses the value and comparison layout.
 
 ~~~php
 [
@@ -175,7 +179,7 @@ The charts display the current period's grouped values. They also calculate and 
 
 ## Date ranges
 
-The widget row shares one date selection. When it mounts, the container reads the resource's public `widgetSettings` property. The default range is the last 30 days, using `30d`. The default configuration includes these ranges:
+The widget row shares one date selection. When it mounts, the container reads the resource's public `widgetSettings` property. The default range is the last 30 days, using `30d`. The widget container understands these range keys.
 
 | Key | Range |
 | --- | --- |
@@ -185,11 +189,11 @@ The widget row shares one date selection. When it mounts, the container reads th
 | mtd | Start of the current month through today. |
 | wtd | Start of the current week through today. |
 | last-year | The previous full year. |
-| last-quarter | The previous full quarter. |
+| last-quarter | The previous full quarter. Add this key to `options` to offer it in the selector. |
 | last-month | The previous full month. |
 | last-week | The previous full week. |
 | custom | Initializes to the last 30 days, then shows date inputs in the container. |
-| all | Sets start and end to null. |
+| all | Use as a default for an all-time value, pie, or donut widget. The selector omits this key. |
 
 Configure the default and the labels shown in the select:
 
@@ -206,38 +210,32 @@ public array $widgetSettings = [
 ];
 ~~~
 
-When the selection changes, the container sends the start and end dates in a `dateFilterUpdated` event. Built-in widgets listen for this event. The date selector omits `all`, although the component accepts it as a default value.
+Changing the preset or editing a valid custom range sends a `dateFilterUpdated` event. Both dates selected in the form are included. The event carries the start of the first day and the midnight immediately after the final day, so queries use `>=` and `<`. Daily charts accept at most 400 days. The last valid values stay visible while a date is missing or the end date precedes the start.
 
-Use a bounded date range with built-in widgets. The `all` setting is not currently reliable. It sets both dates to `null`, which the value, pie, and donut widgets pass through Carbon parsing and date-bounded queries. Sparklines instead fall back to 30 days when the dates are null.
+Use a bounded range such as `30d` for a row that includes time-series charts. With no date bounds, `ValueWidget`, `Pie`, and `Donut` aggregate all visible records. Sparklines and `Bar` use the last 30 days. The date selector omits `all` even when the application sets it as the default.
 
 ## How widgets render on an index page
 
-The built-in resource index renders the widget row before the table:
+The resource index enables widgets when it mounts the table. Set `widgets => false` in `indexTableSettings()` to hide them. A standalone table has widgets disabled by default.
 
 ~~~blade
-{{ app('aura')::injectView('widgets_before') }}
+<livewire:aura::table
+    :model="$resource"
+    :settings="array_merge(['widgets' => true], $resource->indexTableSettings())"
+/>
+~~~
 
+The table's `widgets_before` and `widgets_after` injection points surround the widget container. The index uses its compact layout. Value widgets and sparklines share one row. On phones, the date picker moves above this row. Bar, pie, and donut charts keep their own cards below it.
+
+To render full cards on a custom page, mount the container without the compact option.
+
+~~~blade
 @if ($widgets = $resource->widgets())
     @livewire('aura::widgets', ['widgets' => $widgets, 'model' => $resource])
 @endif
-
-{{ app('aura')::injectView('widgets_after') }}
-
-<livewire:aura::table :model="$resource" :settings="$resource->indexTableSettings()" />
 ~~~
 
-The container renders each definition with the definition array, the resource instance, and the selected dates:
-
-~~~blade
-@livewire($widget['type'], [
-    'widget' => $widget,
-    'model' => $model,
-    'start' => $start,
-    'end' => $end,
-], key($widget['slug']))
-~~~
-
-Use the `widgets_before` and `widgets_after` injection points to add markup around the widget row. These affect the resource index, not the default dashboard.
+Each child receives the widget definition, resource instance, and selected `start` and `end` dates. To opt into the compact layout, override `public static function supportsCompact(): bool` and return `true`, then handle `$compact` in the view.
 
 A custom definition can use its fully qualified component class directly. If you need a Livewire alias, the built-in container uses `aura::widgets`. Its widget aliases are `aura::widgets.value-widget`, `aura::widgets.sparkline-area`, `aura::widgets.sparkline-bar`, `aura::widgets.bar`, `aura::widgets.pie`, and `aura::widgets.donut`.
 
@@ -253,33 +251,33 @@ The base class provides the following properties and methods:
 | Date range | `start`, `end` |
 | Loading state | `loaded`, `isCached` |
 | Cache settings | `cacheKey`, `cacheDuration` |
-| Formatting and lifecycle | `format()`, `loadWidget()`, `mount()` |
+| Formatting and lifecycle | `format()`, `title()`, `periodLabel()`, `comparisonLabel()`, `loadWidget()`, `mount()` |
 
 ~~~php
-namespace App\Widgets;
+<?php
+
+namespace App\Aura\Widgets;
 
 use Aura\Base\Widgets\Widget;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\On;
 
 class OpenTicketsWidget extends Widget
 {
-    public function getValue($start, $end): int
-    {
-        return $this->model->query()
-            ->where('status', 'open')
-            ->whereBetween('created_at', [$start, $end])
-            ->count();
-    }
-
     public function getValuesProperty(): array
     {
-        $start = $this->start instanceof Carbon ? $this->start : Carbon::parse($this->start);
-        $end = $this->end instanceof Carbon ? $this->end : Carbon::parse($this->end);
+        Gate::authorize('viewAny', $this->model);
 
-        return cache()->remember($this->cacheKey, $this->cacheDuration, function () use ($start, $end) {
-            return ['current' => $this->format($this->getValue($start, $end))];
+        return cache()->remember($this->cacheKey, $this->cacheDuration, function (): array {
+            $query = $this->model->newQuery()->where('status', 'open');
+
+            if ($this->start !== null && $this->end !== null) {
+                $query->where('created_at', '>=', $this->start)
+                    ->where('created_at', '<', $this->end);
+            }
+
+            return ['current' => $this->format($query->count())];
         });
     }
 
@@ -297,7 +295,7 @@ class OpenTicketsWidget extends Widget
 }
 ~~~
 
-The view can use the base loading state:
+This example assumes a physical `status` column. Apply any extra visibility rules the host uses in its list query. Save the view in `resources/views/widgets/open-tickets.blade.php` and keep a single root element while the widget loads.
 
 ~~~blade
 <div class="aura-card" @if (! $isCached) wire:init="loadWidget" @endif>
@@ -320,12 +318,12 @@ Reference the class in the resource:
 [
     'name' => 'Open tickets',
     'slug' => 'open-tickets',
-    'type' => \App\Widgets\OpenTicketsWidget::class,
+    'type' => \App\Aura\Widgets\OpenTicketsWidget::class,
     'style' => ['width' => '25'],
 ],
 ~~~
 
-The example uses the same cache properties as the built-in cached widgets. If the resource allows the `all` date range, handle null start and end dates before parsing them.
+Use `30d` as the default range for this example. The widget reuses the built-in cache properties. If no date bounds are provided, it counts all visible open tickets.
 
 ## Discovery and registration
 
@@ -351,7 +349,7 @@ The current discovery code does not read the configuration's `register` array. T
 use Aura\Base\Facades\Aura;
 
 Aura::registerWidgets([
-    \App\Widgets\OpenTicketsWidget::class,
+    \Acme\Tickets\Widgets\OpenTicketsWidget::class,
 ]);
 ~~~
 
@@ -361,7 +359,7 @@ Classes referenced directly in a resource's widget definitions do not need globa
 
 Resource widgets appear on the resource index, in a shared container above its table.
 
-The default dashboard calculates its own content. It takes the first four accessible application resources and displays their total counts, 30-day counts, and small SVG sparklines. It also loads recent records and media. It does not read resource widget definitions or render the shared widget container.
+The default dashboard shows up to four application resources that appear in navigation and that the current user can browse. It calculates totals, 30-day counts, and activity charts, then lists recent records and media. Its empty state offers actions the current user can perform. It does not read `getWidgets()`.
 
 To customize the dashboard, replace its component through the `components.dashboard` setting in `config/aura.php`. The default is `Aura\Base\Livewire\Dashboard`. The package has no dashboard widget registration API, so a custom dashboard must define its own Livewire state, queries, and view.
 
@@ -369,16 +367,12 @@ To customize the dashboard, replace its component through the `components.dashbo
 
 Value, pie, and donut widgets cache their calculated values using Laravel's `cache()->remember()`. Set `cache.duration` to override the default duration of 60. Aura passes this value to Laravel's cache API unchanged.
 
-The base cache key is the MD5 hash of the current team ID, resource type, widget slug, start date, and end date. Including the resource type allows two resources to reuse a slug without sharing cached values.
+Aura separates cached results by the signed-in user, current team, resource type, widget class and slug, method, column, query scope, and date range. Two team members can have different record visibility, so they do not share a cached count.
 
 Sparklines and bar charts do not use the base cache for their calculations. Custom widgets can use the `cacheKey` and `cacheDuration` properties to cache their own values.
 
-## Focused source and tests
+## Related guides
 
-The widget implementation is in src/Widgets. The resource integration is in src/Resource.php, src/Traits/Concerns/AuraResourceConfiguration.php, resources/views/livewire/resource/index.blade.php, and resources/views/components/widgets/index.blade.php. Dashboard behavior is in src/Livewire/Dashboard.php and resources/views/livewire/dashboard.blade.php. Discovery and Livewire aliases are registered in src/Aura.php and src/AuraServiceProvider.php.
-
-The focused widget tests are:
-
-- tests/Feature/Widgets/ValueWidgetTest.php
-- tests/Feature/Widgets/SparklineTest.php
-- tests/Feature/Widgets/CustomTableWidgetTest.php
+- [Resources](/docs/resources) covers widget definitions on the resource.
+- [Table](/docs/table) explains the table's widget setting and index query.
+- [API reference](/docs/api-reference#optional-resource-contracts) shows how to declare an allowed reporting scope.

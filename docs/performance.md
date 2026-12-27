@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\DB;
 DB::listen(function (QueryExecuted $query): void {
     logger()->debug('Aura query', [
         'sql' => $query->sql,
-        'bindings' => $query->bindings,
         'time_ms' => $query->time,
     ]);
 });
@@ -44,7 +43,9 @@ Aura keeps several small caches in PHP memory:
 
 To reset Aura's state within a PHP process, use `Aura::flushState()`. It restores the resource, field, widget, and injected-view registrations captured at boot. It also clears conditional logic, field caches, scope state, and the configured user model. Laravel's cache store and database rows are unaffected.
 
-Aura resets this state after queue jobs finish or fail. With Laravel Octane, it also resets when a request, task, or tick begins, through the `RequestReceived`, `TaskReceived`, and `TickReceived` events. These hooks prevent field definitions, registrations, scopes, and the user model from carrying over between requests. You do not need to add a reset callback for these caches.
+### Laravel Octane
+
+Aura resets this state after queue jobs finish or fail. With Laravel Octane, it also resets when a request, task, or tick begins, through the `RequestReceived`, `TaskReceived`, and `TickReceived` events. For [queued work for one team](/docs/teams#queued-work-for-one-team), pass an explicit actor and team ID. Clearing process state alone does not select a team.
 
 ## Cache-store entries and invalidation
 
@@ -53,12 +54,11 @@ Aura uses Laravel's cache manager. Ordinary page rendering does not require a pa
 | Data | Reader | Key and default lifetime |
 | --- | --- | --- |
 | Named Aura settings | `Aura::getOption($name)` | `{team_id}.aura.{name}` with a current team, or `aura.{name}` without one. One hour. |
-| Navigation | `Aura::navigation()` | `user-{id}-{team_id}-navigation-{resource-list-hash}`. 3,600 seconds. |
-| Template discovery | `Aura::templates()` | `aura.templates`. One hour. |
-| User option values | `User::getOption()` and convenience readers | `user.{id}.{option}`, `user.{id}.bookmarks`, `user.{id}.columns.{resource}`, `user.{id}.sidebar`, and `user.{id}.sidebarToggled`. One hour. |
+| Navigation | `Aura::navigation()` | `navigationCacheKey()` includes the user, team, registered resources, settings pages, URL, and navigation configuration. One hour. |
+| User options, bookmarks, columns, and sidebar | `User::getOption()` and convenience readers | `{team_id}.user.{id}.{option}` with teams enabled, or `user.{id}.{option}` with teams off. One hour. |
 | User team IDs | `User::getTeams()` | `user.{id}.teams`. One hour. Global Admins use the shared `aura.global_admin.teams` key. |
 | Current team ID | `TeamScope` | `user_{id}_current_team_id`. Stored forever only after a non-null team ID is found. |
-| Value, pie, and donut widget results | The `getValuesProperty()` methods | An MD5 key built from team ID, resource type, widget slug, start, and end. The default duration is 60 seconds, or `widget.cache.duration`. |
+| Value, pie, and donut widget results | The `getValuesProperty()` methods | A key scoped to the actor, team, resource, widget definition, and date range. The default duration is 60 seconds, configurable with `cache.duration`. |
 
 Field definitions and resolved roles stay in PHP memory rather than Laravel's cache store. Despite its name, `User::cachedRoles()` keeps resolved roles on the model instance. It does not read the old cache key returned by `getCacheKeyForRoles()`.
 
@@ -77,31 +77,26 @@ auth()->user()->updateOption('columns.Order', [
 ]);
 ```
 
-If application code writes an option row directly, forget the key used by the reader. If application code changes a user's current team through a direct database update, clear the team-scope entry as well:
+Saving, renaming, or deleting an Option model invalidates the affected entries, including wildcard prefixes. A bulk database write bypasses model events. If your application makes such a write, clear the affected option in its team context. If you update `users.current_team_id` directly, also clear the cached team ID.
 
 ```php
 use Aura\Base\Resources\User;
-use Illuminate\Support\Facades\Cache;
 
-Cache::forget('user.'.$user->id.'.columns.Order');
-Cache::forget(User::currentTeamCacheKey($user->id));
+$user->clearCachedOption('columns.Order');
+User::clearCurrentTeamCache($user->id);
 ```
 
-Switching teams through `User::switchTeam()` saves the new current team and clears its cached ID through the model's saved hook. Deleting a team also clears current-team and team-list entries for affected users. Neither operation clears every cached user option.
+Switching teams through `User::switchTeam()` clears the cached team ID. Subsequent option reads use the new team's cache keys. Deleting a team also clears current-team and team-list entries for affected users.
 
 Navigation can remain cached for up to an hour after a permission change. Registering a new resource changes the cache key, but changing permissions does not clear it. To refresh navigation for the authenticated user, forget its exact key:
 
 ```php
+use Illuminate\Support\Facades\Cache;
+
 Cache::forget(app('aura')->navigationCacheKey());
 ```
 
 `Aura::clearConditionsCache()` clears only conditional-logic state. `Aura::clear()` refreshes route lookups and calls `Cache::clear()`, which clears the entire configured cache store. Use the exact key when possible. Treat `Aura::clear()` as a maintenance operation, not a request-handler default.
-
-### A teams-on user-option caveat
-
-With teams enabled, Aura saves user options with the current team ID, but their cache keys omit that ID. A cached table-column or sidebar preference can therefore carry over after a user switches teams. It remains cached until the entry expires or is cleared.
-
-Clear the affected `user.{id}...` key after a team switch if your application needs separate preferences for each team. This is a defect in the package's cache keys. Clearing the whole cache store is unnecessary.
 
 ## Resource storage and database indexes
 
@@ -156,6 +151,8 @@ class Order extends Resource
 {
     public static string $type = 'Order';
 
+    public static ?string $slug = 'order';
+
     public static $customTable = true;
 
     public static bool $usesMeta = false;
@@ -176,19 +173,15 @@ The table query starts with the resource query and applies the following package
 4. `with('meta')` whenever `usesMeta()` is true.
 5. Relation names returned by fields implementing `ProvidesTableEagerLoad`.
 
-Use `indexQuery` for relations that your own table view reads:
+Use `indexQuery` to load relationships your table view reads. For example, add this method to an Order resource that defines a `customer()` relationship.
 
 ```php
 use Aura\Base\Livewire\Table\Table;
-use Aura\Base\Resource;
 use Illuminate\Database\Eloquent\Builder;
 
-class Order extends Resource
+public function indexQuery(Builder $query, Table|null $component = null): Builder
 {
-    public function indexQuery(Builder $query, ?Table $component = null): Builder
-    {
-        return $query->with(['customer']);
-    }
+    return $query->with('customer');
 }
 ```
 
@@ -231,7 +224,7 @@ This field definition keeps the default lazy behavior:
     'name' => 'Actors',
     'slug' => 'actors',
     'type' => 'Aura\\Base\\Fields\\AdvancedSelect',
-    'resource' => App\Aura\Resources\Actor::class,
+    'resource' => \App\Aura\Resources\Actor::class,
     'multiple' => true,
 ],
 ```
@@ -243,7 +236,7 @@ Set `api` to `false` only when the complete option set is small enough to load d
     'name' => 'Priority',
     'slug' => 'priority',
     'type' => 'Aura\\Base\\Fields\\AdvancedSelect',
-    'resource' => App\Aura\Resources\Priority::class,
+    'resource' => \App\Aura\Resources\Priority::class,
     'api' => false,
 ],
 ```
@@ -292,9 +285,9 @@ If a thumbnail is missing, check the configured disk, the original attachment pa
 
 ## Widgets
 
-Resource widgets render before the resource table. Their Livewire views use `wire:init` so a widget without a cached result first renders its placeholder and loads its value after the component mounts.
+The resource index shows widgets between the table header and toolbar. Their Livewire views use `wire:init` so a widget without a cached result first renders its placeholder and loads its value after the component mounts.
 
-Value, pie, and donut widgets cache their results for 60 seconds by default. Set `cache.duration` in the widget definition to change this. The cache key includes the current team, resource type, widget slug, start date, and end date.
+Value, pie, and donut widgets cache their results for 60 seconds by default. Set `cache.duration` in the widget definition to change this. Results are separate for each user and team because ownership scopes and index queries can differ even within one team. Give each widget a distinct slug.
 
 Sparkline, sparkline area, sparkline bar, and bar widgets share the loading view. The current sparkline implementation does not use the base widget's result cache.
 
@@ -304,6 +297,10 @@ use Aura\Base\Widgets\ValueWidget;
 
 class Order extends Resource
 {
+    public static string $type = 'Order';
+
+    public static ?string $slug = 'order';
+
     public static function getWidgets(): array
     {
         return [[
@@ -328,7 +325,7 @@ Use the symptom to choose the smallest check:
 | Repeated related-table queries in a table | Log queries for one page. Check whether the field is visible and whether it implements `ProvidesTableEagerLoad` or `PreloadsTableDisplay`. Inspect custom display views and closures. |
 | Slow filter or sort on a field | Determine whether `isMetaField($slug)` is true. Inspect the `whereHas` or meta join and run `EXPLAIN` on the generated SQL. Move a frequent high-volume field to a custom column when the workload warrants it. |
 | A newly changed setting is not visible | Confirm the writer used `Aura::updateOption()` or `User::updateOption()`. Inspect the exact cache key and forget only that key when a direct database write bypassed the writer. |
-| A user sees old team-scoped preferences | Clear the affected `user.{id}...` key after switching teams. The current package cache key omits team ID for these user option readers. |
+| A user sees old team-scoped preferences | Confirm the actor's current team and check for bulk updates that bypassed model events. Use `$user->clearCachedOption($key)` for a specific option. |
 | A thumbnail request returns 404 | Check that the requested dimensions are declared when `restrict_to_dimensions` is true, then check the configured disk and original path. |
 | A thumbnail job produced no file | Check `generate_thumbnails`, the queue job log, the image's MIME type, and the PHP GD extension. |
 | A widget is stale | Check its `cache.duration`, slug, date range, and whether the widget class actually uses the base cache path. |

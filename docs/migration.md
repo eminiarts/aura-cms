@@ -22,9 +22,10 @@ The current 1.0 support baseline requires PHP 8.4, Laravel 13, and Livewire 4. R
 
 ## Apply package migrations
 
-After updating the package, run the application's pending migrations and republish Aura's compiled assets:
+After updating the package, publish any new migrations, inspect them, then migrate and republish the compiled assets. Do not use `--force` when publishing over existing migration files.
 
 ```bash
+php artisan vendor:publish --tag=aura-migrations
 php artisan migrate
 php artisan aura:publish
 php artisan view:clear
@@ -55,69 +56,41 @@ The command creates the shared meta table when needed and inserts each migrated 
 
 ## Generate a custom-table migration
 
-To create or rewrite a custom-table migration from a resource's current input fields, run:
+For a new resource generated with `php artisan aura:resource Product --custom`, define its fields, then generate a migration.
 
 ```bash
-php artisan aura:create-resource-migration "App\Aura\Resources\Product"
-php artisan aura:create-resource-migration "App\Aura\Resources\Product" --table=inventory_items
+php artisan aura:create-resource-migration 'App\Aura\Resources\Product'
 ```
 
-Pass the fully qualified resource class as the required argument. Use `--table` to override its loaded table name. The command generates columns from the resource's input fields, so panels, tabs, and other layout fields do not produce columns. Each field class supplies its column type and nullability.
+The generator reads the table name from the resource. To target a different table, use `--table=inventory_items` and ensure the resource points to it. The command refuses the shared `posts` table and an existing create migration with the same name. It does not apply the migration. Review column types, nullability, indexes, defaults and constraints before running `php artisan migrate`.
 
-The migration also adds an `id` column, a `user_id` column, and nullable `created_at` and `updated_at` columns. It includes `team_id` when teams are enabled.
-
-The generated migration does not add indexes, defaults, foreign-key constraints, cascade rules, soft deletes, or the `$table->timestamps()` helper. It does not run `migrate`. Review the file, add the schema details the application needs, and then run:
-
-```bash
-php artisan migrate
-```
-
-If the migration has already run, write a new versioned migration instead of rewriting the applied create migration. The command reuses a file whose name contains `create_{table}_table`, so inspect the file after every run.
+The generated schema includes an ID, ownership, timestamps and a column for each input field. With teams enabled it also includes `team_id`. Layout fields do not create columns. When converting from shared storage the migration includes the original post columns, including status, slug and deletion timestamp.
 
 ## Convert a posts-backed resource
 
-To change a resource that uses the shared posts table to use a custom table, run:
+For a simple application resource that still uses the shared tables, start with a backup and try the conversion on a disposable copy.
 
 ```bash
-php artisan aura:migrate-from-posts-to-custom-table "App\Aura\Resources\Product"
+php artisan aura:migrate-from-posts-to-custom-table 'App\Aura\Resources\Product'
 ```
 
-The resource class is optional. If you omit it, the command prompts for a registered resource. If you provide it, the command checks that the class exists. It then:
+The command checks the source, generates a migration for a new table named `products`, then offers to apply that migration. If you accept, it also offers to copy the matching records. Both prompts default to **No**. Only the generated migration runs when you accept the first prompt.
 
-1. Sets `$customTable = true` in the resource file.
-2. Sets `$table` to the snake-case plural of the resource class basename.
-3. Adds `$usesMeta = false` when the file has no `$customTable` declaration. If the file already declares `$customTable`, the command changes that declaration and leaves `$usesMeta` as it is.
-4. Calls `aura:create-resource-migration` with the chosen table name.
-5. Prompts to run the migration and then prompts to start the transfer command.
+On success the command edits the resource class to set `$customTable = true`, `$usesMeta = false` and `$table = 'products'`. **Declining the migration or copy still changes the class.** Before using the resource again, apply the migration and copy any records you still need. The original posts and meta rows stay in place.
 
-Both confirmation prompts default to yes. Answer no to both so you can review the edited resource file and generated migration before proceeding.
-
-The command edits the resource file during the current Artisan process. It passes the table name directly to the migration generator, but the optional transfer runs before PHP reloads the edited class. Run the migration and transfer as separate commands so the transfer loads the updated class:
-
-```bash
-php artisan migrate
-php artisan aura:transfer-from-posts-to-custom-table "App\Aura\Resources\Product"
-```
-
-Before starting the transfer, review source and target row counts, field values, casts, and relationship data.
+Use an application-specific migration for resources with custom storage declarations, relationships or pivot links. The automatic conversion is limited to classes in the application directory with standard declarations and inherited storage settings. It rejects duplicate or unmapped meta keys and an existing target table.
 
 ## Transfer data to a custom table
 
-The transfer command accepts a resource class or prompts for one:
+Use this step when the resource already points to an empty, migrated custom table and has meta storage disabled. Skip it if you accepted the transfer during conversion.
 
 ```bash
-php artisan aura:transfer-from-posts-to-custom-table "App\Aura\Resources\Product"
+php artisan aura:transfer-from-posts-to-custom-table 'App\Aura\Resources\Product'
 ```
 
-The command selects posts whose type matches the resource and loads their meta values. It matches meta rows by the resource class in `metable_type` and the post ID in `metable_id`, then creates each target record through the resource's `create()` method.
+The source and destination must use the default connection and match the configured teams mode. Aura checks that the destination is empty and has the expected input, ownership and timestamp columns. The copy runs in a transaction, keeps IDs and timestamps, and writes the matching post attributes and mapped meta values directly without Eloquent save hooks. It stops on an unmapped non-null post value. A populated destination prevents a second copy.
 
-It prepares the timestamps, user ID, team ID when present, and meta values. For standard Aura resources, it then merges the full post row because they inherit Eloquent's `fillable()` method. The resource's fillable rules and save hooks determine which attributes reach the insert.
-
-Review those attributes against the target schema before transferring data. A generated custom table may lack shared post columns such as `title`, `content`, `type`, or `status`. It may also need changes to account for application-specific casts and relationship data. The target must contain every attribute that reaches the insert.
-
-The command has no strategy for preserving IDs or updating existing records. It inserts rows one at a time without a transaction. Repeated runs can duplicate data or fail on target constraints.
-
-Relationship and taxonomy links in `post_relations` need a separate migration plan because the command does not read that table. It leaves the original posts and meta rows in place.
+Compare counts and representative records in every team before switching traffic. Verify identifiers, ownership and uploaded files. No command here deletes the original data.
 
 ## Synchronize a table from a migration file
 
@@ -152,7 +125,7 @@ To generate a resource from an existing table, run:
 php artisan aura:transform-table-to-resource articles
 ```
 
-This creates an Article resource in `app/Aura/Resources`. The command refuses to overwrite an existing file. It generates a field for every column, including identifiers and timestamps, using these mappings:
+This creates an Article resource in the configured resources directory, normally `app/Aura/Resources`. The command rejects missing tables and existing resource files. It warns about missing identity, ownership and timestamp columns. It excludes `id`, `user_id`, `team_id`, `created_at`, `updated_at` and `deleted_at` from editable fields. Other columns use these mappings.
 
 | Database column type | Generated field |
 | --- | --- |
@@ -169,7 +142,7 @@ To generate resources for every database table, excluding the built-in list of L
 php artisan aura:database-to-resources
 ```
 
-Treat the generated files as starting points. Check each table name, field mapping, storage mode, and relationship before using the resource.
+The bulk generator skips system tables, including Aura’s activity log. If a generation fails, it names the affected tables and returns a nonzero exit code. Treat the generated files as starting points. Check each table name, field mapping, storage mode, and relationship before using the resource.
 
 ## Related
 
