@@ -598,7 +598,7 @@ body {
 
 /*
  * The light button in dark mode: a primary-400/15 tint with a primary-200 label (7.8:1). Disabled
- * fades to 50% like every button, which keeps the label at about 3:1 instead of 2.7:1 and the
+ * fades to 50% like every button without a solid fill, which keeps the label at about 3:1 and the
  * button readable on the card.
  */
 .dark .aura-button-light {
@@ -780,7 +780,7 @@ a.aura-outline:hover {
 
 /*
  * The solid button. Its color comes from Settings > Button color (ThemeTokens::BUTTON): the primary palette,
- * or near-black, white in dark mode. A disabled one reads as inert instead of a faded fill.
+ * or near-black, white in dark mode.
  */
 .aura-btn-primary {
     background-color: rgb(var(--aura-button-bg, var(--primary-600)));
@@ -791,6 +791,29 @@ a.aura-outline:hover {
 }
 .aura-btn-primary:active {
     background-color: rgb(var(--aura-button-bg-active, var(--primary-700)));
+}
+
+/*
+ * Disabled buttons. A solid one (.aura-button-solid: primary, danger) becomes a gray fill with gray
+ * text, like a disabled field, so it reads as inert instead of a faded colour. Every button without
+ * a solid fill (light, border, transparent, danger-light) fades to 50%. Covers the disabled prop and
+ * a disabled attribute set later (wire:loading.attr="disabled").
+ */
+.aura-button.aura-button:disabled,
+.aura-button.aura-button[aria-disabled="true"] {
+    opacity: 0.5;
+}
+.aura-button.aura-button-solid:disabled,
+.aura-button.aura-button-solid[aria-disabled="true"] {
+    opacity: 1;
+    background-color: rgb(var(--gray-100));
+    color: rgb(var(--gray-500));
+    box-shadow: none;
+}
+.dark .aura-button.aura-button-solid:disabled,
+.dark .aura-button.aura-button-solid[aria-disabled="true"] {
+    background-color: rgb(var(--gray-800));
+    color: rgb(var(--gray-500));
 }
 
 /*

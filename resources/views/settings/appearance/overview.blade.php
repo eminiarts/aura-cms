@@ -143,7 +143,7 @@
             <x-aura::button.border>{{ __('Secondary') }}</x-aura::button.border>
             <x-aura::button.light>{{ __('Light') }}</x-aura::button.light>
             <x-aura::button.transparent>{{ __('Transparent') }}</x-aura::button.transparent>
-            <x-aura::button.danger>{{ __('Danger') }}</x-aura::button.danger>
+            <x-aura::button.danger-light>{{ __('Danger') }}</x-aura::button.danger-light>
             <x-aura::button :disabled="true">{{ __('Disabled') }}</x-aura::button>
         </div>
         <div class="flex flex-wrap gap-2 items-center mt-4">

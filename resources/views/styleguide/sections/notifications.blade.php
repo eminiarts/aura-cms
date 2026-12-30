@@ -2,9 +2,9 @@
     <x-aura::button.light x-data x-on:click="$dispatch('notify', { type: 'success', message: 'Changes saved successfully.' })">
         {{ __('Success toast') }}
     </x-aura::button.light>
-    <x-aura::button.danger x-data x-on:click="$dispatch('notify', { type: 'error', message: 'Something went wrong.' })">
+    <x-aura::button.danger-light x-data x-on:click="$dispatch('notify', { type: 'error', message: 'Something went wrong.' })">
         {{ __('Error toast') }}
-    </x-aura::button.danger>
+    </x-aura::button.danger-light>
 </div>
 
 <div class="grid gap-4 p-6 mt-4 bg-gray-50 aura-radius-panel ring-1 md:grid-cols-2 dark:bg-white/5 ring-gray-950/10 dark:ring-white/10">

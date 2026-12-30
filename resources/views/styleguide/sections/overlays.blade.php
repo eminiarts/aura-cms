@@ -10,7 +10,7 @@
                 <x-aura::dialog.close>
                     <x-aura::button.transparent>{{ __('Cancel') }}</x-aura::button.transparent>
                 </x-aura::dialog.close>
-                <x-aura::button.error>{{ __('Delete') }}</x-aura::button.error>
+                <x-aura::button.danger>{{ __('Delete') }}</x-aura::button.danger>
             </x-slot:footer>
         </x-aura::dialog.panel>
     </x-aura::dialog>
@@ -46,7 +46,7 @@
                 <p class="text-sm text-gray-600 dark:text-gray-300">{{ __('Are you sure you want to delete this post? This action cannot be undone.') }}</p>
                 <x-aura::dialog.footer>
                     <x-aura::button.transparent>{{ __('Cancel') }}</x-aura::button.transparent>
-                    <x-aura::button.error>{{ __('Delete') }}</x-aura::button.error>
+                    <x-aura::button.danger>{{ __('Delete') }}</x-aura::button.danger>
                 </x-aura::dialog.footer>
             </div>
         </div>

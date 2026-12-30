@@ -6,7 +6,8 @@
         'button.border' => 'aura::button.border',
         'button.transparent' => 'aura::button.transparent',
         'button.danger' => 'aura::button.danger',
-        'button.error' => 'aura::button.error',
+        'button.danger-light' => 'aura::button.danger-light',
+        'button.error (alias of danger)' => 'aura::button.error',
     ];
 
     // Hover and focus are forced with the style guide's .sg-force-* wrappers (resources/js/styleguide.js).

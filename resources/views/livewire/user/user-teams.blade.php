@@ -42,13 +42,13 @@
                                 </td>
                                 <td class="px-4 text-right aura-table-cell">
                                     @if ($membership['can_manage'])
-                                        <x-aura::button.danger
+                                        <x-aura::button.danger-light
                                             size="sm"
                                             wire:click="detach({{ $membership['team_id'] }})"
                                             dusk="detach-{{ $membership['team_id'] }}"
                                         >
                                             {{ __('Remove') }}
-                                        </x-aura::button.danger>
+                                        </x-aura::button.danger-light>
                                     @endif
                                 </td>
                             </tr>
