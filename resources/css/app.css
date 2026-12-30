@@ -384,6 +384,7 @@ body {
  * here, so a host stylesheet loaded after Aura's cannot change them either.
  * - The boundary is a 1px ring (box-shadow), never a border, so it never changes the height.
  * - Dark: a darker well (gray-950) in the gray-900 card, with a gray-600 ring.
+ * - Placeholder: gray-500 on white (4.7:1 with neutral), gray-400 on the gray-950 well (7.7:1).
  * - Disabled is a fill, not a fade: gray-50 / gray-500 text (dark: white/5 / gray-400), full opacity.
  * - Error: .aura-field-invalid on a wrapper (fields/wrapper, input/wrapper) or aria-invalid="true"
  *   on the control turns the ring red, also on hover and focus.
@@ -392,7 +393,7 @@ body {
 .aura-field.aura-field {
     --aura-field-bg: rgb(var(--aura-color-white, 255 255 255));
     --aura-field-text: rgb(var(--gray-900));
-    --aura-field-placeholder: rgb(var(--gray-400));
+    --aura-field-placeholder: rgb(var(--gray-500));
     --aura-field-ring: rgb(var(--gray-950) / 0.14);
     --aura-field-ring-hover: rgb(var(--gray-950) / 0.26);
     --aura-field-ring-focus: rgb(var(--primary-500));
@@ -413,7 +414,7 @@ body {
 .dark .aura-field.aura-field {
     --aura-field-bg: rgb(var(--gray-950));
     --aura-field-text: rgb(var(--gray-100));
-    --aura-field-placeholder: rgb(var(--gray-500));
+    --aura-field-placeholder: rgb(var(--gray-400));
     --aura-field-ring: rgb(var(--gray-600));
     --aura-field-ring-hover: rgb(var(--gray-500));
     --aura-field-ring-focus: rgb(var(--primary-500));
@@ -546,12 +547,12 @@ body {
 }
 
 /*
- * Toggle switch (input.toggle, the Boolean field, the slug lock). The off track is gray-200 in light
- * and gray-500 in dark (3:1 against the gray-800 card); on is primary-600 (primary-500 in dark,
- * 3.4:1). State: aria-checked="true".
+ * Toggle switch (input.toggle, the Boolean field, the slug lock). The off track is gray-400 in light
+ * (2.5:1 on white, where gray-200 all but disappeared) and gray-500 in dark (3:1 against the gray-800
+ * card); on is primary-600 (primary-500 in dark, 3.4:1). State: aria-checked="true".
  */
 .aura-toggle {
-    @apply bg-gray-200;
+    @apply bg-gray-400;
 }
 .dark .aura-toggle {
     @apply bg-gray-500;
