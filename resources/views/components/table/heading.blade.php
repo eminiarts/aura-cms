@@ -4,6 +4,8 @@
     'multiColumn' => null,
     'align' => 'left',
     'type' => null,
+    // The field's slug, for tools that map a click to a field (data-aura-field).
+    'field' => null,
 ])
 
 @php
@@ -15,7 +17,8 @@
      no text baseline of its own, so baseline alignment would lift it above its neighbours. A right-aligned column keeps the same order (mark, label) pushed to the right edge
      and puts the sort arrow in front, so the label stays flush with the numbers below it. --}}
 <th
-    {{ $attributes->merge(['class' => 'px-4 py-2.5 '.($alignRight ? 'text-right' : 'text-left')])->only('class') }}
+    {{ $attributes->merge(['class' => 'px-4 aura-table-heading-cell '.($alignRight ? 'text-right' : 'text-left')])->only('class') }}
+    @if ($field) data-aura-field="{{ $field }}" @endif
 >
     @unless ($sortable)
         <span class="inline-flex items-center gap-x-1.5 align-middle aura-table-header whitespace-nowrap {{ $alignRight ? 'justify-end text-right' : 'text-left' }}">
@@ -23,7 +26,7 @@
             <span class="table-heading">{{ $slot }}</span>
         </span>
     @else
-        <button type="button" {{ $attributes->except('class') }} class="group inline-flex items-center gap-x-1.5 align-middle -mx-2 px-2 py-1 rounded-md aura-table-header leading-4 whitespace-nowrap {{ $alignRight ? 'justify-end text-right' : 'text-left' }} transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 {{ $direction ? '!text-gray-900 dark:!text-white' : 'hover:text-gray-900 dark:hover:text-white' }}">
+        <button type="button" {{ $attributes->except('class') }} class="group inline-flex items-center gap-x-1.5 align-middle -mx-2 px-2 py-1 aura-radius-control aura-table-header leading-4 whitespace-nowrap {{ $alignRight ? 'justify-end text-right' : 'text-left' }} transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 {{ $direction ? '!text-gray-900 dark:!text-white' : 'hover:text-gray-900 dark:hover:text-white' }}">
             <x-aura::table.column-icon :type="$type" />
             <span class="table-heading">{{ $slot }}</span>
 

@@ -4,9 +4,8 @@
     {{ app('aura')::injectView('index_before') }}
 
     @php
-        // A list page is a top-level page: no trail (it would only repeat the title), the bookmark sits beside
-        // the title (components/table/header). A list under another page (Options under Settings) keeps the
-        // trail "Settings / Options". Phones hide the trail: the top bar and the page title orient there.
+        // A list page is a top-level page, the top bar names it. A list under another page (Options under
+        // Settings) brings its own trail "Settings / Options".
         $breadcrumbParent = $resource->indexBreadcrumbParent();
     @endphp
 
@@ -22,6 +21,5 @@
 
     {{-- The resource's widgets render inside the table, between the page header and the toolbar
          (components/table/widgets), so the page reads title first. --}}
-    {{-- The resource page's table carries the "Edit resource" control in its toolbar (a resource may switch it off). --}}
-    <livewire:aura::table :model="$resource" :settings="array_merge(['resource_editor' => true, 'widgets' => true, 'page_bookmark' => ! $breadcrumbParent], $resource->indexTableSettings())" />
+    <livewire:aura::table :model="$resource" :settings="array_merge(['widgets' => true], $resource->indexTableSettings())" />
 </div>

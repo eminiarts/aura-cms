@@ -112,15 +112,18 @@ return [
     */
 
     'theme' => [
-        'color-palette' => 'aura',
-        'gray-color-palette' => 'slate',
-        'darkmode-type' => 'auto',
+        'color-palette' => 'aura-indigo',
+        'gray-color-palette' => 'neutral',
+        'darkmode-type' => 'auto',       // auto, light, or dark
+
+        // instrument, inter, system or mono. The first two ship with the package and are served
+        // from the published assets, so no choice makes a network request.
+        'font-family' => 'instrument',
 
         /*
-        | Inter (variable, SIL OFL) ships with the package and is served from
-        | the published assets, so the default makes no network request. To use
-        | another font, set family to your own stack and stylesheet to a local
-        | public path such as "fonts/brand.css" (or false for a system font).
+        | Your own font: set font-family above to null, family to your stack and
+        | stylesheet to a local public path such as "fonts/brand.css" (or false
+        | for a system font).
         */
         'font' => [
             'family' => [
@@ -144,6 +147,7 @@ return [
             'light' => [
                 'primary' => 'var(--primary-600)',
                 'background' => '255 255 255',
+                'canvas' => 'var(--gray-100)',
                 'panel' => '250 250 250',
                 'border' => '228 228 231',
                 'text' => '24 24 27',
@@ -157,6 +161,7 @@ return [
             'dark' => [
                 'primary' => 'var(--primary-600)',
                 'background' => '9 9 11',
+                'canvas' => 'var(--gray-950)',
                 'panel' => '24 24 27',
                 'border' => '63 63 70',
                 'text' => '244 244 245',
@@ -169,11 +174,13 @@ return [
             ],
         ],
 
-        'sidebar-size' => 'standard',
-        'sidebar-type' => 'dark',
+        'sidebar-size' => 'standard',    // standard, compact, or dense
+        'sidebar-type' => 'light',       // primary, light, or dark
         'sidebar-darkmode-type' => 'dark',
-        'interface-density' => 'comfortable',
-        'corner-radius' => 'rounded',
+        'interface-density' => 'comfortable', // comfortable or compact
+        'corner-radius' => 'square',     // rounded, subtle, or square
+        'border-style' => 'thin',        // none, thin, or medium. A config without this key keeps the look before it existed.
+        'button-color' => 'neutral',     // neutral (near-black) or primary
         'appearance-expert-mode' => false,
 
         'login-bg' => false,
@@ -250,10 +257,6 @@ return [
         'settings' => true,
         'profile' => true,
         'create_resource' => true,
-        'resource_editor' => config('app.env') == 'local' ? true : false,
-        'custom_tables_for_resources' => false, // default = false
-        // By default, resources are using the posts and meta table.
-        // If you want to use custom tables by default, you can set this to true.
 
         // Append the resolved `fields` accessor to every resource's array/JSON
         // serialization (toArray()/toJson()). This is the historical default

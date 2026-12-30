@@ -5,7 +5,7 @@
     <div class="flex gap-4 justify-between items-baseline pb-2 border-b border-gray-200 dark:border-white/10">
         <h2 class="aura-section-title">{{ __('Recent uploads') }}</h2>
         <a href="{{ route('aura.attachment.index') }}" wire:navigate
-            class="inline-flex shrink-0 gap-1 items-center text-sm font-medium whitespace-nowrap rounded-md transition-colors duration-150 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+            class="inline-flex shrink-0 gap-1 items-center text-sm font-medium whitespace-nowrap aura-radius-control transition-colors duration-150 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
             {{-- The attachments page: "Files" beside a media library plugin's own page, else the media library. --}}
             {{ Route::has('aura.media-library.index') ? __('All files') : __('Media library') }}
             <x-aura::icon.caret direction="right" class="size-4" />
@@ -19,8 +19,8 @@
         @foreach ($media as $file)
             {{-- The tile, then its filename on one line (truncated, the full name in the tooltip), so two PDFs read apart. --}}
             <a href="{{ $file->viewUrl() ?? route('aura.attachment.index') }}" wire:navigate title="{{ $file->name }}"
-                class="block overflow-hidden min-w-0 min-h-0 rounded-lg group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500" data-dashboard-media-tile>
-                <span class="block overflow-hidden relative rounded-lg" style="aspect-ratio: 3 / 2">
+                class="block overflow-hidden min-w-0 min-h-0 aura-radius-control group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500" data-dashboard-media-tile>
+                <span class="block overflow-hidden relative aura-radius-control" style="aspect-ratio: 3 / 2">
                     @if ($file->isImage())
                         <img src="{{ $file->path('thumbnail') }}" alt="" loading="lazy" class="object-cover w-full h-full" />
                     @else

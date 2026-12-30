@@ -2,6 +2,7 @@
 
 namespace Aura\Base\Livewire;
 
+use Aura\Base\ThemeTokens;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -20,7 +21,7 @@ class Navigation extends Component
     #[Computed]
     public function darkmodeType(): string
     {
-        return $this->settings['darkmode-type'] ?? config('aura.theme.darkmode-type');
+        return $this->settings()['darkmode-type'];
     }
 
     public function getIconClass($sidebarType)
@@ -56,26 +57,29 @@ class Navigation extends Component
         return view('aura::livewire.navigation');
     }
 
+    /**
+     * The resolved theme: package defaults, app config, then the saved settings.
+     *
+     * @return array<string, mixed>
+     */
     #[Computed]
-    public function settings()
+    public function settings(): array
     {
-        if (config('aura.teams')) {
-            return app('aura')::getOption('settings');
-        }
+        $settings = app('aura')::getOption('settings');
 
-        return app('aura')::getOption('settings');
+        return ThemeTokens::resolve(is_array($settings) ? $settings : []);
     }
 
     #[Computed]
     public function sidebarDarkmodeType(): string
     {
-        return $this->settings['sidebar-darkmode-type'] ?? config('aura.theme.sidebar-darkmode-type');
+        return $this->settings()['sidebar-darkmode-type'];
     }
 
     #[Computed]
     public function sidebarSize(): string
     {
-        $size = $this->settings['sidebar-size'] ?? config('aura.theme.sidebar-size');
+        $size = $this->settings()['sidebar-size'];
 
         return in_array($size, ['standard', 'compact', 'dense'], true) ? $size : 'standard';
     }
@@ -89,7 +93,7 @@ class Navigation extends Component
     #[Computed]
     public function sidebarType(): string
     {
-        return $this->settings['sidebar-type'] ?? config('aura.theme.sidebar-type');
+        return $this->settings()['sidebar-type'];
     }
 
     public function toggleGroup($group)

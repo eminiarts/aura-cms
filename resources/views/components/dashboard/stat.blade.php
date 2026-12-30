@@ -9,8 +9,8 @@
 
 @php
     $tag = $url ? 'a' : 'div';
-    $classes = 'flex relative flex-col p-4 min-w-0 bg-white rounded-panel ring-1 sm:p-5 dark:bg-gray-800 ring-aura-edge group'
-        .($url ? ' transition duration-150 hover:ring-gray-950/20 dark:hover:ring-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500' : '');
+    $classes = 'flex relative flex-col p-4 min-w-0 bg-white rounded-panel aura-outline sm:p-5 dark:bg-gray-900 group'
+        .($url ? ' transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500' : '');
     $valueColor = $tone === 'danger' ? 'text-red-700 dark:text-red-400' : 'text-gray-900 dark:text-white';
 @endphp
 

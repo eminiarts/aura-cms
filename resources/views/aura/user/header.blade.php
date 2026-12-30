@@ -5,9 +5,8 @@
     $rowCount = isset($rows) && method_exists($rows, 'total') ? $rows->total() : null;
     $createLabel = __('New :resource', ['resource' => Str::lower(__($this->model->singularName()))]);
     $buttonSize = $isRelationTable ? 'sm' : 'base';
-    $pageBookmark = ! $isRelationTable && ($this->settings['page_bookmark'] ?? false);
 @endphp
-<div class="flex gap-4 justify-between items-center {{ $isRelationTable ? 'mt-2 mb-3 min-h-8' : 'mt-1 min-h-9 sm:mb-8 sm:min-h-[3.375rem] sm:items-end'.($pageBookmark ? ' sm:mt-0' : ' sm:mt-8') }}" @if ($isRelationTable) data-relation-header @endif>
+<div class="flex gap-4 justify-between items-center {{ $isRelationTable ? 'mt-2 mb-3 min-h-8' : 'min-h-9 mb-4 sm:mb-6' }}" @if ($isRelationTable) data-relation-header @endif>
     <div class="min-w-0">
         @if ($isRelationTable)
             <h2 class="aura-section-title">
@@ -24,9 +23,6 @@
                         <span class="aura-page-count">{{ number_format($rowCount) }}</span>
                     @endif
                 </h1>
-                @if ($pageBookmark)
-                    <x-aura::page-bookmark />
-                @endif
             </div>
         @endif
 

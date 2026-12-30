@@ -251,10 +251,7 @@ columns and their data. Add <code>--force</code> only when that confirmation is
 already part of the controlled operation. Treat the migration as the source to
 review, not as a substitute for reviewing the schema change.
 
-The Resource Editor is a local-development tool. Its middleware blocks the
-feature outside a local environment. Do not use it as a production schema
-editor. See [Resource Editor](/docs/resource-editor) and
-[Custom tables](/docs/custom-tables).
+See [Custom tables](/docs/custom-tables).
 
 <a id="custom-fields"></a>
 ## Extend field classes without changing their contract

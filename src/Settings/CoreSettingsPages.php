@@ -13,9 +13,9 @@ final class CoreSettingsPages
         return [
             new SettingsPage(
                 slug: 'general',
-                title: 'General',
+                title: 'Appearance',
                 fields: Settings::generalFields(),
-                icon: 'cog',
+                icon: 'brush',
                 order: 0,
             ),
             new SettingsPage(

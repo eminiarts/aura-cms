@@ -25,7 +25,7 @@
         <div class="flex-1 min-w-0">
             <p class="aura-eyebrow">{{ $label ?? __($record->singularName()) }}</p>
             @if ($url)
-                <a href="{{ $url }}" wire:navigate class="block mt-0.5 text-sm font-semibold text-gray-900 truncate rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-white">{{ $record->title() }}</a>
+                <a href="{{ $url }}" wire:navigate class="block mt-0.5 text-sm font-semibold text-gray-900 truncate aura-radius-small focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-white">{{ $record->title() }}</a>
             @else
                 <p class="mt-0.5 text-sm font-semibold text-gray-900 truncate dark:text-white">{{ $record->title() }}</p>
             @endif

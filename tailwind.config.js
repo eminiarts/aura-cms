@@ -20,6 +20,14 @@ module.exports = {
         hoverOnlyWhenSupported: true,
     },
 
+    // Apps color their Select and Status options with these utilities, but load Aura's compiled CSS and cannot add
+    // to it. So every hue ships in the shades the docs and the style guide use.
+    safelist: [
+        { pattern: /^bg-(gray|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|primary)-(50|100|900)$/, variants: ['dark'] },
+        { pattern: /^bg-(gray|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|primary)-(400\/15|500\/10|900\/50)$/, variants: ['dark'] },
+        { pattern: /^text-(gray|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|primary)-(300|400|700|800)$/, variants: ['dark'] },
+    ],
+
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './vendor/laravel/jetstream/**/*.blade.php',

@@ -13,7 +13,7 @@
     };
 
     // One quiet row per action: 16px icon, label.
-    $rowClass = 'flex gap-2.5 items-center px-2 w-full h-8 text-sm text-left text-gray-700 rounded-md transition-colors duration-150 group hover:bg-gray-50 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/[0.04] dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500';
+    $rowClass = 'flex gap-2.5 items-center px-2 w-full h-8 text-sm text-left text-gray-700 aura-radius-control transition-colors duration-150 group hover:bg-gray-50 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/[0.04] dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500';
     $iconClass = 'size-4 shrink-0 text-gray-500 transition-colors duration-150 group-hover:text-gray-700 dark:text-gray-400 dark:group-hover:text-gray-200';
 
     // Each action shows only to users the target lets in (see Dashboard::workspaceLinks()).

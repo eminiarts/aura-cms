@@ -8,7 +8,7 @@
             <span class="{{ $compact ? 'block mt-1 text-xl tracking-tight tabular-nums' : 'text-sm' }} font-semibold text-gray-900 dark:text-white">{{ array_sum($this->values['current']) }}</span>
         </div>
 
-        <div class="{{ $compact ? 'flex-1 ml-auto min-w-0 max-w-md max-sm:hidden' : 'mt-4 -mx-5 -mb-5' }}">
+        <div class="{{ $compact ? 'flex-1 ml-auto min-w-0 max-w-md max-sm:hidden' : 'mt-4 aura-card-bleed' }}">
             <div class="w-full">
                 <div style="height: {{ $chartHeight }}px;" x-data="{
               values: {{ json_encode(array_values($this->values['current'])) }},
@@ -68,18 +68,18 @@
     {{-- Static placeholder, no pulse: label, total and a flat chart baseline. --}}
     <div class="flex gap-4 items-center" aria-hidden="true">
         <div class="shrink-0">
-            <div class="w-24 h-3 bg-gray-100 rounded dark:bg-gray-700/60"></div>
-            <div class="mt-2 w-10 h-6 bg-gray-100 rounded-md dark:bg-gray-700/60"></div>
+            <div class="w-24 h-3 bg-gray-100 aura-radius-small dark:bg-gray-700/60"></div>
+            <div class="mt-2 w-10 h-6 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>
         </div>
-        <div class="flex-1 ml-auto max-w-md h-10 bg-gray-50 rounded-md max-sm:hidden dark:bg-gray-700/30"></div>
+        <div class="flex-1 ml-auto max-w-md h-10 bg-gray-50 aura-radius-control max-sm:hidden dark:bg-gray-700/30"></div>
     </div>
     @else
     <div class="animate-pulse" aria-hidden="true">
         <div class="flex justify-between items-center">
-            <div class="w-1/3 h-4 bg-gray-100 rounded-md dark:bg-gray-700/60"></div>
-            <div class="w-10 h-4 bg-gray-100 rounded-md dark:bg-gray-700/60"></div>
+            <div class="w-1/3 h-4 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>
+            <div class="w-10 h-4 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>
         </div>
-        <div class="mt-6 -mx-5 -mb-5">
+        <div class="mt-6 aura-card-bleed">
             <svg viewBox="0 0 300 80" preserveAspectRatio="none" class="w-full h-16 text-gray-100 dark:text-gray-700/60">
                 <g fill="none" fill-rule="evenodd">
                     <rect x="0" y="0" width="10" height="80" fill="currentColor"/>

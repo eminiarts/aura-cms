@@ -22,7 +22,7 @@
     $isTranslatable = (bool) optional($field)['translatable'];
 @endphp
 
-<div id="resource-field-{{ $slug }}-wrapper" {{ $attributes->merge(['class' => $wrapperClass]) }}>
+<div id="resource-field-{{ $slug }}-wrapper" data-aura-field="{{ $field['slug'] }}" {{ $attributes->merge(['class' => $wrapperClass]) }}>
     <style>
         #resource-field-{{ $slug }}-wrapper {
             {{-- View pages list label/value rows, one per line; forms keep their column widths, and so does a
@@ -95,15 +95,19 @@
     </div>
     @endif
 
-    <div class="">
+    @php
+        $invalid = $model && isset($errors) && $errors->has($model);
+    @endphp
+    {{-- .aura-field-invalid turns the ring of every field inside red (resources/css/app.css). --}}
+    <div @class(['aura-field-invalid' => $invalid])>
         @if (isset($slot))
             {{ $slot }}
         @else
             <x-aura::input.text :attributes="$attributes"></x-aura::input.text>
         @endif
 
-        @if ($model && $errors->has($model))
-            <span class="mt-1 block text-sm text-red-600 dark:text-red-400 error">{{ $errors->first($model) }}</span>
+        @if ($invalid)
+            <span class="aura-field-error error">{{ $errors->first($model) }}</span>
         @endif
 
     </div>

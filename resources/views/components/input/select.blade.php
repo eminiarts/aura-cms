@@ -4,22 +4,30 @@
     'options' => [],
     'selected' => null,
     'placeholder' => null,
-    'size' => 'default',
+    'size' => 'base',
+    'error' => null,
 ])
+
+@php
+    // Same sizes as buttons and inputs; 'default' is the old name of base.
+    $size = $size === 'default' ? 'base' : $size;
+    $size = in_array($size, ['xs', 'sm', 'base', 'lg'], true) ? $size : 'base';
+    $compact = $size === 'xs';
+    $invalid = $error && isset($errors) && $errors->has($error);
+@endphp
 
 <div class="relative">
     <select
         name="{{ $name }}"
         id="{{ $id ?? $name }}"
+        @if ($invalid) aria-invalid="true" @endif
         {{ $attributes->class([
-            'block w-full appearance-none border-0 bg-white bg-none text-gray-900 shadow-xs',
-            'ring-1 ring-gray-950/10 transition duration-150 hover:ring-gray-950/20',
-            'focus:outline-none focus:ring-2 focus:ring-primary-500',
-            'dark:bg-gray-950/40 dark:text-gray-100 dark:ring-white/15 dark:hover:ring-white/25',
-            'disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 disabled:ring-gray-950/10',
-            'dark:disabled:bg-gray-800/50 dark:disabled:text-gray-500 dark:disabled:ring-white/5',
-            'aura-touch-control h-9 pl-3 pr-9 py-0 rounded-lg text-base sm:text-sm' => $size === 'default',
-            'pl-2 pr-7 py-1 rounded-md text-xs' => $size === 'xs',
+            // Colours, ring and states come from .aura-field (resources/css/app.css).
+            'aura-field aura-control-'.$size.' block w-full appearance-none bg-none',
+            'pl-3 pr-9 text-sm' => $size === 'sm',
+            'aura-touch-control pl-3 pr-9 text-base sm:text-sm' => $size === 'base',
+            'pl-4 pr-10 text-base' => $size === 'lg',
+            'pl-2 pr-7 text-xs' => $compact,
         ]) }}
     >
         @if ($placeholder)
@@ -43,7 +51,5 @@
         @endforeach
     </select>
 
-    <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center text-gray-500 dark:text-gray-400 {{ $size === 'xs' ? 'pr-1.5' : 'pr-3' }}" aria-hidden="true">
-        <x-aura::icon.caret direction="down" class="{{ $size === 'xs' ? 'size-3' : 'size-4' }}" />
-    </span>
+    <x-aura::input.indicator :compact="$compact" />
 </div>

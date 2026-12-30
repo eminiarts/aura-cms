@@ -1,18 +1,8 @@
 <div>
     @section('title', __('Plugins'))
 
-    {{-- Page header as on index pages: the trail "Settings / Plugins" from sm (a back link to Settings on
-         phones), title with the number of Aura plugins, the installed Aura CMS version under it. --}}
-    <x-aura::breadcrumbs>
-        <x-aura::breadcrumbs.li :href="route('aura.dashboard')" title="" icon="dashboard" />
-        @if (Route::has('aura.settings'))
-            <x-aura::breadcrumbs.li :href="route('aura.settings')" :title="__('Settings')" />
-        @endif
-        <x-aura::breadcrumbs.li :title="__('Plugins')" />
-    </x-aura::breadcrumbs>
-
-    {{-- The title sits in the 54px band every page title shares; the version line goes under it. --}}
-    <div class="flex items-center mt-1 min-h-9 sm:mt-8 sm:items-end sm:min-h-[3.375rem]">
+    {{-- The title with the number of Aura plugins, the installed Aura CMS version under it. --}}
+    <div class="flex items-center min-h-9">
         <h1 class="aura-page-title">
             {{ __('Plugins') }}
             @if ($pluginCount)
@@ -52,7 +42,7 @@
 
     @if ($otherPackages !== [])
         <details class="mt-8 group/other" data-other-packages>
-            <summary class="inline-flex gap-1.5 items-center -mx-1 px-1 rounded-md list-none cursor-pointer select-none [&::-webkit-details-marker]:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+            <summary class="inline-flex gap-1.5 items-center -mx-1 px-1 aura-radius-control list-none cursor-pointer select-none [&::-webkit-details-marker]:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                 <x-aura::icon.caret direction="right" class="text-gray-500 transition-transform duration-150 size-4 group-open/other:rotate-90 dark:text-gray-400" />
                 <span class="aura-section-title">{{ __('Other packages') }}</span>
                 <span class="text-sm font-normal tabular-nums text-gray-500 dark:text-gray-400">{{ number_format(count($otherPackages)) }}</span>

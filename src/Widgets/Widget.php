@@ -3,10 +3,14 @@
 namespace Aura\Base\Widgets;
 
 use Aura\Base\Resources\User;
+use BackedEnum;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Stringable;
+use UnitEnum;
 
 class Widget extends Component
 {
@@ -73,6 +77,16 @@ class Widget extends Component
         return $days === 1 ? __('vs previous day') : __('vs previous :count days', ['count' => $days]);
     }
 
+    /**
+     * Keep the widget config serializable, also when a widget is mounted directly.
+     */
+    public function dehydrate(): void
+    {
+        if (is_array($this->widget)) {
+            $this->widget = static::livewireSafe($this->widget);
+        }
+    }
+
     public function format($value)
     {
         $formatted = number_format($value, 2, '.', "'");
@@ -99,6 +113,41 @@ class Widget extends Component
         $modelType = $this->model ? $this->model->getType() : '';
 
         return md5($teamId.$modelType.$this->widget['slug'].$this->start.$this->end);
+    }
+
+    /**
+     * Reduce a widget config to values Livewire can dehydrate.
+     *
+     * Resources may put closures (e.g. a `query` callback) or other objects into
+     * getWidgets(); Livewire cannot snapshot those and the whole page would fail.
+     * Closures and unknown objects are dropped, enums and stringables become
+     * scalars, arrayables become arrays.
+     */
+    public static function livewireSafe(mixed $value): mixed
+    {
+        if ($value instanceof Arrayable) {
+            $value = $value->toArray();
+        }
+
+        if (is_array($value)) {
+            $safe = [];
+
+            foreach ($value as $key => $item) {
+                if (! is_object($item) || $item instanceof Arrayable || $item instanceof UnitEnum || $item instanceof Stringable) {
+                    $safe[$key] = static::livewireSafe($item);
+                }
+            }
+
+            return $safe;
+        }
+
+        return match (true) {
+            $value instanceof BackedEnum => $value->value,
+            $value instanceof UnitEnum => $value->name,
+            $value instanceof Stringable => (string) $value,
+            is_object($value) => null,
+            default => $value,
+        };
     }
 
     public function loadWidget()

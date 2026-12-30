@@ -35,7 +35,7 @@
         $singleFile = $fileCount === 1 ? $files->first() : null;
         $pickerRecord = $this->model ?? null;
         $isAvatar = ($field['slug'] ?? null) === 'avatar' && $pickerRecord instanceof \Aura\Base\Resource && $pickerRecord->avatarShape() === 'circle';
-        $tileShape = $isAvatar ? 'rounded-full' : 'rounded-lg';
+        $tileShape = $isAvatar ? 'rounded-full' : 'aura-radius-control';
         $isImageFile = fn ($file) => in_array($file->mime_type, ['image/jpeg', 'image/png', 'image/jpg'], true);
     @endphp
 
@@ -72,7 +72,7 @@
                             <div class="relative">
 
                                 <div
-                                    class="overflow-hidden w-full bg-gray-50 rounded-lg ring-1 ring-inset ring-gray-950/5 dark:bg-white/5 dark:ring-white/10 {{ ! $disabled ? 'cursor-move' : '' }} draggable-handle group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 focus-within:ring-offset-gray-100"
+                                    class="overflow-hidden w-full bg-gray-50 aura-radius-control ring-1 ring-inset ring-gray-950/5 dark:bg-white/5 dark:ring-white/10 {{ ! $disabled ? 'cursor-move' : '' }} draggable-handle group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 focus-within:ring-offset-gray-100"
                                 >
                                     @if($isImageFile($file))
                                         <img src="{{ $file->thumbnail('xs') }}" alt=""

@@ -24,8 +24,6 @@ test('features config has correct default values', function () {
         'settings' => true,
         'profile' => true,
         'create_resource' => true,
-        'resource_editor' => false,
-        'custom_tables_for_resources' => false,
     ]);
 });
 

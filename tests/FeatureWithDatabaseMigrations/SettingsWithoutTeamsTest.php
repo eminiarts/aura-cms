@@ -29,7 +29,7 @@ describe('settings component without teams', function () {
 
     it('renders the settings livewire component', function () {
         Livewire::test(Settings::class)
-            ->assertSee('Settings')
+            ->assertSee('Appearance')
             ->assertStatus(200);
     });
 });
@@ -48,14 +48,14 @@ describe('default settings without teams', function () {
     it('has correct default theme values', function () {
         Livewire::test(Settings::class)
             ->assertSet('form.fields.darkmode-type', 'auto')
-            ->assertSet('form.fields.sidebar-type', 'dark')
-            ->assertSet('form.fields.color-palette', 'aura')
-            ->assertSet('form.fields.gray-color-palette', 'slate');
+            ->assertSet('form.fields.sidebar-type', 'light')
+            ->assertSet('form.fields.color-palette', 'aura-indigo')
+            ->assertSet('form.fields.gray-color-palette', 'neutral');
     });
 
     it('displays primary sidebar option on page', function () {
         Livewire::test(Settings::class)
-            ->assertSee('primary');
+            ->assertSee('Primary');
     });
 
     it('stores settings without team_id when teams disabled', function () {

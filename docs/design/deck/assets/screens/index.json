@@ -1,0 +1,521 @@
+{
+  "base": "http://aura-demo-style-guide.test",
+  "capturedAt": "2026-11-23T14:11:05.029Z",
+  "theme": "package defaults",
+  "modes": {
+    "light": {
+      "via": "query",
+      "background": "rgb(255, 255, 255)"
+    },
+    "dark": {
+      "via": "query",
+      "background": "rgb(15, 23, 42)"
+    }
+  },
+  "sections": [
+    {
+      "id": "tokens",
+      "title": "Design tokens",
+      "width": 1184,
+      "height": 2417,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 392
+        },
+        {
+          "top": 408,
+          "bottom": 627
+        },
+        {
+          "top": 643,
+          "bottom": 1019
+        },
+        {
+          "top": 1035,
+          "bottom": 1411
+        },
+        {
+          "top": 1427,
+          "bottom": 1567
+        },
+        {
+          "top": 1591,
+          "bottom": 2075
+        },
+        {
+          "top": 2091,
+          "bottom": 2401
+        }
+      ]
+    },
+    {
+      "id": "colors",
+      "title": "Colors",
+      "width": 1184,
+      "height": 758,
+      "rows": [
+        {
+          "top": 17,
+          "bottom": 34
+        },
+        {
+          "top": 48,
+          "bottom": 118
+        },
+        {
+          "top": 151,
+          "bottom": 168
+        },
+        {
+          "top": 182,
+          "bottom": 252
+        },
+        {
+          "top": 284,
+          "bottom": 300
+        },
+        {
+          "top": 333,
+          "bottom": 350
+        },
+        {
+          "top": 364,
+          "bottom": 450
+        },
+        {
+          "top": 483,
+          "bottom": 500
+        },
+        {
+          "top": 514,
+          "bottom": 584
+        },
+        {
+          "top": 592,
+          "bottom": 608
+        },
+        {
+          "top": 641,
+          "bottom": 658
+        },
+        {
+          "top": 672,
+          "bottom": 742
+        }
+      ]
+    },
+    {
+      "id": "typography",
+      "title": "Typography",
+      "width": 1184,
+      "height": 859,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 536
+        },
+        {
+          "top": 552,
+          "bottom": 843
+        }
+      ]
+    },
+    {
+      "id": "icons",
+      "title": "Icons",
+      "width": 1184,
+      "height": 812,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 112
+        },
+        {
+          "top": 128,
+          "bottom": 208
+        },
+        {
+          "top": 216,
+          "bottom": 292
+        },
+        {
+          "top": 300,
+          "bottom": 380
+        },
+        {
+          "top": 388,
+          "bottom": 468
+        },
+        {
+          "top": 476,
+          "bottom": 556
+        },
+        {
+          "top": 564,
+          "bottom": 712
+        },
+        {
+          "top": 720,
+          "bottom": 796
+        }
+      ]
+    },
+    {
+      "id": "buttons",
+      "title": "Buttons",
+      "width": 1184,
+      "height": 898,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 522
+        },
+        {
+          "top": 538,
+          "bottom": 726
+        },
+        {
+          "top": 742,
+          "bottom": 882
+        }
+      ]
+    },
+    {
+      "id": "forms",
+      "title": "Form controls",
+      "width": 1184,
+      "height": 1443,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 598
+        },
+        {
+          "top": 614,
+          "bottom": 1070
+        },
+        {
+          "top": 1086,
+          "bottom": 1427
+        }
+      ]
+    },
+    {
+      "id": "fields",
+      "title": "Fields",
+      "width": 1184,
+      "height": 2160,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 456
+        },
+        {
+          "top": 480,
+          "bottom": 712
+        },
+        {
+          "top": 736,
+          "bottom": 888
+        },
+        {
+          "top": 904,
+          "bottom": 1008
+        },
+        {
+          "top": 1024,
+          "bottom": 1128
+        },
+        {
+          "top": 1144,
+          "bottom": 2144
+        }
+      ]
+    },
+    {
+      "id": "sizing",
+      "title": "Control sizing",
+      "width": 1184,
+      "height": 1416,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 169
+        },
+        {
+          "top": 185,
+          "bottom": 482
+        },
+        {
+          "top": 498,
+          "bottom": 787
+        },
+        {
+          "top": 803,
+          "bottom": 987
+        },
+        {
+          "top": 1003,
+          "bottom": 1164
+        },
+        {
+          "top": 1180,
+          "bottom": 1400
+        }
+      ]
+    },
+    {
+      "id": "badges",
+      "title": "Badges & pills",
+      "width": 1184,
+      "height": 528,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 120
+        },
+        {
+          "top": 136,
+          "bottom": 280
+        },
+        {
+          "top": 296,
+          "bottom": 396
+        },
+        {
+          "top": 412,
+          "bottom": 512
+        }
+      ]
+    },
+    {
+      "id": "cards",
+      "title": "Cards & panels",
+      "width": 1184,
+      "height": 488,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 120
+        },
+        {
+          "top": 136,
+          "bottom": 296
+        },
+        {
+          "top": 304,
+          "bottom": 320
+        },
+        {
+          "top": 336,
+          "bottom": 472
+        }
+      ]
+    },
+    {
+      "id": "charts",
+      "title": "Charts",
+      "width": 1184,
+      "height": 644,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 33
+        },
+        {
+          "top": 39,
+          "bottom": 175
+        },
+        {
+          "top": 191,
+          "bottom": 207
+        },
+        {
+          "top": 213,
+          "bottom": 588
+        },
+        {
+          "top": 596,
+          "bottom": 628
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "title": "Table",
+      "width": 1184,
+      "height": 1230,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 410
+        },
+        {
+          "top": 450,
+          "bottom": 466
+        },
+        {
+          "top": 478,
+          "bottom": 518
+        },
+        {
+          "top": 548,
+          "bottom": 563
+        },
+        {
+          "top": 578,
+          "bottom": 630
+        },
+        {
+          "top": 618,
+          "bottom": 658
+        },
+        {
+          "top": 670,
+          "bottom": 690
+        },
+        {
+          "top": 694,
+          "bottom": 714
+        },
+        {
+          "top": 734,
+          "bottom": 770
+        },
+        {
+          "top": 834,
+          "bottom": 1214
+        }
+      ]
+    },
+    {
+      "id": "tabs",
+      "title": "Tabs",
+      "width": 1184,
+      "height": 557,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 305
+        },
+        {
+          "top": 321,
+          "bottom": 493
+        },
+        {
+          "top": 509,
+          "bottom": 541
+        }
+      ]
+    },
+    {
+      "id": "navigation",
+      "title": "Sidebar",
+      "width": 1184,
+      "height": 322,
+      "rows": [
+        {
+          "top": 22,
+          "bottom": 37
+        },
+        {
+          "top": 52,
+          "bottom": 278
+        },
+        {
+          "top": 290,
+          "bottom": 306
+        }
+      ]
+    },
+    {
+      "id": "menus",
+      "title": "Dropdown menus",
+      "width": 1184,
+      "height": 276,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 260
+        }
+      ]
+    },
+    {
+      "id": "popovers",
+      "title": "Popovers & tooltips",
+      "width": 1184,
+      "height": 468,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 232
+        },
+        {
+          "top": 248,
+          "bottom": 452
+        }
+      ]
+    },
+    {
+      "id": "overlays",
+      "title": "Modals & slide-overs",
+      "width": 1184,
+      "height": 472,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 92
+        },
+        {
+          "top": 108,
+          "bottom": 428
+        },
+        {
+          "top": 440,
+          "bottom": 456
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications",
+      "width": 1184,
+      "height": 266,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 92
+        },
+        {
+          "top": 108,
+          "bottom": 250
+        }
+      ]
+    },
+    {
+      "id": "feedback",
+      "title": "Feedback & loading",
+      "width": 1184,
+      "height": 448,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 432
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "title": "Authentication",
+      "width": 1184,
+      "height": 572,
+      "rows": [
+        {
+          "top": 16,
+          "bottom": 556
+        }
+      ]
+    }
+  ]
+}

@@ -88,11 +88,7 @@ Use the following keys in the feature settings. Aura ignores additional keys.
 | `settings` | `true` | The Settings navigation item and component. The component returns 404 when disabled and requires a Super Admin. |
 | `profile` | `true` | The profile navigation item and component. The component rejects access when disabled. |
 | `create_resource` | `true` | The Create Resource navigation item and dashboard quick actions. The navigation item is restricted to Super Admins, and the modal rejects other users. |
-| `resource_editor` | `config('app.env') == 'local'` | The Resource Editor. The route and component require the `local` or `testing` environment, this flag and a Super Admin. Vendor resources cannot be edited. |
-| `custom_tables_for_resources` | `false` | The Resource Editor migration listener. See [Custom tables](#custom-tables). |
 | `legacy_fields_append` | `true` | Whether the `fields` accessor is appended during resource array and JSON serialization. Set it to `false` and call `$resource->append('fields')` only where serialized field values are needed. |
-
-The Resource Editor is enabled by default only in the local environment. Enabling its flag in another environment does not bypass the environment restriction shown above.
 
 ### Components
 
@@ -237,6 +233,9 @@ The theme settings accept these values:
 | `sidebar-type` and `sidebar-darkmode-type` | `primary`, `light`, `dark` |
 | `interface-density` | `comfortable`, `compact` |
 | `corner-radius` | `rounded`, `subtle`, `square` |
+| `border-style` | `none`, `thin`, `medium`. An app config without this key keeps the look it had before the key existed. |
+| `button-color` | `neutral` (near-black, white in dark mode) or `primary` |
+| `font-family` | `instrument`, `inter`, `system`, `mono`, or `null` to use `font` below |
 | `appearance-expert-mode` | `true`, `false` |
 
 The light and dark color maps define colors for primary actions, backgrounds, panels, borders, text, muted content, success, warnings, danger, white and black. Use the keys shown in the example above. Each value must be an RGB channel string such as `24 24 27` or a variable reference such as `var(--primary-600)`. Invalid values fall back to the package default. Aura exposes these colors through CSS variables named `--aura-color-*`.
@@ -397,8 +396,6 @@ The command updates the running process configuration and clears both the config
 
 ## Custom tables
 
-Per-resource storage and the Resource Editor migration listener are separate settings.
-
 Set these properties on a resource when it should use its own table:
 
 ```php
@@ -416,13 +413,7 @@ class Product extends Resource
 
 Using a custom table does not disable meta storage. By default, fields outside the resource's base fillable columns can still use the shared meta table. Set `public static bool $usesMeta = false;` when every input field should use a column on the custom table.
 
-`features.custom_tables_for_resources` only controls migration listeners used when the Resource Editor saves fields:
-
-- `false` disables the listener.
-- `true` or `'single'` keeps one `create_{table}_table` migration in sync.
-- `'multiple'` creates a new migration for each save.
-
-This feature flag does not give a resource its own table. `$customTable = true` does that. See [Custom tables](/docs/custom-tables).
+See [Custom tables](/docs/custom-tables).
 
 <a id="configuration-troubleshooting"></a>
 

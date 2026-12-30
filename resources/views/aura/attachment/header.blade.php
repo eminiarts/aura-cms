@@ -26,7 +26,7 @@
         $attachmentsTitle = Route::has('aura.media-library.index') ? __('Files') : __('Media library');
     @endphp
     {{-- A top-level page: no trail, the bookmark beside the title. --}}
-    <div class="flex gap-4 justify-between items-center mt-1 sm:mt-0 sm:mb-8 sm:min-h-[3.375rem] sm:items-end">
+    <div class="flex gap-4 justify-between items-center min-h-9 mb-4 sm:mb-6">
         <div class="flex gap-1 items-center min-w-0">
             <h1 class="aura-page-title">
                 {{ $attachmentsTitle }}
@@ -34,7 +34,6 @@
                     <span class="aura-page-count">{{ number_format($rows->total()) }}</span>
                 @endif
             </h1>
-            <x-aura::page-bookmark />
         </div>
 
         <x-aura::button.primary

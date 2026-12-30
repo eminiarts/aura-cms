@@ -50,7 +50,7 @@
                      callers keep the labelled button. --}}
                 @if ($iconTriggerOnPhones ?? false)
                     <x-aura::button.border size="icon" aria-label="{{ __('Actions') }}" aria-haspopup="menu"
-                        x-init="tippy($el, { content: @js(__('Actions')), arrow: false, theme: 'aura', placement: 'bottom', offset: [0, 8] })">
+                        x-init="tippy($el, { content: {{ \Illuminate\Support\Js::from(__('Actions')) }}, arrow: false, theme: 'aura', placement: 'bottom', offset: [0, 8] })">
                         <x-aura::icon.dots class="size-4" aria-hidden="true" />
                     </x-aura::button.border>
                 @else

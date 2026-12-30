@@ -1,14 +1,10 @@
 <?php
 
 use Aura\Base\ConditionalLogic;
-use Aura\Base\Facades\Aura;
-use Aura\Base\Livewire\ResourceEditor;
 use Aura\Base\Resource;
-use Livewire\Livewire;
 
 // Before each test, create a Superadmin and login
 beforeEach(function () {
-    config(['aura.features.resource_editor' => true]); // Set config value before database is seeded
     $this->actingAs($this->user = createSuperAdmin());
 });
 
@@ -169,28 +165,6 @@ test('Conditional Logic with Closures - returns false for superadmin', function 
     $check = ConditionalLogic::checkCondition($model, $field);
 
     expect($check)->toBeFalse();
-});
-
-test('Resource Builder not accessible if fields contain closure', function () {
-    $model = new ConditionalLogicWithClosuresModel;
-
-    Aura::fake();
-    Aura::setModel($model);
-
-    expect($model->fieldsHaveClosures($model->getFields()))->toBeTrue();
-
-    Livewire::test(ResourceEditor::class, ['slug' => 'Model'])->assertStatus(403);
-});
-
-test('Resource Builder  accessible if fields dont contain closure', function () {
-    $model = new ConditionalLogicWithoutClosuresModel;
-
-    Aura::fake();
-    Aura::setModel($model);
-
-    expect($model->fieldsHaveClosures($model->getFields()))->toBeFalse();
-
-    Livewire::test(ResourceEditor::class, ['slug' => 'Model'])->assertOk();
 });
 
 test('fieldsHaveClosures() without closures', function () {

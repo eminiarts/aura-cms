@@ -29,56 +29,107 @@ test('Team Settings Component can be rendered', function () {
     $component->assertStatus(200);
 });
 
-test('appearance sections have consistent spacing', function () {
+test('the appearance page gets the saved theme and the catalog for its browser preview', function () {
     Livewire::test(Settings::class)
-        ->assertSeeHtml('margin-bottom: var(--aura-layout-gap, 1rem);');
-});
-
-test('appearance choices preview on the full page and can be discarded', function () {
-    Livewire::test(Settings::class)
-        ->assertDontSee('Live appearance preview')
-        ->assertSeeHtml('data-preview-sidebar-size="standard"')
-        ->set('form.fields.color-palette', 'red')
-        ->set('form.fields.sidebar-size', 'dense')
-        ->set('form.fields.interface-density', 'compact')
-        ->set('form.fields.corner-radius', 'square')
-        ->assertSeeHtml('data-preview-sidebar-size="dense"')
-        ->assertSeeHtml('data-preview-interface-density="compact"')
-        ->assertSeeHtml('data-preview-corner-radius="square"')
-        ->assertSee('--primary-600: 220 38 38;')
-        ->assertSee('Unsaved changes')
-        ->call('discardAppearanceChanges')
-        ->assertSet('form.fields.color-palette', 'aura')
-        ->assertSet('form.fields.sidebar-size', 'standard')
-        ->assertSet('form.fields.interface-density', 'comfortable')
-        ->assertSet('form.fields.corner-radius', 'rounded')
-        ->assertDontSee('Unsaved changes');
-});
-
-test('sidebar darkmode choices stay available for every page color scheme', function () {
-    Livewire::test(Settings::class)
-        ->assertSee('Sidebar color (dark mode)')
-        ->set('form.fields.darkmode-type', 'dark')
-        ->assertSee('Sidebar color (dark mode)')
-        ->set('form.fields.sidebar-darkmode-type', 'primary')
-        ->assertSeeHtml('data-preview-sidebar-darkmode-type="primary"')
-        ->set('form.fields.darkmode-type', 'light')
-        ->assertSee('Sidebar color (dark mode)');
+        ->assertSee('Appearance')
+        ->assertSeeHtml('data-appearance')
+        ->assertSeeHtml('auraAppearance(')
+        ->assertSet('savedAppearance.corner-radius', 'square')
+        ->assertSet('savedAppearance.color-palette', 'aura-indigo')
+        ->assertDontSeeHtml('name="corner-radius"');
 });
 
 test('saved appearance choices persist', function () {
     Livewire::test(Settings::class)
         ->set('form.fields.sidebar-size', 'dense')
         ->set('form.fields.interface-density', 'compact')
-        ->set('form.fields.corner-radius', 'square')
+        ->set('form.fields.corner-radius', 'subtle')
+        ->set('form.fields.border-style', 'none')
+        ->set('form.fields.button-color', 'primary')
+        ->set('form.fields.font-family', 'inter')
+        ->call('save')
+        ->assertHasNoErrors()
+        ->assertDispatched('appearance-saved');
+
+    expect(Option::firstOrFail()->value)->toMatchArray([
+        'sidebar-size' => 'dense',
+        'interface-density' => 'compact',
+        'corner-radius' => 'subtle',
+        'border-style' => 'none',
+        'button-color' => 'primary',
+        'font-family' => 'inter',
+    ]);
+});
+
+test('a rejected save keeps the saved appearance to compare with', function (string $field, mixed $value) {
+    Livewire::test(Settings::class)
+        ->set('form.fields.appearance-expert-mode', true)
+        ->set("form.fields.{$field}", $value)
+        ->call('save')
+        ->assertHasErrors("form.fields.{$field}")
+        ->assertNotDispatched('appearance-saved')
+        ->assertSet('savedAppearance.corner-radius', 'square')
+        ->assertSet('savedAppearance.expert-panel-radius', 0);
+
+    expect(Option::firstOrFail()->value)->not->toHaveKey('expert-panel-radius');
+})->with([
+    'unknown palette' => ['color-palette', 'no-such-palette'],
+    'unknown radius' => ['corner-radius', '9px; color: red'],
+    'pixel value out of range' => ['expert-panel-radius', 97],
+    'malformed color' => ['expert-light-sidebar-background', 'not-a-color'],
+]);
+
+test('an app that saved its settings before border-style existed keeps its look', function () {
+    $old = ['darkmode-type' => 'auto', 'sidebar-type' => 'dark', 'color-palette' => 'aura', 'gray-color-palette' => 'slate', 'sidebar-size' => 'standard', 'sidebar-darkmode-type' => 'dark'];
+
+    Option::create(['name' => config('aura.teams') ? 'team.'.$this->user->current_team_id.'.settings' : 'settings', 'value' => $old]);
+
+    Livewire::test(Settings::class)
+        ->assertSet('savedAppearance.color-palette', 'aura')
+        ->assertSet('savedAppearance.corner-radius', 'rounded')
+        ->assertSet('savedAppearance.border-style', 'thin')
+        ->assertSet('savedAppearance.button-color', 'primary')
+        ->assertSet('savedAppearance.font-family', '')
         ->call('save')
         ->assertHasNoErrors();
 
-    $settings = Option::firstOrFail()->value;
+    expect(Option::firstOrFail()->value)->toMatchArray([...$old, 'corner-radius' => 'rounded', 'button-color' => 'primary']);
+});
 
-    expect($settings['sidebar-size'])->toBe('dense')
-        ->and($settings['interface-density'])->toBe('compact')
-        ->and($settings['corner-radius'])->toBe('square');
+test('reset goes back to the look of the app config and keeps other settings', function () {
+    Livewire::test(Settings::class)
+        ->set('form.fields.color-palette', 'red')
+        ->set('form.fields.appearance-expert-mode', true)
+        ->set('form.fields.expert-panel-radius', 21)
+        ->call('save');
+
+    $option = Option::firstOrFail();
+    $option->update(['value' => [...$option->value, 'plugin-key' => 'kept']]);
+
+    Livewire::test(Settings::class)->call('resetAppearance')->assertDispatched('appearance-saved');
+
+    expect(Option::firstOrFail()->value)->toMatchArray([
+        'color-palette' => 'aura-indigo',
+        'corner-radius' => 'square',
+        'appearance-expert-mode' => false,
+        'expert-panel-radius' => null,
+        'plugin-key' => 'kept',
+    ]);
+});
+
+test('expert values that were never saved match the chosen presets', function () {
+    config(['aura.theme.color-palette' => 'red', 'aura.theme.interface-density' => 'compact', 'aura.theme.corner-radius' => 'subtle', 'aura.theme.sidebar-size' => 'dense']);
+
+    Livewire::test(Settings::class)
+        ->assertSet('form.fields.expert-light-sidebar-background', '#dc2626')
+        ->assertSet('form.fields.expert-light-sidebar-hover', '#ef4444')
+        ->assertSet('form.fields.expert-panel-padding', 16)
+        ->assertSet('form.fields.expert-section-gap', 12)
+        ->assertSet('form.fields.expert-panel-radius', 6)
+        ->assertSet('form.fields.expert-control-radius', 4)
+        ->assertSet('form.fields.expert-control-height', 36)
+        ->assertSet('form.fields.expert-sidebar-item-height', 28)
+        ->assertSet('form.fields.expert-sidebar-icon-size', 16);
 });
 
 test('unsaved custom palette shades start from the configured theme', function () {
@@ -87,9 +138,7 @@ test('unsaved custom palette shades start from the configured theme', function (
         'aura.theme.gray-900' => '#07080c',
     ]);
 
-    Livewire::test(Settings::class)
-        ->assertSet('form.fields.gray-900', '#07080c')
-        ->assertSee('--gray-900: 7 8 12;');
+    Livewire::test(Settings::class)->assertSet('form.fields.gray-900', '#07080c');
 });
 
 test('Default Team Settings are created', function () {
@@ -106,12 +155,11 @@ test('Default Team Settings are created', function () {
 
     // Default Team Settings
     Livewire::test(Settings::class)
-        ->assertSee('Settings')
-        ->assertSee('primary')
+        ->assertSee('Appearance')
         ->assertSet('form.fields.darkmode-type', 'auto')
-        ->assertSet('form.fields.sidebar-type', 'dark')
-        ->assertSet('form.fields.color-palette', 'aura')
-        ->assertSet('form.fields.gray-color-palette', 'slate');
+        ->assertSet('form.fields.sidebar-type', 'light')
+        ->assertSet('form.fields.color-palette', 'aura-indigo')
+        ->assertSet('form.fields.gray-color-palette', 'neutral');
 
     // assert DB has 1 record in options table
     $this->assertDatabaseCount('options', 1);
@@ -127,139 +175,7 @@ test('Default Team Settings are created', function () {
     $this->assertIsArray($option->value);
 
     // assertJSON option value matches expected JSON structure
-    $this->assertJsonStringEqualsJsonString(json_encode($option->value), '{"darkmode-type":"auto","sidebar-type":"dark","color-palette":"aura","gray-color-palette":"slate","sidebar-size":"standard","sidebar-darkmode-type":"dark","interface-density":"comfortable","corner-radius":"rounded","appearance-expert-mode":false}');
-});
-
-test('custom palettes and expert appearance changes can be discarded or persisted', function () {
-    $component = Livewire::test(Settings::class)
-        ->set('form.fields.color-palette', 'custom')
-        ->set('form.fields.primary-50', '#fefefe')
-        ->set('form.fields.gray-color-palette', 'custom')
-        ->set('form.fields.gray-50', '#ededed')
-        ->assertSee('Unsaved changes')
-        ->call('discardAppearanceChanges')
-        ->assertSet('form.fields.color-palette', 'aura')
-        ->assertSet('form.fields.primary-50', '')
-        ->assertSet('form.fields.gray-color-palette', 'slate')
-        ->assertSet('form.fields.gray-50', '')
-        ->assertDontSee('Unsaved changes')
-        ->set('form.fields.appearance-expert-mode', true)
-        ->set('form.fields.expert-panel-radius', 0)
-        ->set('form.fields.expert-section-gap', 7)
-        ->set('form.fields.expert-light-sidebar-hover', '#fefdfc')
-        ->set('form.fields.expert-dark-sidebar-icon-hover', '#abcdef')
-        ->assertSee('Unsaved changes')
-        ->assertSee('--aura-panel-radius: 0px;')
-        ->assertSee('--aura-section-gap: 7px;')
-        ->assertSee('--sidebar-bg-hover: 254 253 252;')
-        ->assertSee('--sidebar-icon-hover: 171 205 239;')
-        ->call('save')
-        ->assertHasNoErrors()
-        ->assertDontSee('Unsaved changes');
-
-    $settings = Option::firstOrFail()->value;
-
-    expect($settings['appearance-expert-mode'])->toBeTrue()
-        ->and($settings['expert-panel-radius'])->toBe(0)
-        ->and($settings['expert-section-gap'])->toBe(7)
-        ->and($settings['expert-light-sidebar-hover'])->toBe('#fefdfc')
-        ->and($settings['expert-dark-sidebar-icon-hover'])->toBe('#abcdef');
-
-    Livewire::test(Settings::class)
-        ->assertSet('form.fields.appearance-expert-mode', true)
-        ->assertSet('form.fields.expert-panel-radius', 0)
-        ->assertSet('form.fields.expert-section-gap', 7)
-        ->assertSet('form.fields.expert-light-sidebar-hover', '#fefdfc')
-        ->assertSet('form.fields.expert-dark-sidebar-icon-hover', '#abcdef')
-        ->set('form.fields.expert-section-gap', 13)
-        ->call('discardAppearanceChanges')
-        ->assertSet('form.fields.expert-section-gap', 7)
-        ->assertDontSee('Unsaved changes');
-});
-
-test('expert appearance validates colors and restores defaults', function () {
-    Livewire::test(Settings::class)
-        ->set('form.fields.appearance-expert-mode', true)
-        ->set('form.fields.expert-light-sidebar-background', 'not-a-color')
-        ->call('save')
-        ->assertHasErrors(['form.fields.expert-light-sidebar-background' => 'regex'])
-        ->set('form.fields.expert-light-sidebar-background', '#112233')
-        ->set('form.fields.expert-panel-radius', 0)
-        ->call('restoreExpertDefaults')
-        ->assertSet('form.fields.expert-light-sidebar-background', '#1643d7')
-        ->assertSet('form.fields.expert-panel-radius', 8);
-});
-
-test('expert appearance inherits the selected presets when it is enabled', function () {
-    Livewire::test(Settings::class)
-        ->set('form.fields.color-palette', 'red')
-        ->set('form.fields.interface-density', 'compact')
-        ->set('form.fields.corner-radius', 'square')
-        ->set('form.fields.sidebar-size', 'dense')
-        ->set('form.fields.appearance-expert-mode', true)
-        ->assertSet('form.fields.expert-light-sidebar-background', '#dc2626')
-        ->assertSet('form.fields.expert-light-sidebar-hover', '#ef4444')
-        ->assertSet('form.fields.expert-light-sidebar-dropdown', '#b91c1c')
-        ->assertSet('form.fields.expert-panel-padding', 16)
-        ->assertSet('form.fields.expert-section-gap', 12)
-        ->assertSet('form.fields.expert-panel-radius', 0)
-        ->assertSet('form.fields.expert-control-radius', 0)
-        ->assertSet('form.fields.expert-sidebar-item-height', 28)
-        ->assertSet('form.fields.expert-sidebar-icon-size', 16);
-});
-
-test('changing a preset in expert mode only refreshes its related expert controls', function () {
-    Livewire::test(Settings::class)
-        ->set('form.fields.appearance-expert-mode', true)
-        ->set('form.fields.expert-panel-radius', 3)
-        ->set('form.fields.color-palette', 'emerald')
-        ->assertSet('form.fields.expert-light-sidebar-background', '#059669')
-        ->assertSet('form.fields.expert-dark-sidebar-background', '#059669')
-        ->assertSet('form.fields.expert-panel-radius', 3);
-});
-
-test('custom primary colors are promoted into expert mode', function () {
-    Livewire::test(Settings::class)
-        ->set('form.fields.color-palette', 'custom')
-        ->set('form.fields.primary-200', '#fecaca')
-        ->set('form.fields.primary-300', '#fca5a5')
-        ->set('form.fields.primary-400', '#f87171')
-        ->set('form.fields.primary-500', '#ef4444')
-        ->set('form.fields.primary-600', '#dc2626')
-        ->set('form.fields.primary-700', '#b91c1c')
-        ->set('form.fields.appearance-expert-mode', true)
-        ->assertSet('form.fields.expert-light-sidebar-background', '#dc2626')
-        ->assertSet('form.fields.expert-light-sidebar-icon-hover', '#fecaca');
-});
-
-test('turning expert mode off and on keeps saved expert values', function () {
-    Livewire::test(Settings::class)
-        ->set('form.fields.appearance-expert-mode', true)
-        ->set('form.fields.expert-panel-radius', 3)
-        ->call('save')
-        ->set('form.fields.appearance-expert-mode', false)
-        ->call('save')
-        ->set('form.fields.appearance-expert-mode', true)
-        ->assertSet('form.fields.expert-panel-radius', 3);
-});
-
-test('expert values that were never saved start from the active presets', function () {
-    config([
-        'aura.theme.color-palette' => 'red',
-        'aura.theme.appearance-expert-mode' => true,
-    ]);
-
-    Livewire::test(Settings::class)
-        ->assertSet('form.fields.expert-light-sidebar-background', '#dc2626');
-});
-
-test('a palette change keeps custom sidebar dimensions', function () {
-    Livewire::test(Settings::class)
-        ->set('form.fields.appearance-expert-mode', true)
-        ->set('form.fields.expert-sidebar-item-height', 45)
-        ->set('form.fields.color-palette', 'red')
-        ->assertSet('form.fields.expert-sidebar-item-height', 45)
-        ->assertSet('form.fields.expert-light-sidebar-background', '#dc2626');
+    $this->assertJsonStringEqualsJsonString(json_encode($option->value), '{"darkmode-type":"auto","sidebar-type":"light","color-palette":"aura-indigo","gray-color-palette":"neutral","sidebar-size":"standard","sidebar-darkmode-type":"dark","interface-density":"comfortable","corner-radius":"square","border-style":"thin","button-color":"neutral","font-family":"instrument","appearance-expert-mode":false}');
 });
 
 test('hidden expert fields do not block saving', function () {

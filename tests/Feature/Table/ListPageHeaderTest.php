@@ -6,6 +6,7 @@ use Aura\Base\Livewire\Table\Table;
 use Aura\Base\Resources\Role;
 use Aura\Base\Resources\TeamInvitation;
 use Aura\Base\Tests\Resources\Post;
+use Illuminate\Support\Str;
 
 use function Pest\Livewire\livewire;
 
@@ -13,26 +14,29 @@ beforeEach(function () {
     $this->actingAs($this->user = createSuperAdmin());
 });
 
-test('a top-level list page has no breadcrumb trail and the bookmark beside its title', function () {
-    $this->get(route('aura.role.index'))
-        ->assertOk()
-        ->assertDontSee('aria-label="Breadcrumb"', false)
-        ->assertSee('data-page-bookmark', false);
+test('the top bar names the workspace and the page and carries the bookmark', function () {
+    $html = $this->get(route('aura.role.index'))->assertOk()->getContent();
+    $topbar = Str::between($html, 'data-aura-topbar', '</header>');
+
+    expect($topbar)->toContain('aria-label="Breadcrumb"')
+        ->toContain('Roles')
+        ->toContain(config('aura.teams') ? e($this->user->currentTeam->name) : 'Aura CMS')
+        ->and(substr_count($html, 'data-page-bookmark'))->toBe(1);
 });
 
-test('a list under another page keeps its trail', function () {
-    $this->get(route('aura.option.index'))
-        ->assertOk()
-        ->assertSee('aria-label="Breadcrumb"', false)
-        ->assertSee(route('aura.settings'), false)
-        ->assertDontSee('data-page-bookmark', false);
+test('a page\'s own trail replaces the default one in the top bar', function () {
+    $html = $this->get(route('aura.user.edit', $this->user))->assertOk()->getContent();
+
+    expect(substr_count($html, 'aria-label="Breadcrumb"'))->toBe(1)
+        ->and(Str::between($html, 'data-aura-topbar', '</header>'))->toContain(route('aura.user.index'))
+        ->toContain(e($this->user->name));
 });
 
 test('an empty list page holds its one create button in a centred block, without toolbar', function () {
     Aura::fake();
     Aura::setModel(new Post);
 
-    $html = livewire(Table::class, ['model' => new Post, 'settings' => ['page_bookmark' => true]])->html();
+    $html = livewire(Table::class, ['model' => new Post, 'settings' => []])->html();
 
     expect($html)->toContain('data-table-empty-page')
         ->and($html)->not->toContain('id="table-search"')

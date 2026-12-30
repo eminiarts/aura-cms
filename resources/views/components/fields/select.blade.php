@@ -67,7 +67,7 @@
       x-on:keydown.arrow-down.prevent="show()"
       x-on:keydown.arrow-up.prevent="show()"
       aria-haspopup="listbox" :aria-expanded="open"
-      class="aura-touch-control flex relative items-center pr-9 pl-2 w-full h-9 text-left bg-white rounded-lg ring-1 shadow-xs transition duration-150 cursor-default sm:text-sm ring-gray-950/10 hover:ring-gray-950/20 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-gray-50 dark:bg-gray-950/40 dark:ring-white/15 dark:hover:ring-white/25 dark:disabled:bg-gray-800/50">
+      class="aura-field aura-touch-control flex relative items-center pr-9 pl-2 w-full h-9 text-left cursor-default sm:text-sm">
       <span x-show="is('')" class="pl-1 text-base text-gray-400 truncate sm:text-sm dark:text-gray-500">{{ $placeholder }}</span>
       @foreach ($choices as $choice)
         @if ($choice['html'] !== '')
@@ -88,11 +88,11 @@
       x-on:keydown.space.prevent="choose(keys[active])"
       x-on:keydown.tab="hide(false)"
       x-transition:leave="transition ease-in duration-75" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-      class="overflow-auto absolute z-20 p-1 mt-1 w-full max-h-60 bg-white rounded-lg ring-1 shadow-lg focus:outline-none ring-gray-950/10 dark:bg-gray-800 dark:ring-white/10">
+      class="overflow-auto absolute z-20 p-1 mt-1 w-full max-h-60 bg-white aura-radius-control ring-1 shadow-lg focus:outline-none ring-gray-950/10 dark:bg-gray-800 dark:ring-white/10">
       @unless ($required)
         <li role="option" :aria-selected="is('')" x-on:click="choose('')" x-on:mousemove="active = 0"
           :class="active === 0 && 'bg-gray-950/[0.04] dark:bg-white/5'"
-          class="flex justify-between items-center px-2 h-8 text-sm text-gray-400 rounded-md cursor-default select-none dark:text-gray-500">
+          class="flex justify-between items-center px-2 h-8 text-sm text-gray-400 aura-radius-control cursor-default select-none dark:text-gray-500">
           {{ $placeholder }}
         </li>
       @endunless
@@ -100,7 +100,7 @@
         @php($position = $index + ($required ? 0 : 1))
         <li role="option" :aria-selected="is(@js($choice['key']))" x-on:click="choose(@js($choice['key']))" x-on:mousemove="active = {{ $position }}"
           :class="active === {{ $position }} && 'bg-gray-950/[0.04] dark:bg-white/5'"
-          class="flex justify-between items-center px-2 h-8 rounded-md cursor-default select-none">
+          class="flex justify-between items-center px-2 h-8 aura-radius-control cursor-default select-none">
           @if ($choice['html'] !== '')
             <span class="flex items-center min-w-0 text-sm">{!! $choice['html'] !!}</span>
           @else
@@ -116,7 +116,7 @@
   @else
   <div class="relative">
     @if ($swatches)
-      <span class="absolute left-3 top-1/2 z-[1] -translate-y-1/2 rounded size-4 pointer-events-none {{ $swatch ? 'ring-1 ring-inset ring-gray-950/10 dark:ring-white/15' : 'border border-dashed border-gray-300 dark:border-gray-600' }}" @if ($swatch) style="background-color: {{ $swatch }}" @endif aria-hidden="true"></span>
+      <span class="absolute left-3 top-1/2 z-[1] -translate-y-1/2 aura-radius-small size-4 pointer-events-none {{ $swatch ? 'ring-1 ring-inset ring-gray-950/10 dark:ring-white/15' : 'border border-dashed border-gray-300 dark:border-gray-600' }}" @if ($swatch) style="background-color: {{ $swatch }}" @endif aria-hidden="true"></span>
     @endif
     <select
       @if($disabled)
@@ -128,7 +128,7 @@
       wire:model="form.fields.{{ optional($field)['slug'] }}"
       @endif
       id="aura_field_{{ optional($field)['slug'] }}"
-    error="form.fields.{{ optional($field)['slug'] }}" name="post_fields_{{ optional($field)['slug'] }}" id="post_fields_{{ optional($field)['slug'] }}" class="block py-0 pr-9 {{ $swatches ? 'pl-9' : 'pl-3' }} w-full h-9 text-base text-gray-900 bg-white bg-none rounded-lg border-0 ring-1 shadow-xs transition duration-150 appearance-none sm:text-sm ring-gray-950/10 hover:ring-gray-950/20 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 dark:bg-gray-950/40 dark:text-gray-100 dark:ring-white/15 dark:hover:ring-white/25 dark:disabled:bg-gray-800/50 [&:has(option[value='']:checked)]:text-gray-400 dark:[&:has(option[value='']:checked)]:text-gray-400 [&_option]:text-gray-900 dark:[&_option]:text-gray-100">
+    error="form.fields.{{ optional($field)['slug'] }}" name="post_fields_{{ optional($field)['slug'] }}" id="post_fields_{{ optional($field)['slug'] }}" class="block py-0 pr-9 {{ $swatches ? 'pl-9' : 'pl-3' }} w-full h-9 text-base text-gray-900 bg-white bg-none aura-radius-control border-0 ring-1 shadow-xs transition duration-150 appearance-none sm:text-sm ring-gray-950/10 hover:ring-gray-950/20 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500 dark:bg-gray-950/40 dark:text-gray-100 dark:ring-white/15 dark:hover:ring-white/25 dark:disabled:bg-gray-800/50 [&:has(option[value='']:checked)]:text-gray-400 dark:[&:has(option[value='']:checked)]:text-gray-400 [&_option]:text-gray-900 dark:[&_option]:text-gray-100">
 
     <option  value="">{{ $placeholder }}</option>
 

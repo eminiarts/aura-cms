@@ -80,9 +80,7 @@ class CreateResource extends Component
 
         $this->dispatch('closeModal');
 
-        // redirect to route
-        return redirect()->route('aura.resource.editor', ['slug' => $slug]);
-
-        // Route::get('/resources/{slug}/editor', ResourceEditor::class)->name('resource.editor');
+        // The route of the new resource exists from the next request on.
+        return redirect()->to(route('aura.dashboard').'/'.$slug);
     }
 }

@@ -57,7 +57,7 @@ The class namespace and path come from `config/aura-settings.php`:
 
 Aura discovers and registers fields under the configured path when its service provider boots. Discovery uses both the path and namespace settings. The current generator still writes the default namespace into the class, so update the generated file manually if you change the namespace setting.
 
-For a field outside that path, register the class in your service provider to make it available in the Resource Editor's Type list:
+For a field outside that path, register the class in your service provider:
 
 ```php
 use App\Aura\Fields\Rating;
@@ -105,7 +105,7 @@ class Product extends Resource
 
 ## Define field settings
 
-Your field can expose its own settings in the Resource Editor through `getFields()`. Merge the result of `parent::getFields()` with your additions to keep the standard settings available.
+Your field describes its own settings through `getFields()`. Merge the result of `parent::getFields()` with your additions to keep the standard settings available.
 
 The field's base method has no declared PHP return type. The field hooks in this guide follow those untyped signatures. On a resource, however, the static `getFields()` method must declare an array return type.
 
@@ -154,7 +154,7 @@ The base field class defines the following properties. Several are untyped for c
 | `$edit` | `null` | View name used for create and edit forms. |
 | `$view` | `null` | View name used on the resource view page. `view()` falls back to `$edit`. |
 | `$index` | `null` | Blade component name used for table display after `display_view` is checked. |
-| `$optionGroup` | `'Fields'` | Group label in the Resource Editor's Type picker. |
+| `$optionGroup` | `'Fields'` | Group of the field type, for tools that list the available types. |
 | `$tableColumnType` | `'string'` | Laravel schema-builder method used for a field column in a generated custom-table migration. |
 | `$tableNullable` | `true` | Whether the generated custom-table column is nullable. |
 | `$type` | `'input'` | Behaviour category used by field pipelines. |
@@ -360,12 +360,11 @@ class Rating extends Field
 }
 ```
 
-The current plugin generator names the edit view property `$component`. Rename it to `$edit`, as shown above, so Aura can find the view when rendering forms. Register the field with `Aura::registerFields([Rating::class])` if it should appear in the Resource Editor's Type list.
+The current plugin generator names the edit view property `$component`. Rename it to `$edit`, as shown above, so Aura can find the view when rendering forms.
 
 ## Related documentation
 
 - [Fields](/docs/fields) lists the built-in field classes and their configuration.
 - [Meta fields](/docs/meta-fields) explains shared meta-table storage.
 - [Custom tables](/docs/custom-tables) explains column-backed resource storage.
-- [Resource Editor](/docs/resource-editor) explains field configuration in the browser.
 - [Plugins](/docs/plugins) covers the complete plugin workflow.

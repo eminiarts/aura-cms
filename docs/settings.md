@@ -37,7 +37,7 @@ Set the feature flag to `false` to remove the page:
 ],
 ~~~
 
-The General page requires a super admin role in the current team. Registered plugin pages may declare their own `viewAbility` and `updateAbility` gates:
+The Appearance page requires a super admin role in the current team. Registered plugin pages may declare their own `viewAbility` and `updateAbility` gates:
 
 - A page without declared abilities is available only to super admins.
 - When a page declares an ability, that gate alone decides. Super admins are not let in automatically, so define the gate so that it allows them, for example by checking a role permission that super admins hold.
@@ -53,7 +53,7 @@ The separate option resource follows the normal resource policy. Super admins an
 
 Every registered settings page has its own sidebar entry and URL:
 
-1. **Settings** (`/admin/settings`, route `aura.settings`) contains the theme and appearance fields below.
+1. **Appearance** (`/admin/settings`, route `aura.settings`) sets colors, type, shape, sidebar and logos.
 2. **AI** (`/admin/settings/ai`) shows configured Laravel AI SDK providers and connection tests to Global Admins. It contains no editable credentials.
 3. Installed plugins add their own pages with `Aura::registerSettingsPages()`. A page with the slug `seo` is served at `/admin/settings/seo`. Link to it with `route('aura.settings.page', 'seo')`.
 
@@ -61,24 +61,12 @@ Editable pages save into the same settings record. Saving one page leaves the va
 
 See [Plugins](/docs/plugins#register-a-settings-page) for the plugin registration interface.
 
-| Field | Slug | Type | Values or behavior |
-| --- | --- | --- | --- |
-| Logo | `logo` | `Image` | Selects an attachment for the admin navigation |
-| Logo Darkmode | `logo-darkmode` | `Image` | Selects the dark-mode navigation logo |
-| Size | `sidebar-size` | `Radio` | `standard`, `compact`, `dense` |
-| Sidebar | `sidebar-type` | `Radio` | `primary`, `light`, `dark` |
-| Darkmode | `darkmode-type` | `Radio` | `auto`, `light`, `dark` |
-| Sidebar Darkmode | `sidebar-darkmode-type` | `Radio` | `primary`, `light`, `dark`, applied whenever the admin renders dark |
-| Interface Density | `interface-density` | `Radio` | `comfortable`, `compact` |
-| Corner Radius | `corner-radius` | `Radio` | `rounded`, `subtle`, `square` |
-| Expert mode | `appearance-expert-mode` | `Boolean` | Shows the expert spacing, radius and sidebar values (see [Themes](/docs/themes#advanced-appearance)) |
-| Primary Color Palette | `color-palette` | `Select` | Preset palette or `custom` |
-| Gray Color Palette | `gray-color-palette` | `Select` | Preset palette or `custom` |
+The Appearance page and its settings are described in [Themes](/docs/themes#the-appearance-page).
 
 The primary palette options are:
 
 ~~~text
-aura, red, orange, amber, yellow, lime, forest-green, green, emerald,
+aura-indigo, aura, red, orange, amber, yellow, lime, forest-green, green, emerald,
 mountain-meadow, teal, ocean-breeze, cyan, sky, blue, indigo, violet,
 purple, fuchsia, pink, rose, sandal, desert-sand, salmon, autumn-rust,
 slate, dark-slate, blackout, obsidian, amethyst, opal, gray, zinc,

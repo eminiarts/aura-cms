@@ -48,12 +48,12 @@
             <main class="flex relative flex-col justify-center items-center px-6 py-12 min-h-screen">
                 <div class="w-full sm:max-w-md">
                     <div class="flex justify-center">
-                        <a href="/" class="block w-32 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+                        <a href="/" class="block w-32 aura-radius-control focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                             <x-dynamic-component :component="config('aura.views.logo')" />
                         </a>
                     </div>
 
-                    <div class="aura-auth mt-8 w-full px-6 py-8 sm:px-10 sm:py-10 rounded-2xl ring-1 backdrop-blur-xl bg-white/95 ring-gray-950/10 shadow-xl shadow-gray-950/[0.08] dark:bg-gray-900/90 dark:ring-white/10 dark:shadow-black/40">
+                    <div class="aura-auth mt-8 w-full px-6 py-8 sm:px-10 sm:py-10 aura-radius-panel ring-1 backdrop-blur-xl bg-white/95 ring-gray-950/10 shadow-xl shadow-gray-950/[0.08] dark:bg-gray-900/90 dark:ring-white/10 dark:shadow-black/40">
                         {{ $slot }}
                     </div>
 
@@ -100,7 +100,7 @@
                     @php
                         $wordmarkColor = ($panelOnLight ? 'text-gray-900' : 'text-white').' '.($panelOnLightDark ? 'dark:text-gray-900' : 'dark:text-white');
                     @endphp
-                    <a href="/" class="relative block w-[7.5rem] rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+                    <a href="/" class="relative block w-[7.5rem] aura-radius-small focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                         <x-dynamic-component :component="config('aura.views.logo')" class="block w-full h-auto {{ $wordmarkColor }}" />
                     </a>
 
@@ -151,7 +151,7 @@
 
             <main class="flex flex-col px-6 py-6 min-h-screen sm:px-10 sm:py-8 lg:col-span-7">
                 <div class="lg:hidden">
-                    <a href="/" class="block w-[7.5rem] rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+                    <a href="/" class="block w-[7.5rem] aura-radius-small focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                         <x-dynamic-component :component="config('aura.views.logo')" class="block w-full h-auto text-gray-900 dark:text-white" />
                     </a>
                 </div>

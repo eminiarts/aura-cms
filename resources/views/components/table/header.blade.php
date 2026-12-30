@@ -18,15 +18,13 @@
             $createLabel = __('New :resource', ['resource' => Str::lower(__($model->singularName()))]);
             // A page's description goes under the title row, so the title sits at the height of every other page title.
             $indexDescription = ! $isRelationTable && $this->settings['title'] && method_exists($model, 'indexDescription') ? $model->indexDescription() : null;
-            // A top-level list page has no trail above: the title row starts the page and carries the bookmark.
-            $pageBookmark = ! $isRelationTable && ($this->settings['page_bookmark'] ?? false);
             // An empty list page words its create button in the empty block (components/table/list-view).
             $createInEmptyBlock = $emptyPage ?? false;
         @endphp
         {{-- A relation section's row keeps the 32px button height without a button too, so its title sits at the same height. --}}
         {{-- The page's create button keeps its object ("New company") while it fits beside the title and reads
              "+ New" only when the full label would wrap the title (table/create-button). --}}
-        <div class="flex gap-3 justify-between items-center {{ $isRelationTable ? 'mt-2 mb-3 min-h-8' : 'mt-1 min-h-9 sm:min-h-[3.375rem] sm:items-end'.($pageBookmark ? ' sm:mt-0' : ' sm:mt-8').(filled($indexDescription) ? '' : ' sm:mb-8') }}" @if ($isRelationTable) data-relation-header @endif>
+        <div class="flex gap-3 justify-between items-center {{ $isRelationTable ? 'mt-2 mb-3 min-h-8' : 'min-h-9'.(filled($indexDescription) ? '' : ' mb-4 sm:mb-6') }}" @if ($isRelationTable) data-relation-header @endif>
 
             @if ($this->settings['title'])
                 <div class="min-w-0">
@@ -45,9 +43,6 @@
                                     <span class="aura-page-count">{{ number_format($rowCount) }}</span>
                                 @endif
                             </h1>
-                            @if ($pageBookmark)
-                                <x-aura::page-bookmark />
-                            @endif
                         </div>
                     @endif
 
@@ -58,10 +53,6 @@
                 </div>
             @endif
 
-
-            @if ($createInEmptyBlock)
-                @include('aura::components.table.resource-editor-button', ['standalone' => true])
-            @endif
 
             @can('create', $model)
                 @if ($this->settings['create'] && ! $createInEmptyBlock)

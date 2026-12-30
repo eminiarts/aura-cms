@@ -22,7 +22,7 @@
 @endphp
 
 @if ($isSection)
-<div class="px-2 aura-record-section" id="resource-field-{{ optional($field)['slug'] }}-wrapper" data-record-section="{{ optional($field)['slug'] }}">
+<div class="px-2 aura-record-section" id="resource-field-{{ optional($field)['slug'] }}-wrapper" data-aura-field="{{ optional($field)['slug'] }}" data-record-section="{{ optional($field)['slug'] }}">
     @if ($showTitle)
         <h2 class="aura-record-section-title">{{ __($field['name']) }}</h2>
     @endif
@@ -32,7 +32,7 @@
     </div>
 </div>
 @else
-<div class="px-2" id="resource-field-{{ optional($field)['slug'] }}-wrapper">
+<div class="px-2" id="resource-field-{{ optional($field)['slug'] }}-wrapper" data-aura-field="{{ optional($field)['slug'] }}">
     <div class="{{ $field['style']['class'] ?? 'aura-card mb-8' }}">
         <div class="mb-2">
           @if ($showTitle)

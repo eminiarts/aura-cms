@@ -16,7 +16,7 @@
 @endphp
 
 {{-- The same spacing as the edit and create headers, so avatar, eyebrow and title stay put when switching. --}}
-<div class="mt-1 mb-6 sm:my-8 aura-record-block" data-record-header>
+<div class="mb-6 sm:mb-8 aura-record-block" data-record-header>
     {{-- Actions sit to the right of the title from sm, as on list pages; on phones the header row
          dissolves into the block, Edit becomes an icon button in the title row, and any other actions
          sort last, right-aligned under the facts strip. --}}
@@ -45,7 +45,7 @@
             @if ($canEdit)
                 <x-aura::button.border size="icon" href="{{ route('aura.' . $slug . '.edit', $model->id) }}"
                     class="shrink-0 sm:hidden aura-record-title-action {{ $actionsMenu ? '' : 'ml-auto' }}" aria-label="{{ __('Edit') }}"
-                    x-data x-init="tippy($el, { content: @js(__('Edit')), arrow: false, theme: 'aura', placement: 'bottom', offset: [0, 8] })">
+                    x-data x-init="tippy($el, { content: {{ \Illuminate\Support\Js::from(__('Edit')) }}, arrow: false, theme: 'aura', placement: 'bottom', offset: [0, 8] })">
                     <x-aura::icon.edit class="size-4" aria-hidden="true" />
                 </x-aura::button.border>
             @endif

@@ -1,7 +1,6 @@
 <?php
 
 use Aura\Base\Fields\Text;
-use Aura\Base\Listeners\ModifyDatabaseMigration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -40,13 +39,19 @@ function writeSchemaUpdateMigration(string $path, array $columnLines): void
     ]));
 }
 
+/** The columns of a resource migration, written with double quotes so Pint has something to rewrite. */
 function generatedSchemaForSchemaUpdate(array $fields): string
 {
-    $listener = app(ModifyDatabaseMigration::class);
-    $method = (new ReflectionClass($listener))->getMethod('generateSchema');
-    $method->setAccessible(true);
+    $columns = array_map(fn (array $field): string => "\$table->string('{$field['slug']}')->nullable();", $fields);
 
-    return $method->invoke($listener, collect($fields));
+    return implode(PHP_EOL, [
+        '$table->id();',
+        ...$columns,
+        '$table->foreignId("user_id");',
+        ...(config('aura.teams') ? ['$table->foreignId("team_id");'] : []),
+        '$table->timestamps();',
+        '$table->softDeletes();',
+    ]);
 }
 
 function runPintForSchemaUpdateMigration(string $migrationFile): void

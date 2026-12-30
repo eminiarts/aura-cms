@@ -13,7 +13,7 @@
             && \Aura\Base\RecordLayout\RecordViewSections::template($this->viewFields, $model);
     @endphp
 
-    <div @class(['max-w-3xl' => $formFrame !== null && ! ($formFrame['rail'] ?? false) && ! $inModal, 'aura-record-template' => $recordTemplate]) data-form-body @if ($recordTemplate) data-record-template @endif>
+    <div @class(['max-w-3xl' => $formFrame !== null && ! ($formFrame['rail'] ?? false) && ! $inModal, 'aura-record-template' => $recordTemplate]) data-form-body data-aura-resource="{{ $model->getSlug() }}" data-aura-page="view" @if ($recordTemplate) data-record-template @endif>
 
     @if(!$inModal)
     <x-aura::breadcrumbs>

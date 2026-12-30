@@ -6,7 +6,7 @@
   'compact' => false,
   'block' => false,
   'size' => 'base',
-  'class' => 'text-white bg-primary-600 shadow-button hover:bg-primary-500 active:bg-primary-700 focus-visible:ring-primary-500',
+  'class' => 'aura-btn-primary shadow-button focus-visible:ring-primary-500',
   'type' => 'button',
   'navigate' => true,
   'disabled' => false,
@@ -20,16 +20,16 @@ if ($block) {
   $class = 'inline-flex' . ' ' . $class;
 }
 
-// Fixed heights so buttons, inputs and chips align on one baseline:
-// xs 28px, sm 32px, base 36px, lg 40px, xl 48px. icon-xs (28px) and icon (36px) are square, icon-only.
+// The height comes from .aura-control-* (--aura-control-height-*), shared with inputs and selects;
+// a size sets horizontal padding, gap and text. icon-xs and icon are square, icon-only.
 $sizes = [
-  'icon-xs' => 'h-7 w-7 p-0 text-xs font-medium rounded-md',
-  'icon' => 'h-9 w-9 p-0 text-sm font-medium rounded-lg',
-  'xs' => 'h-7 gap-1.5 px-2.5 text-xs font-medium rounded-md',
-  'sm' => 'h-8 gap-1.5 px-3 text-sm font-medium rounded-lg',
-  'base' => 'h-9 gap-2 px-3.5 text-sm font-medium rounded-lg',
-  'lg' => 'h-10 gap-2 px-4 text-sm font-medium rounded-lg',
-  'xl' => 'h-12 gap-2.5 px-5 text-base font-medium rounded-xl',
+  'icon-xs' => 'aura-control-xs aura-control-square text-xs font-medium',
+  'icon' => 'aura-control-base aura-control-square text-sm font-medium',
+  'xs' => 'aura-control-xs gap-1.5 px-2.5 text-xs font-medium',
+  'sm' => 'aura-control-sm gap-1.5 px-3 text-sm font-medium',
+  'base' => 'aura-control-base gap-2 px-3.5 text-sm font-medium',
+  'lg' => 'aura-control-lg gap-2 px-4 text-sm font-medium',
+  'xl' => 'aura-control-xl gap-2.5 px-5 text-base font-medium',
 ];
 $iconSizes = [
   'icon-xs' => 'size-3.5',

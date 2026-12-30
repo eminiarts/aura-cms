@@ -142,9 +142,7 @@ The command does not alter the type of an existing column. It does not parse `Sc
 
 If the target table does not exist, the command runs `php artisan migrate`. That runs the application's pending migrations, so review them before invoking the command.
 
-When `aura.features.custom_tables_for_resources` is `true` or `'single'`, the Resource Editor rewrites the create migration and runs the schema update with `--drop --force`. This can drop columns without asking for confirmation. The generated schema includes a team ID column only when teams are enabled.
-
-The updater accepts the editor's single- and double-quoted column declarations. It stops before changing the table if a declaration is ambiguous. If synchronization fails, Aura raises an error and restores the resource and migration files. If the migration file was newly created, Aura removes it.
+The updater accepts single- and double-quoted column declarations. It stops before changing the table if a declaration is ambiguous. If synchronization fails, Aura raises an error and restores the resource and migration files. If the migration file was newly created, Aura removes it.
 
 ## Generate resources from existing tables
 
@@ -175,7 +173,7 @@ Treat the generated files as starting points. Check each table name, field mappi
 
 ## Related
 
-- [Custom tables](/docs/custom-tables) explains storage flags, generated schemas, and the Resource Editor listeners.
+- [Custom tables](/docs/custom-tables) explains storage flags and generated schemas.
 - [Meta fields](/docs/meta-fields) explains the shared key/value table and field queries.
 - [Resources](/docs/resources) covers resource classes and storage configuration.
 - [Teams](/docs/teams) documents the teams-enabled and teams-disabled schema.

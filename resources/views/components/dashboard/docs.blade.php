@@ -25,7 +25,7 @@
             ['title' => __('Fields'), 'url' => 'https://aura-cms.com/docs/fields'],
         ] as $link)
             <a href="{{ $link['url'] }}" target="_blank" rel="noopener"
-                class="flex gap-1.5 items-center px-2 h-8 text-sm text-gray-700 rounded-md transition-colors duration-150 group hover:bg-gray-50 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/[0.04] dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+                class="flex gap-1.5 items-center px-2 h-8 text-sm text-gray-700 aura-radius-control transition-colors duration-150 group hover:bg-gray-50 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/[0.04] dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                 <span class="truncate">{{ $link['title'] }}</span>
                 <svg class="w-3.5 h-3.5 text-gray-400 transition-colors duration-150 shrink-0 group-hover:text-gray-600 dark:text-gray-500 dark:group-hover:text-gray-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.5v7A1.5 1.5 0 0 0 4.5 13h7a1.5 1.5 0 0 0 1.5-1.5V9M9.5 3H13v3.5M13 3 7.5 8.5" />

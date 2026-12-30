@@ -373,7 +373,7 @@
             <label class="sr-only">{{ __('Select entry') }}</label>
             {{-- Same trigger as the other selects (BelongsTo, Select): 36px, hairline ring, chevron; chips wrap and grow it. --}}
             <button type="button"
-                class="aura-touch-control flex relative justify-between items-center py-1 pr-9 pl-3 w-full min-h-9 text-base text-left text-gray-900 bg-white rounded-lg ring-1 shadow-xs transition duration-150 appearance-none sm:text-sm ring-gray-950/10 hover:ring-gray-950/20 focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-gray-950/40 dark:text-gray-100 dark:ring-white/15 dark:hover:ring-white/25"
+                class="aura-field aura-touch-control flex relative justify-between items-center py-1 pr-9 pl-3 w-full min-h-9 text-base text-left appearance-none sm:text-sm"
                 x-ref="listboxButton" @click="toggleListbox">
 
                 <div class="flex items-center w-full">
@@ -393,7 +393,7 @@
                             <template x-for="(item, index) in value" :key="item">
                                 {{-- <pre x-html="'item: ' + item + ', selected: ' + selectedItemMarkup(item)"></pre> --}}
 
-                                <div class="inline-flex gap-1 items-center py-0.5 pr-2 pl-1 mr-2 mb-1 text-xs font-medium leading-4 rounded-full bg-primary-100 text-primary-800 draggable-selectmany-item"
+                                <div class="inline-flex gap-1 items-center py-0.5 pr-2 pl-1 mr-2 mb-1 text-xs font-medium leading-4 rounded-full aura-chip-primary draggable-selectmany-item"
                                     :data-id="item" @mousedown.prevent="startDragging(index, $event)"
                                     :class="{ 'shadow-item': index == dragIndex }">
 
@@ -420,7 +420,7 @@
                             </template>
 
                             <div x-show="dragging"
-                                class="inline-flex gap-1 items-center px-2 py-0.5 mr-2 mb-2 text-xs font-medium leading-4 rounded-full bg-primary-100 text-primary-800 dragging-item"
+                                class="inline-flex gap-1 items-center px-2 py-0.5 mr-2 mb-2 text-xs font-medium leading-4 rounded-full aura-chip-primary dragging-item"
                                 x-ref="draggingItem">
                                 <template x-if="value[dragIndex] && selectedItemMarkup(value[dragIndex]) && selectedItemMarkup(value[dragIndex]).view_selected" :key="item">
                                     <span x-html="selectedItemMarkup(value[dragIndex]).view_selected"></span>
@@ -449,12 +449,12 @@
 
             <template x-if="showListbox">
                 <ul x-ref="listbox" x-transition.origin.top x-cloak
-                    class="overflow-y-auto absolute left-0 z-10 mt-2 w-full max-h-96 bg-white rounded-md border divide-y shadow-md origin-top outline-none divide-gray-500/30 border-gray-500/30 dark:border-gray-700 dark:bg-gray-900 dark:divide-gray-700">
+                    class="overflow-y-auto absolute left-0 z-10 mt-2 w-full max-h-96 bg-white aura-radius-panel ring-1 ring-gray-950/10 divide-y shadow-lg origin-top outline-none divide-aura-hairline dark:bg-gray-800 dark:ring-white/10">
                     <template x-if="searchable">
                         <li class="border-none">
                             <div>
                                 <input x-model.debounce.500ms="search" autofocus x-ref="searchField"
-                                    class="px-4 py-2.5 w-full placeholder-gray-500 text-gray-900 border-none focus:ring-primary-600 focus:outline-none"
+                                    class="px-3 w-full text-sm aura-field aura-control-base"
                                     placeholder="{{ __('Search…')}}">
                             </div>
                         </li>
@@ -478,11 +478,11 @@
                                 :class="{
                                     'dark:bg-primary-500/20 dark:hover:bg-primary-500/30 dark:focus:bg-primary-500/30 bg-primary-50 hover:bg-primary-100 focus:outline-none': isSelected(
                                         item),
-                                    'dark:bg-gray-900 dark:hover:bg-gray-800 dark:focus:bg-gray-800 bg-white hover:bg-gray-50 focus:bg-gray-100 focus:outline-none':
+                                    'bg-white hover:bg-gray-50 focus:bg-gray-100 focus:outline-none dark:bg-gray-800 dark:hover:bg-white/5 dark:focus:bg-white/5':
                                         !isSelected(item),
                                     'opacity-50 cursor-not-allowed': isDisabled(item),
                                 }"
-                                class="flex gap-2 justify-between items-center px-4 py-2 w-full text-sm transition-colors cursor-pointer focus:ring-primary-600"
+                                class="flex gap-2 justify-between items-center px-3 py-2 w-full text-sm transition-colors cursor-pointer aura-dropdown-item focus:ring-primary-600"
                                 tabindex="0" role="option" @click="selectItem(item)"
                                 @keydown.enter.stop.prevent="selectItem(item)"
                                 @keydown.space.stop.prevent="selectItem(item)">

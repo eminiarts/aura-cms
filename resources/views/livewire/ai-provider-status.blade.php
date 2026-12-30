@@ -1,6 +1,6 @@
 <div>
     @if(! app(\Aura\Base\Ai\AiStatus::class)->enabled())
-        <div class="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+        <div class="mb-4 aura-radius-control border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
             {{ __('AI features are disabled by AURA_AI_ENABLED.') }}
         </div>
     @endif
@@ -16,7 +16,7 @@
     {{-- A card in the shared look, its content inset like a form card's (panel padding plus 8px): without providers it leads with that fact and what to
          do, left-aligned like a table's empty state, the setup details as quieter secondary text. With
          providers: section title and the setup note, then one row per provider. --}}
-    <div class="overflow-hidden bg-white rounded-panel ring-1 ring-aura-edge dark:bg-gray-800">
+    <div class="overflow-hidden bg-white rounded-panel aura-outline dark:bg-gray-900">
         @if($this->providers() === [])
             {{-- Without providers the card speaks to whoever opens it: what is missing and who sets it up. The
                  developer setup (environment, config cache) waits in a closed disclosure. --}}
@@ -24,7 +24,7 @@
                 <h2 class="aura-section-title">{{ __('AI features are not set up') }}</h2>
                 <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">{{ __('Ask an administrator to connect a provider.') }}</p>
                 <details class="mt-4 group" data-ai-setup>
-                    <summary class="inline-flex gap-1 items-center text-sm font-medium text-gray-700 rounded-sm cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-gray-300 dark:hover:text-white">
+                    <summary class="inline-flex gap-1 items-center text-sm font-medium text-gray-700 aura-radius-small cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:text-gray-300 dark:hover:text-white">
                         <x-aura::icon.caret direction="right" class="size-4 text-gray-500 transition-transform duration-150 group-open:rotate-90 dark:text-gray-400" />
                         {{ __('Developer setup') }}
                     </summary>

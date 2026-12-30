@@ -1,0 +1,58 @@
+<!-- Open questions -->
+<section class="slide soft">
+    {{top:Open questions}}
+    <div class="body">
+        <div class="head">
+            <h2 class="h1">Decided, and still to decide</h2>
+            <p class="p">What the v1 review and the page validation settled, and the design calls that need Enes and Bajram.</p>
+        </div>
+        <div class="grid mt-48 grow">
+            <div class="c-5 col" style="border-top:2px solid var(--ink);padding-top:24px">
+                <div class="h3">Decided in v2</div>
+                <div class="stack mt-24">
+                    <div><div class="h4">One control height, one field radius</div><p class="note"><code>--aura-control-height</code> (28 · 32 · 36) and <code>--aura-control-radius</code> for buttons, inputs, selects and pickers.</p></div>
+                    <div><div class="h4">Tabs</div><p class="note">Underline tabs split a form; segmented tabs switch filters and views.</p></div>
+                    <div><div class="h4">Tables</div><p class="note">The card-less list with hairlines, avatars and typed headings is the resource table.</p></div>
+                    <div><div class="h4">One error style</div><p class="note">Red ring on the field, one message style (red-600 / red-400, AA).</p></div>
+                </div>
+            </div>
+            <div class="c-7 col" style="border-top:2px solid var(--p600);padding-top:24px;padding-left:16px">
+                <div class="h3 blue-t">Needs a decision</div>
+                <div class="stack mt-24">
+                    <div><div class="h4">One tint recipe</div><p class="note">Status pills, trend pills, chips, alerts and avatars use five fill/text pairs (100/700, 50/700, 100/800, 50/800…). Pick one for light and one for dark.</p></div>
+                    <div><div class="h4">Neutrals</div><p class="note">The default gray is Tailwind gray up to 600 and slate from 700, so dark surfaces shift hue. Keep it, or use one family?</p></div>
+                    <div><div class="h4">Disabled</div><p class="note">Fields are a fill (value stays readable), buttons fade to 50 %. Keep both, or one rule?</p></div>
+                    <div><div class="h4">Button names</div><p class="note"><code>button</code> = <code>button.primary</code>; <code>danger</code> is the tint, <code>error</code> the solid. Proposal: primary, danger, danger-light.</p></div>
+                    <div><div class="h4">Light-mode contrast</div><p class="note">Field ring (1.25:1) and the off toggle (1.24:1) are below 3:1; raising them changes the light look.</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Rollout -->
+<section class="slide">
+    {{top:Rollout}}
+    <div class="body">
+        <h2 class="h1">Four steps. This deck is the first.</h2>
+        <div class="steps mt-64 grow">
+            <div class="next"><div class="row between baseline"><span class="n">1</span><span class="status">Now</span></div><div class="h3 mt-24">Review v2</div><p class="p mt-12">v1 feedback is in (IVA-1524). Each question on the previous slide gets a decision or an owner.</p></div>
+            <div><div class="row between baseline"><span class="n">2</span><span class="status">Next</span></div><div class="h3 mt-24">Update the application</div><p class="p mt-12">Decisions go into the components and tokens first, so every screen follows without one-off fixes.</p></div>
+            <div><div class="row between baseline"><span class="n">3</span><span class="status">Then</span></div><div class="h3 mt-24">Validate every page</div><p class="p mt-12">A pass across all admin pages, light and dark, against this deck. Tracked in IVA-1515.</p></div>
+            <div><div class="row between baseline"><span class="n">4</span><span class="status">Always</span></div><div class="h3 mt-24">Keep the page true</div><p class="p mt-12">The style guide page stays the source of truth. The deck is rebuilt from it with three commands.</p></div>
+        </div>
+        <p class="note mt-auto"><code>capture.cjs</code> takes the screenshots, <code>build.cjs</code> assembles the slides, <code>export.cjs</code> writes the PDF. See <code>docs/design/deck/README.md</code>.</p>
+    </div>
+</section>
+
+<!-- Closing -->
+<section class="slide blue" style="padding:0">
+    <div style="position:absolute;right:-120px;bottom:-60px;width:1180px;height:1060px;color:var(--p600)">{{mark}}</div>
+    <div class="col" style="position:absolute;inset:0;padding:96px 104px;z-index:2">
+        <div style="height:40px">{{logo}}</div>
+        <div style="margin-top:auto">
+            <h2 class="d-l" style="max-width:1100px">The page is the truth.</h2>
+            <p class="lead mt-32" style="max-width:760px"><code style="color:#fff">/admin/styleguide</code>: every component, live, in the current theme.</p>
+        </div>
+    </div>
+</section>

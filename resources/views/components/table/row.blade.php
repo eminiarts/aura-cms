@@ -82,7 +82,7 @@
                     default => '',
                 };
             @endphp
-            <td class="px-4 py-[var(--aura-row-padding-y,0.625rem)] text-sm {{ $cellClass }} {{ $firstVisibleColumn ? 'font-medium text-gray-900 dark:text-white' : 'text-gray-600 dark:text-gray-300' }}">
+            <td data-aura-field="{{ $key }}" class="px-4 aura-table-cell text-sm {{ $cellClass }} {{ $firstVisibleColumn ? 'font-medium text-gray-900 dark:text-white' : 'text-gray-600 dark:text-gray-300' }}">
                 @if ($isStateColumn && ! $firstVisibleColumn)
                     @if ($row->{$key})
                         <span class="text-gray-700 dark:text-gray-300" data-state-value="true">{{ __($column) }}</span>
@@ -103,7 +103,7 @@
                             <x-aura::avatar :record="$row" size="sm" />
                         @endif
                         @if ($leadUrl)
-                            <a href="{{ $leadUrl }}" wire:navigate class="min-w-0 truncate rounded-sm decoration-gray-400 underline-offset-[3px] transition-colors duration-150 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:decoration-gray-500">{!! $display !!}</a>
+                            <a href="{{ $leadUrl }}" wire:navigate class="min-w-0 truncate aura-radius-small decoration-gray-400 underline-offset-[3px] transition-colors duration-150 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 dark:decoration-gray-500">{!! $display !!}</a>
                         @else
                             <span class="min-w-0 truncate">{!! $display !!}</span>
                         @endif
