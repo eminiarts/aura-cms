@@ -797,6 +797,20 @@ a.aura-outline:hover {
 }
 
 /*
+ * The dark edge utilities again, with the weight of the .dark ancestor. A host stylesheet loaded after
+ * Aura's often has the light half of a pair (ring-gray-950/10, border-gray-200) but not these
+ * variants, since its Tailwind build does not know the aura-* colors; at equal specificity its light
+ * utility would win in dark mode.
+ */
+.dark .dark\:ring-aura-edge, .dark.dark\:ring-aura-edge { --tw-ring-color: var(--aura-edge); }
+.dark .dark\:ring-aura-field-ring, .dark.dark\:ring-aura-field-ring { --tw-ring-color: var(--aura-field-ring); }
+.dark .dark\:border-aura-edge, .dark.dark\:border-aura-edge { border-color: var(--aura-edge); }
+.dark .dark\:border-aura-hairline, .dark.dark\:border-aura-hairline { border-color: var(--aura-hairline); }
+.dark .dark\:border-aura-field-ring, .dark.dark\:border-aura-field-ring { border-color: var(--aura-field-ring); }
+.dark .dark\:divide-aura-hairline > :not([hidden]) ~ :not([hidden]),
+.dark.dark\:divide-aura-hairline > :not([hidden]) ~ :not([hidden]) { border-color: var(--aura-hairline); }
+
+/*
  * Disabled buttons. A solid one (.aura-button-solid: primary, danger) becomes a gray fill with gray
  * text, like a disabled field, so it reads as inert instead of a faded colour. Every button without
  * a solid fill (light, border, transparent, danger-light) fades to 50%. Covers the disabled prop and
