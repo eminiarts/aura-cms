@@ -511,6 +511,11 @@ body {
 }
 
 /*
+ * Tints: one recipe for pills, chips, alerts and avatars. Light: the hue's 100 fill with its 700 text.
+ * Dark: the 900 fill at 50% with the 400 text. Gray is the exception in dark: gray-900/50 would vanish
+ * on the gray-900 card, so neutral tints take gray-800 with gray-400 text. Every status hue (gray,
+ * yellow, blue, green, purple, red) reaches 4.5:1 or more in both modes.
+ *
  * Chips: the selected entries of an advanced-select (view, index and edit) and the tags. Same
  * look as the neutral status pill in the style guide; .aura-chip-primary is the edit-mode chip.
  */
@@ -518,13 +523,13 @@ body {
     @apply bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-950/10;
 }
 .dark .aura-chip {
-    @apply bg-gray-700 text-gray-200 ring-white/10;
+    @apply bg-gray-800 text-gray-400 ring-aura-edge;
 }
 .aura-chip-primary {
-    @apply bg-primary-100 text-primary-800 ring-1 ring-inset ring-primary-600/20;
+    @apply bg-primary-100 text-primary-700 ring-1 ring-inset ring-primary-600/20;
 }
 .dark .aura-chip-primary {
-    @apply bg-primary-500/20 text-primary-200 ring-primary-400/30;
+    @apply bg-primary-900/50 text-primary-400 ring-primary-400/30;
 }
 .aura-chip-remove {
     @apply text-primary-400;
@@ -789,32 +794,32 @@ a.aura-outline:hover {
 }
 
 /*
- * Inline alerts (2FA status, the Plugins notice, recovery codes). A tinted fill with a ring, so the
- * box stays visible inside a card and on the page in dark mode.
+ * Inline alerts (2FA status, the Plugins notice, recovery codes). The tint recipe (100 fill, 700 text;
+ * dark 900/50 fill, 400 text) with a ring, so the box stays visible inside a card and on the page.
  */
 .aura-alert {
     @apply p-4 text-sm bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-950/10;
 }
 .dark .aura-alert {
-    @apply bg-white/5 text-gray-300 ring-white/10;
+    @apply bg-gray-800 text-gray-400 ring-aura-edge;
 }
 .aura-alert-success {
-    @apply bg-green-50 text-green-800 ring-green-600/20;
+    @apply bg-green-100 text-green-700 ring-green-600/20;
 }
 .dark .aura-alert-success {
-    @apply bg-green-500/10 text-green-300 ring-green-500/25;
+    @apply bg-green-900/50 text-green-400 ring-green-500/25;
 }
 .aura-alert-warning {
-    @apply bg-yellow-50 text-yellow-800 ring-yellow-600/20;
+    @apply bg-yellow-100 text-yellow-700 ring-yellow-600/20;
 }
 .dark .aura-alert-warning {
-    @apply bg-yellow-400/10 text-yellow-200 ring-yellow-400/25;
+    @apply bg-yellow-900/50 text-yellow-400 ring-yellow-400/25;
 }
 .aura-alert-danger {
-    @apply bg-red-50 text-red-800 ring-red-600/20;
+    @apply bg-red-100 text-red-700 ring-red-600/20;
 }
 .dark .aura-alert-danger {
-    @apply bg-red-500/10 text-red-300 ring-red-500/25;
+    @apply bg-red-900/50 text-red-400 ring-red-500/25;
 }
 
 /* Group field, variant "section": the framed sub-panel on the Settings page. */
@@ -971,11 +976,11 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
 }
 
 :where(.aura-tag) {
-    @apply bg-gray-950/[0.05] text-gray-700;
+    @apply bg-gray-100 text-gray-700;
 }
 
 :where(.dark .aura-tag) {
-    @apply bg-white/[0.07] text-gray-300;
+    @apply bg-gray-800 text-gray-400;
 }
 
 /* Ring colors carry real specificity (a class plus :not()), not :where(): an app's own Tailwind build
@@ -985,14 +990,14 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
    Neutral tags get a hairline gray ring. Tinted tags get the option's own hue at -600/20% (dark:
    -400/30%), keyed on the text color class the option already names, so a yellow state gets a yellow
    ring where a mix of its brown -800 text read gray; other text colors fall back to their own color
-   at 22%. Status options use -100/-800 with a dot; Select options use the quieter -50/-700 without a
-   dot, so a category reads lighter than a state. */
+   at 22%. Status options use the tint recipe (-100/-700, dark -900/50 with -400) with a dot; Select
+   options use the quieter -50/-700 without a dot, so a category reads lighter than a state. */
 .aura-tag:not([class*='ring-']) {
     @apply ring-gray-950/[0.06];
 }
 
 .dark .aura-tag:not([class*='ring-']) {
-    @apply ring-white/10;
+    @apply ring-aura-edge;
 }
 
 .aura-tag-status:not([class*='ring-']) {
@@ -1165,7 +1170,7 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
     }
 }
 
-/* Entity avatar. Initials on a tint picked from the record key, or the record's own
+/* Entity avatar. Initials on a tint (the tint recipe above) picked from the record key, or the record's own
    image. Square for organisations and things, circle for people. The eight tones a key
    maps to (Resource::avatarTones) come from muted families the tags do not use (blue,
    orange, teal, gray, yellow, green, red belong to status and category chips), so an
@@ -1186,7 +1191,7 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
     letter-spacing: 0;
 }
 
-/* A tinted tile carries a 1px inset edge in its own hue, so the -50 fill holds its shape on white. */
+/* A tinted tile carries a 1px inset edge in its own hue, so the -100 fill holds its shape on white. */
 .aura-avatar:not(.aura-avatar-image) {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent);
 }
@@ -1210,23 +1215,23 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
 .aura-avatar-square.aura-avatar-md { border-radius: var(--aura-control-radius, 0.375rem); }
 .aura-avatar-square.aura-avatar-lg { border-radius: var(--aura-panel-radius, 0.5rem); }
 
-.aura-avatar-image { @apply bg-gray-100 ring-1 ring-inset ring-gray-950/[0.06] dark:bg-white/10 dark:ring-white/10; }
-.aura-avatar-tone-primary { @apply bg-primary-50 text-primary-700 dark:bg-primary-400/15 dark:text-primary-300; }
-.aura-avatar-tone-gray { @apply bg-gray-50 text-gray-600 dark:bg-white/[0.06] dark:text-gray-400; }
-.aura-avatar-tone-blue { @apply bg-blue-50 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300; }
-.aura-avatar-tone-green { @apply bg-green-50 text-green-700 dark:bg-green-400/15 dark:text-green-300; }
-.aura-avatar-tone-yellow { @apply bg-yellow-50 text-yellow-800 dark:bg-yellow-400/15 dark:text-yellow-300; }
-.aura-avatar-tone-indigo { @apply bg-indigo-50 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300; }
-.aura-avatar-tone-purple { @apply bg-purple-50 text-purple-700 dark:bg-purple-400/15 dark:text-purple-300; }
-.aura-avatar-tone-pink { @apply bg-pink-50 text-pink-700 dark:bg-pink-400/15 dark:text-pink-300; }
-.aura-avatar-tone-orange { @apply bg-orange-50 text-orange-700 dark:bg-orange-400/15 dark:text-orange-300; }
-.aura-avatar-tone-teal { @apply bg-teal-50 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300; }
-.aura-avatar-tone-violet { @apply bg-violet-50 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300; }
-.aura-avatar-tone-fuchsia { @apply bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-400/15 dark:text-fuchsia-300; }
-.aura-avatar-tone-rose { @apply bg-rose-50 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300; }
-.aura-avatar-tone-amber { @apply bg-amber-50 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300; }
-.aura-avatar-tone-lime { @apply bg-lime-50 text-lime-700 dark:bg-lime-400/15 dark:text-lime-300; }
-.aura-avatar-tone-cyan { @apply bg-cyan-50 text-cyan-700 dark:bg-cyan-400/15 dark:text-cyan-300; }
+.aura-avatar-image { @apply bg-gray-100 ring-1 ring-inset ring-gray-950/[0.06] dark:bg-white/10 dark:ring-aura-edge; }
+.aura-avatar-tone-primary { @apply bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-400; }
+.aura-avatar-tone-gray { @apply bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400; }
+.aura-avatar-tone-blue { @apply bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-400; }
+.aura-avatar-tone-green { @apply bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-400; }
+.aura-avatar-tone-yellow { @apply bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-400; }
+.aura-avatar-tone-indigo { @apply bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-400; }
+.aura-avatar-tone-purple { @apply bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-400; }
+.aura-avatar-tone-pink { @apply bg-pink-100 text-pink-700 dark:bg-pink-900/50 dark:text-pink-400; }
+.aura-avatar-tone-orange { @apply bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-400; }
+.aura-avatar-tone-teal { @apply bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-400; }
+.aura-avatar-tone-violet { @apply bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-400; }
+.aura-avatar-tone-fuchsia { @apply bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/50 dark:text-fuchsia-400; }
+.aura-avatar-tone-rose { @apply bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-400; }
+.aura-avatar-tone-amber { @apply bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-400; }
+.aura-avatar-tone-lime { @apply bg-lime-100 text-lime-700 dark:bg-lime-900/50 dark:text-lime-400; }
+.aura-avatar-tone-cyan { @apply bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-400; }
 
 /* Row actions (view, edit) sit at gray-500 and, where a pointer can hover, stay hidden until the row
    is hovered or holds focus. The row itself opens the record (table/row), so they are a shortcut. */
@@ -2424,13 +2429,13 @@ a.aura-board-card:focus-visible {
     @apply bg-white/[0.08] text-gray-300 ring-1 ring-inset ring-white/10;
 }
 .aura-sidebar-type-dark .aura-sidebar-badge-red {
-    @apply bg-red-500/15 text-red-400 ring-1 ring-inset ring-red-500/20;
+    @apply bg-red-900/50 text-red-400 ring-1 ring-inset ring-red-500/20;
 }
 .aura-sidebar-type-dark .aura-sidebar-badge-yellow {
-    @apply bg-yellow-400/15 text-yellow-300 ring-1 ring-inset ring-yellow-400/20;
+    @apply bg-yellow-900/50 text-yellow-400 ring-1 ring-inset ring-yellow-400/20;
 }
 .aura-sidebar-type-dark .aura-sidebar-badge-green {
-    @apply bg-green-500/15 text-green-300 ring-1 ring-inset ring-green-500/20;
+    @apply bg-green-900/50 text-green-400 ring-1 ring-inset ring-green-500/20;
 }
 
 /* Dark */
@@ -2448,16 +2453,16 @@ a.aura-board-card:focus-visible {
 }
 
 .aura-sidebar-darkmode-type-dark .aura-sidebar-badge {
-    @apply dark:bg-white/[0.08] dark:text-gray-300 dark:ring-1 dark:ring-inset dark:ring-white/10;
+    @apply dark:bg-gray-800 dark:text-gray-400 dark:ring-1 dark:ring-inset dark:ring-aura-edge;
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-badge-red {
-    @apply dark:bg-red-500/15 dark:text-red-400 dark:ring-1 dark:ring-inset dark:ring-red-500/20;
+    @apply dark:bg-red-900/50 dark:text-red-400 dark:ring-1 dark:ring-inset dark:ring-red-500/20;
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-badge-yellow {
-    @apply dark:bg-yellow-400/15 dark:text-yellow-300 dark:ring-1 dark:ring-inset dark:ring-yellow-400/20;
+    @apply dark:bg-yellow-900/50 dark:text-yellow-400 dark:ring-1 dark:ring-inset dark:ring-yellow-400/20;
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-badge-green {
-    @apply dark:bg-green-500/15 dark:text-green-300 dark:ring-1 dark:ring-inset dark:ring-green-500/20;
+    @apply dark:bg-green-900/50 dark:text-green-400 dark:ring-1 dark:ring-inset dark:ring-green-500/20;
 }
 
 /* darkmode-type-light keeps the blade color map, but reset badges that were

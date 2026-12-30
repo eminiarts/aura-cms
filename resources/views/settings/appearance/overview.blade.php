@@ -5,9 +5,9 @@
         ['label' => __('Tasks completed'), 'value' => '48', 'filled' => 30, 'note' => __('48 of 56 done'), 'trend' => '+29%', 'color' => 'rgb(var(--primary-500))', 'dark' => ''],
     ];
     $rows = [
-        [__('Website relaunch'), 'Acme AG', __('Active'), 'bg-blue-100 text-blue-800 dark:bg-blue-400/15 dark:text-blue-300', 'CHF 48,000'],
-        [__('Intranet on Aura'), 'Bergwerk GmbH', __('On hold'), 'bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-300', 'CHF 36,000'],
-        [__('Brand portal'), 'Lumen Studio', __('Done'), 'bg-green-100 text-green-800 dark:bg-green-400/15 dark:text-green-300', 'CHF 24,500'],
+        [__('Website relaunch'), 'Acme AG', __('Active'), 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-400', 'CHF 48,000'],
+        [__('Intranet on Aura'), 'Bergwerk GmbH', __('On hold'), 'bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-400', 'CHF 36,000'],
+        [__('Brand portal'), 'Lumen Studio', __('Done'), 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-400', 'CHF 24,500'],
     ];
     $shades = \Aura\Base\ThemePalettes::SHADES;
 @endphp

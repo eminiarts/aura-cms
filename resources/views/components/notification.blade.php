@@ -72,14 +72,14 @@
                 <div class="p-4">
                     <div class="flex items-center">
                         <div class="flex-shrink-0">
-                            <div class="flex justify-center items-center w-6 h-6 text-green-600 bg-green-100 rounded-full dark:bg-green-500/15 dark:text-green-400" x-show="message.type == 'success'">
+                            <div class="flex justify-center items-center w-6 h-6 text-green-700 bg-green-100 rounded-full dark:bg-green-900/50 dark:text-green-400" x-show="message.type == 'success'">
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M5 13L9.5 17.5L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                                 </svg>
 
                             </div>
 
-                            <div class="flex justify-center items-center w-6 h-6 text-red-600 bg-red-100 rounded-full dark:bg-red-500/15 dark:text-red-400" x-show="message.type == 'error'">
+                            <div class="flex justify-center items-center w-6 h-6 text-red-700 bg-red-100 rounded-full dark:bg-red-900/50 dark:text-red-400" x-show="message.type == 'error'">
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M12 6.5V13.5M12 17H12.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
                                 </svg>
