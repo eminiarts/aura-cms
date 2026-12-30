@@ -155,12 +155,15 @@ PHP, function (string $path) {
                 ->expectsConfirmation('Do you want to allow registration?', 'yes')
                 ->expectsConfirmation('Do you want to modify the default theme?', 'yes')
                 ->expectsQuestion("Select value for 'color-palette':", 'red')
-                ->expectsQuestion("Select value for 'gray-color-palette':", 'slate')
+                ->expectsQuestion("Select value for 'gray-color-palette':", 'neutral')
                 ->expectsQuestion("Select value for 'darkmode-type':", 'auto')
+                ->expectsQuestion("Select value for 'font-family':", 'instrument')
                 ->expectsQuestion("Select value for 'sidebar-size':", 'standard')
-                ->expectsQuestion("Select value for 'sidebar-type':", 'dark')
+                ->expectsQuestion("Select value for 'sidebar-type':", 'light')
                 ->expectsQuestion("Select value for 'interface-density':", 'comfortable')
-                ->expectsQuestion("Select value for 'corner-radius':", 'rounded')
+                ->expectsQuestion("Select value for 'corner-radius':", 'square')
+                ->expectsQuestion("Select value for 'border-style':", 'thin')
+                ->expectsQuestion("Select value for 'button-color':", 'neutral')
                 ->expectsConfirmation("Enable 'appearance-expert-mode'?", 'no')
                 ->assertSuccessful();
 
@@ -180,7 +183,7 @@ PHP, function (string $path) {
             }
 
             expect($changed)->toHaveCount(1)
-                ->and(trim(reset($changed)[0]))->toBe("'color-palette' => 'aura',")
+                ->and(trim(reset($changed)[0]))->toBe("'color-palette' => 'aura-indigo',")
                 ->and(trim(reset($changed)[1]))->toBe("'color-palette' => 'red',")
                 ->and($after)->toContain("'primary' => 'var(--primary-600)'")
                 ->and($after)->toContain("env('AURA_TEAMS', true)")

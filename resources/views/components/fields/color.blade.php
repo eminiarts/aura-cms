@@ -17,9 +17,9 @@
                 },
             }"
         >
-            <x-aura::input.text :disabled="$field['field']->isDisabled($this->form, $field)" x-model="color" error="form.fields.{{ optional($field)['slug'] }}" placeholder="{{ optional($field)['placeholder'] ?? optional($field)['name'] }}" id="resource-field-{{ optional($field)['slug'] }}" autocomplete="{{ optional($field)['autocomplete'] ?? '' }}"></x-aura::input.text>
+            <x-aura::input.text :disabled="$field['field']->isDisabled($this->form, $field)" x-model="color" error="form.fields.{{ optional($field)['slug'] }}" :placeholder="\Aura\Base\Fields\Field::placeholderFor($field)" id="resource-field-{{ optional($field)['slug'] }}" autocomplete="{{ optional($field)['autocomplete'] ?? '' }}"></x-aura::input.text>
 
-            <input type="color" x-model="color" class="absolute right-4 top-1/2 z-10 w-6 h-6 rounded-full border-none transform -translate-y-1/2 cursor-pointer" />
+            <input type="color" x-model="color" class="absolute inset-y-0 right-1 z-10 p-1.5 h-full w-[var(--aura-control-height,2.25rem)] bg-transparent rounded-full border-none cursor-pointer [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-none [&::-moz-color-swatch]:rounded-full [&::-moz-color-swatch]:border-none" />
         </div>
     @else
 
@@ -27,7 +27,7 @@
         @assets
                 {{-- <link rel="stylesheet" href="/js/pickr/nano.min.css"/> <!-- 'nano' theme --> --}}
                 {{-- <script src="/js/pickr/pickr.min.js"></script> --}}
-            @vite(['resources/js/pickr.js'], 'vendor/aura/libs')
+            {{ app('aura')::viteLib('resources/js/pickr.js') }}
         @endassets
 
     <div wire:ignore class="flex items-center"
@@ -39,9 +39,13 @@
             @endif
             isDisabled: {{ $field['field']->isDisabled($this->form, $field) ? 'true' : 'false' }},
             init() {
-                // Simple example, see optional options for more configuration.
+                // Pickr replaces its element. The page behind the browser's Back button already holds
+                // the replacement, so every start gets a new element.
+                const element = document.createElement('div');
+                this.$refs.colorPicker.replaceChildren(element);
+
                 const pickr = window.Pickr.create({
-                    el: this.$refs.colorPicker,
+                    el: element,
                     theme: 'nano', // or 'classic', or 'monolith'
 
                     swatches: [],
@@ -140,22 +144,16 @@
             },
         }"
     >
-        <div>
-            <input
-                x-ref="colorPicker"
-                type="text"
-                class="hidden"
-            />
-        </div>
+        <div x-ref="colorPicker"></div>
 
         <div class="ml-2">
-            <x-aura::input.text :disabled="$field['field']->isDisabled($this->form, $field)" x-model="selectedColor" error="form.fields.{{ optional($field)['slug'] }}" placeholder="{{ optional($field)['placeholder'] ?? optional($field)['name'] }}" id="resource-field-{{ optional($field)['slug'] }}"></x-aura::input.text>
+            <x-aura::input.text :disabled="$field['field']->isDisabled($this->form, $field)" x-model="selectedColor" error="form.fields.{{ optional($field)['slug'] }}" :placeholder="\Aura\Base\Fields\Field::placeholderFor($field)" id="resource-field-{{ optional($field)['slug'] }}"></x-aura::input.text>
         </div>
     </div>
 
     @endif
 
-    {{-- border-gray-500/30 focus:border-primary-300 focus:ring focus:ring-primary-300  focus:ring-opacity-50 dark:focus:ring-primary-500 dark:focus:ring-opacity-50 rounded-md shadow-sm --}}
+    {{-- border-gray-500/30 focus:border-primary-300 focus:ring focus:ring-primary-300  focus:ring-opacity-50 dark:focus:ring-primary-500 dark:focus:ring-opacity-50 aura-radius-control shadow-sm --}}
 
     <style >
         .pcr-app .pcr-interaction .pcr-result {

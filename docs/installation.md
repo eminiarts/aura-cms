@@ -1,11 +1,11 @@
 # Installation
 
-Install Aura in a fresh Laravel application, then sign in to the admin panel. The public Composer release is version 1.0.0-beta.4, referred to as beta4 in this guide. The main branch is newer and may include installer options and fixes that are not in the beta release.
+Install Aura CMS 1.0 beta 5 in a fresh Laravel application, then sign in to the admin panel.
 
 ## Requirements
 
 - PHP 8.4 or newer
-- Laravel 13 for the main branch. Beta4 also supports Laravel 12.
+- Laravel 13
 - Livewire 4, installed by Composer
 - Composer 2
 - The PHP GD extension, which Aura uses to generate thumbnails with Intervention Image3.
@@ -15,10 +15,10 @@ Configure the database in `.env` before running the installer. A fresh Laravel a
 
 ## Install the public beta
 
-Create a fresh application without authentication scaffolding when the Laravel installer asks:
+Create a Laravel 13 application without authentication scaffolding:
 
 ```bash
-laravel new aura-new
+composer create-project laravel/laravel:^13.0 aura-new
 cd aura-new
 ```
 
@@ -36,17 +36,31 @@ composer require 'eminiarts/aura-cms:^1.0@beta'
 php artisan aura:install
 ```
 
-Follow the prompts to update Laravel's standard user model, configure Aura, run the migrations, and create the first administrator. For beta4, answer **Yes** when asked whether to use teams. If you do not need teams, use the [separate installation sequence](#without-teams) below.
+Follow the prompts to update Laravel's standard user model, configure Aura, run the migrations, and create the first administrator. The installer creates the public storage link if it is missing.
 
-The administrator creation prompt grants Global Admin status by default. Disable public registration if only administrators should create accounts.
+The first administrator receives Global Admin status by default. Disable public registration if only administrators should create accounts.
 
-Beta4 does not create the public storage link. Run this after the installer:
+<a id="without-teams"></a>
+
+## Install without teams
+
+Answer **No** to the teams prompt or use `--teams=false` as shown below. Aura applies this choice before creating the tables. Changing the setting on an existing installation requires a planned schema and data migration.
+
+## Scripted installation
+
+The installer validates your options before publishing files or changing the database. Supply all administrator details as shown below. To create the administrator later, pass `--no-admin`, then run `php artisan aura:user` after installation:
 
 ```bash
-php artisan storage:link
+php artisan aura:install \
+    --no-interaction \
+    --teams=false \
+    --registration=false \
+    --admin-name="Aura Admin" \
+    --admin-email="admin@example.com" \
+    --admin-password="use-a-secret-value"
 ```
 
-Do not pass `--teams=false` to the beta4 installer. Although it writes the setting, the migration in the same process does not read the updated configuration. The separate installation sequence below avoids this issue.
+Replace the example password with a secret of at least eight characters. To enable teams, use `--teams=true`. You can also supply `--team-name` or use `--no-global-admin` to create an administrator without Global Admin status.
 
 <a id="local-checkout"></a>
 
@@ -60,25 +74,7 @@ composer require 'eminiarts/aura-cms:dev-main'
 php artisan aura:install
 ```
 
-The installer on the main branch creates the public storage link at `public/storage` when it is missing. It applies your teams and registration choices before running the migration and stops if any command it runs fails.
-
-## Scripted installation on current main
-
-On the current main branch, the installer validates your options before publishing files or changing the database. Supply all administrator details as shown below. To create the administrator later, pass `--no-admin`, then run `php artisan aura:user` after installation:
-
-```bash
-php artisan aura:install \
-    --no-interaction \
-    --teams=false \
-    --registration=false \
-    --admin-name="Aura Admin" \
-    --admin-email="admin@example.com" \
-    --admin-password="use-a-secret-value"
-```
-
-The administrator password must contain at least eight characters, and the email address must be valid. Replace the example password before running the command.
-
-To enable teams, change `--teams=false` to `--teams=true`. On the current main branch, you can also supply `--team-name` or use `--no-global-admin` to create an administrator without Global Admin status.
+For a regular installation, use the public beta above instead of a local checkout.
 
 ## What `aura:install` does
 
@@ -92,41 +88,7 @@ To republish Aura's compiled assets, run the following command. You do not need 
 php artisan aura:publish
 ```
 
-Aura's media library uses Laravel's public disk by default. Uploaded media will only be accessible once the public storage link exists. The installer on the current main branch creates it for you. Beta4 requires the storage link command shown above.
-
-<a id="without-teams"></a>
-
-## Install beta4 without teams
-
-After installing the beta4 package with Composer, run the following commands instead of the guided installer. Each command starts a new PHP process, so the migration reads the teams setting saved by the configuration command:
-
-```bash
-php artisan vendor:publish --tag=aura-config
-php artisan aura:install-config --no-interaction --teams=false --registration=false
-php artisan aura:extend-user-model
-php artisan vendor:publish --tag=aura-migrations
-php artisan migrate
-php artisan aura:publish
-php artisan aura:user
-php artisan storage:link
-```
-
-Keep teams disabled in `config/aura.php` by leaving the `teams` setting at `false`. Changing this setting after installation requires a planned schema migration. Do not use a destructive reset command on an application that contains data.
-
-You can use the installer without interactive prompts and supply the administrator details directly:
-
-```bash
-php artisan aura:install \
-    --no-interaction \
-    --teams=true \
-    --registration=false \
-    --admin-name="Aura Admin" \
-    --admin-email="admin@example.com" \
-    --admin-password="use-a-secret-value"
-php artisan storage:link
-```
-
-Beta4 can display its final installer message even if one of its commands fails. Check the output for errors and verify that the login page works before treating the installation as complete.
+Aura's media library uses Laravel's public disk by default. Uploaded media will only be accessible once the public storage link exists. The installer creates it for you.
 
 ## Sign in
 
@@ -146,15 +108,7 @@ After signing in, open `/admin`. See [Configuration](/docs/configuration) for th
 
 ## Create a resource
 
-After the admin panel works, create the resource from the [Introduction](/docs/introduction) example:
-
-```bash
-php artisan aura:resource Article
-```
-
-Edit the generated class, then open `/admin/article`. By default, Aura stores records in its posts table and additional field values in its meta table. You can add fields outside the core columns without a migration. The title and content fields use existing columns in the posts table.
-
-If teams are enabled, Aura saves the new record in the current team. See [Teams](/docs/teams) before changing the teams setting.
+Follow the [Movie quick start](/docs/quick-start) to create your first resource, upload a poster, and save a record.
 
 ## Troubleshooting
 
@@ -172,13 +126,9 @@ php artisan aura:extend-user-model
 
 The command only edits a standard user model that contains `extends Authenticatable`. Review custom user models manually.
 
-### Configuration changes have no effect in beta4
+### Configuration changes have no effect
 
-In beta4, the configuration command writes your choices directly into `config/aura.php`, replacing any environment variable expressions. Review this file after installation. If the application has cached configuration, run `php artisan config:clear`.
-
-The command on the current main branch preserves `env()` expressions and writes your selected values to `.env`.
-
-Beta4 can also write `var(--primary-600]` into `theme.colors.light.primary` and `theme.colors.dark.primary`. Correct those values to `var(--primary-600)` if present.
+The installer preserves `env()` expressions in the published configuration. Check `AURA_TEAMS` and `AURA_REGISTRATION` in `.env`. If the application has cached configuration, run `php artisan config:clear`.
 
 ### Assets or media are missing
 
@@ -190,13 +140,7 @@ php artisan storage:link
 php -m | grep -i '^gd$'
 ```
 
-### A new resource is missing from the sidebar
-
-Beta4 caches the navigation list. Clear the application cache after adding a resource:
-
-```bash
-php artisan cache:clear
-```
+If a new resource is missing from the sidebar, check its namespace and permissions in [Troubleshooting](/docs/troubleshooting).
 
 <a id="deployment"></a>
 

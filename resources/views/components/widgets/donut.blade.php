@@ -2,7 +2,7 @@
   @if($loaded)
   <div>
     <div class="flex gap-2 justify-between items-center mb-4">
-      <span class="text-sm font-medium text-gray-500 truncate dark:text-gray-400">{{ __($widget['name']) }}</span>
+      <span class="text-sm font-medium text-gray-500 truncate dark:text-gray-400">{{ $this->title() }}</span>
     </div>
 
     <div class="w-full">
@@ -80,15 +80,15 @@
           }
         }
       }" class="w-full">
-          <div x-ref="chart" class="bg-white rounded-lg dark:bg-gray-800"></div>
+          <div x-ref="chart" class="bg-white aura-radius-control dark:bg-gray-800"></div>
       </div>
     </div>
   </div>
   @else
     <div class="animate-pulse" aria-hidden="true">
       <div class="flex justify-between items-center mb-6">
-          <div class="w-32 h-4 bg-gray-100 rounded-md dark:bg-gray-700/60"></div>
-          <div class="w-8 h-4 bg-gray-100 rounded-md dark:bg-gray-700/60"></div>
+          <div class="w-32 h-4 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>
+          <div class="w-8 h-4 bg-gray-100 aura-radius-control dark:bg-gray-700/60"></div>
       </div>
 
       <svg viewBox="0 0 36 36" class="mx-auto w-64 h-64 text-gray-100 rounded-full dark:text-gray-700/60">

@@ -40,12 +40,11 @@ test('Default Team Settings are created', function () {
 
     // Default Team Settings
     Livewire::test(Settings::class)
-        ->assertSee('Settings')
-        ->assertSee('primary')
+        ->assertSee('Appearance')
         ->assertSet('form.fields.darkmode-type', 'auto')
-        ->assertSet('form.fields.sidebar-type', 'dark')
-        ->assertSet('form.fields.color-palette', 'aura')
-        ->assertSet('form.fields.gray-color-palette', 'slate');
+        ->assertSet('form.fields.sidebar-type', 'light')
+        ->assertSet('form.fields.color-palette', 'aura-indigo')
+        ->assertSet('form.fields.gray-color-palette', 'neutral');
 
     // assert DB has 1 record in options table
     $this->assertDatabaseCount('options', 1);
@@ -63,7 +62,7 @@ test('Default Team Settings are created', function () {
     $this->assertIsArray($option->value);
 
     // assertJSON option value darkmode-type is auto
-    $this->assertJsonStringEqualsJsonString(json_encode($option->value), '{"darkmode-type":"auto","sidebar-type":"dark","color-palette":"aura","gray-color-palette":"slate","sidebar-size":"standard","sidebar-darkmode-type":"dark","interface-density":"comfortable","corner-radius":"rounded","appearance-expert-mode":false}');
+    $this->assertJsonStringEqualsJsonString(json_encode($option->value), '{"darkmode-type":"auto","sidebar-type":"light","color-palette":"aura-indigo","gray-color-palette":"neutral","sidebar-size":"standard","sidebar-darkmode-type":"dark","interface-density":"comfortable","corner-radius":"square","border-style":"thin","button-color":"neutral","font-family":"instrument","appearance-expert-mode":false}');
 });
 
 test('Team Settings can be saved', function () {
@@ -150,7 +149,7 @@ test('Team Settings can be saved', function () {
     $this->actingAs($this->user)
         ->get(route('aura.settings'))
         ->assertOk()
-        ->assertSee('--primary-400: 104 148 246;')
+        ->assertSee('--primary-400: 129 140 248;')
         ->assertDontSee('--primary-400: 248 113 113;')
         ->assertDontSee('--primary-400: 82 139 255;');
 });
@@ -224,16 +223,12 @@ test('different options apply correct classes', function ($settings) {
 
 ]);
 
-test('the navigation renders the sidebar size it is set to', function (string $size, string $width) {
+test('the navigation renders the sidebar size it is set to', function (string $size) {
     Livewire::test(Settings::class)
         ->set('form.fields.sidebar-size', $size)
         ->call('save')
         ->assertHasNoErrors();
 
     Livewire::test(Navigation::class)
-        ->assertSeeHtml('aura-sidebar-size-'.$size)
-        ->assertSeeHtml($width);
-})->with([
-    'standard' => ['standard', 'md:w-72'],
-    'compact' => ['compact', 'md:w-56'],
-]);
+        ->assertSeeHtml('aura-sidebar-size-'.$size);
+})->with(['standard', 'compact', 'dense']);

@@ -1,6 +1,6 @@
 # Livewire components
 
-Aura CMS targets Livewire 4. Its admin pages, tables, forms, media picker, modals, and resource editor are Livewire components. You can embed these components in your own views or extend them to customize their behavior.
+Aura CMS targets Livewire 4. Its admin pages, tables, forms, media picker, and modals are Livewire components. You can embed these components in your own views or extend them to customize their behavior.
 
 ## Component registration
 
@@ -44,7 +44,6 @@ The provider registers these short names.
 | `aura::edit-resource-field` | `Aura\Base\Livewire\EditResourceField` |
 | `edit-field` | `Aura\Base\Livewire\EditResourceField` |
 | `aura::create-resource` | `Aura\Base\Livewire\CreateResource` |
-| `aura::resource-editor` | `Aura\Base\Livewire\ResourceEditor` |
 | `aura::choose-template` | `Aura\Base\Livewire\ChooseTemplate` |
 | `aura::invite-user` | `Aura\Base\Livewire\InviteUser` |
 | `aura::user-teams` | `Aura\Base\Livewire\UserTeams` |
@@ -157,12 +156,12 @@ Aura uses Livewire 4 events for component coordination. These are the main publi
 | `openModal` | Any component to `aura::modals` | A component name, arguments, and optional modal attributes. See the modal section. |
 | `closeModal` | Create, edit, and other modal children | No argument closes all active modals. An id closes one entry. |
 | `refreshTable` | Create, edit, media, and table actions | Tells `Table` to refresh its rows. |
-| `refreshComponent` | Edit, View, and resource editor | Triggers the component's refresh listener. |
+| `refreshComponent` | Edit and View | Triggers the component's refresh listener. |
 | `reload` | Custom page or client event to Edit/View | Reloads the model and form, then dispatches `refreshComponent`. |
 | `saveModel` | Modal edit view | Calls `Edit::save()`. The built-in edit modal button dispatches this event to `aura::resource-edit`. |
 | `updateField` | Media picker/uploader to a form owner | Sends a `data` payload with `slug` and `value`; `MediaFields` writes it to `form.fields`. |
 | `selectedMediaUpdated` | Form owner to media uploader | Sends a `slug` and `value` payload so the uploader updates its selection. |
-| `openSlideOver` | Resource editor and navigation | Sends `target` and `parameters`; the matching slide-over calls its `activate()` method. |
+| `openSlideOver` | Navigation | Sends `target` and `parameters`; the matching slide-over calls its `activate()` method. |
 | `notify` | Any component | Sends named `message` and `type` parameters to the notification UI. |
 
 Dispatch a media field update with the same shape as the package components:
@@ -334,11 +333,9 @@ Enable `aura.features.global_search` to include global search in the application
 
 `aura::notifications` is a slide-over component with the target key `notifications`. Open it with `openSlideOver` and an empty `parameters` object. `aura::profile` and `aura::settings` are the full-page components for the corresponding routes. `aura::invite-user`, `aura::user-teams`, and the two-factor aliases are reusable account components.
 
-## Resource editor and widgets
+## Resource generator and widgets
 
-The resource editor is available in local and testing environments when `aura.features.resource_editor` is enabled. Its route, `aura.resource.editor`, requires a super admin. The editor refuses vendor resources and resources whose field definitions contain closures. It opens the field editor in a slide-over through the `openSlideOver` event.
-
-The resource generator modal, `aura::create-resource`, requires a super admin and cannot run in production. The editor uses `aura::choose-template` to let the user pick a template. The plugins page and styleguide are separate admin pages with their own routes.
+The resource generator modal, `aura::create-resource`, requires a super admin and cannot run in production. The plugins page and styleguide are separate admin pages with their own routes.
 
 The `aura::widgets` container receives a resource's widget definitions and model:
 
@@ -471,6 +468,5 @@ Focused package coverage for this page lives in `tests/Feature/Resource/Resource
 - [Record layouts](/docs/record-layouts)
 - [Table](/docs/table)
 - [Media Manager](/docs/media-manager)
-- [Resource editor](/docs/resource-editor)
 - [Widgets](/docs/widgets)
 - [Testing](/docs/testing)

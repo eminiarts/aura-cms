@@ -2,9 +2,9 @@
 <div x-data="{ selected: 'grid' }">
   <div class="flex items-center h-20">
     <h3 class="pr-4 text-2xl font-medium leading-6 text-gray-900">Media labrary</h3>
-    <button x-on:click="open = !open" type="button" class="p-2 text-sm bg-white border rounded-sm shadow-sm">Add New</button>
+    <button x-on:click="open = !open" type="button" class="p-2 text-sm bg-white border aura-radius-small shadow-sm">Add New</button>
   </div>
-<div class="flex items-center h-12 mt-5 mb-5 bg-white border  justify center">
+<div class="flex items-center h-12 mt-5 mb-5 bg-white border justify center">
 
     <div class="flex items-center p-4 justify center">
 
@@ -25,7 +25,7 @@
       </div>
 
       <div class="ml-4">
-        <select id="media-items" name="media-items" autocomplete="media-items" class="block w-48 h-10 bg-white border border-gray-500/30 rounded-sm cursor-pointer focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-sm">
+        <select id="media-items" name="media-items" autocomplete="media-items" class="block w-48 h-10 bg-white border border-gray-500/30 aura-radius-small cursor-pointer focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-sm">
           <option>All media items</option>
           <option>Images</option>
           <option>Audio</option>
@@ -39,7 +39,7 @@
       </div>
 
        <div class="ml-4">
-        <select id="dates" name="dates" autocomplete="dates" class="block w-48 h-10 bg-white border border-gray-500/30 rounded-sm cursor-pointer focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-sm">
+        <select id="dates" name="dates" autocomplete="dates" class="block w-48 h-10 bg-white border border-gray-500/30 aura-radius-small cursor-pointer focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-sm">
           <option>All dates</option>
           <option>Images</option>
           <option>Audio</option>
@@ -73,7 +73,7 @@
   <ul role="list" class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 xl:gap-x-8">
 
       <li class="relative">
-        <div class="block w-full overflow-hidden bg-gray-100 rounded-lg group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
+        <div class="block w-full overflow-hidden bg-gray-100 aura-radius-control group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
           <img src="https://images.unsplash.com/photo-1582053433976-25c00369fc93?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&amp;ixlib=rb-1.2.1&amp;auto=format&amp;fit=crop&amp;w=512&amp;q=80" alt="" class="object-cover pointer-events-none group-hover:opacity-75">
           <button type="button" class="absolute inset-0 focus:outline-none">
             <span class="sr-only">View details for IMG_4985.HEIC</span>
@@ -84,7 +84,7 @@
       </li>
 
       <li class="relative">
-        <div class="block w-full overflow-hidden bg-gray-100 rounded-lg group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
+        <div class="block w-full overflow-hidden bg-gray-100 aura-radius-control group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
           <img src="https://images.unsplash.com/photo-1614926857083-7be149266cda?ixlib=rb-1.2.1&amp;ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&amp;auto=format&amp;fit=crop&amp;w=512&amp;q=80" alt="" class="object-cover pointer-events-none group-hover:opacity-75">
           <button type="button" class="absolute inset-0 focus:outline-none">
             <span class="sr-only">View details for IMG_5214.HEIC</span>
@@ -95,7 +95,7 @@
       </li>
 
       <li class="relative">
-        <div class="block w-full overflow-hidden bg-gray-100 rounded-lg group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
+        <div class="block w-full overflow-hidden bg-gray-100 aura-radius-control group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
           <img src="https://images.unsplash.com/photo-1614705827065-62c3dc488f40?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&amp;ixlib=rb-1.2.1&amp;auto=format&amp;fit=crop&amp;w=512&amp;q=80" alt="" class="object-cover pointer-events-none group-hover:opacity-75">
           <button type="button" class="absolute inset-0 focus:outline-none">
             <span class="sr-only">View details for IMG_3851.HEIC</span>
@@ -106,7 +106,7 @@
       </li>
 
       <li class="relative">
-        <div class="block w-full overflow-hidden bg-gray-100 rounded-lg group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
+        <div class="block w-full overflow-hidden bg-gray-100 aura-radius-control group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
           <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&amp;ixlib=rb-1.2.1&amp;auto=format&amp;fit=crop&amp;w=512&amp;q=80" alt="" class="object-cover pointer-events-none group-hover:opacity-75">
           <button type="button" class="absolute inset-0 focus:outline-none">
             <span class="sr-only">View details for IMG_4278.HEIC</span>
@@ -117,7 +117,7 @@
       </li>
 
       <li class="relative">
-        <div class="block w-full overflow-hidden bg-gray-100 rounded-lg group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
+        <div class="block w-full overflow-hidden bg-gray-100 aura-radius-control group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
           <img src="https://images.unsplash.com/photo-1586348943529-beaae6c28db9?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&amp;ixlib=rb-1.2.1&amp;auto=format&amp;fit=crop&amp;w=512&amp;q=80" alt="" class="object-cover pointer-events-none group-hover:opacity-75">
           <button type="button" class="absolute inset-0 focus:outline-none">
             <span class="sr-only">View details for IMG_6842.HEIC</span>
@@ -128,7 +128,7 @@
       </li>
 
       <li class="relative">
-        <div class="block w-full overflow-hidden bg-gray-100 rounded-lg group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
+        <div class="block w-full overflow-hidden bg-gray-100 aura-radius-control group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
           <img src="https://images.unsplash.com/photo-1497436072909-60f360e1d4b1?ixlib=rb-1.2.1&amp;ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&amp;auto=format&amp;fit=crop&amp;w=512&amp;q=80" alt="" class="object-cover pointer-events-none group-hover:opacity-75">
           <button type="button" class="absolute inset-0 focus:outline-none">
             <span class="sr-only">View details for IMG_3284.HEIC</span>
@@ -139,7 +139,7 @@
       </li>
 
       <li class="relative">
-        <div class="block w-full overflow-hidden bg-gray-100 rounded-lg group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
+        <div class="block w-full overflow-hidden bg-gray-100 aura-radius-control group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
           <img src="https://images.unsplash.com/photo-1547036967-23d11aacaee0?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&amp;ixlib=rb-1.2.1&amp;auto=format&amp;fit=crop&amp;w=512&amp;q=80" alt="" class="object-cover pointer-events-none group-hover:opacity-75">
           <button type="button" class="absolute inset-0 focus:outline-none">
             <span class="sr-only">View details for IMG_4841.HEIC</span>
@@ -150,7 +150,7 @@
       </li>
 
       <li class="relative">
-        <div class="block w-full overflow-hidden bg-gray-100 rounded-lg group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
+        <div class="block w-full overflow-hidden bg-gray-100 aura-radius-control group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-offset-gray-100 focus-within:ring-primary-500">
           <img src="https://images.unsplash.com/photo-1492724724894-7464c27d0ceb?ixid=MXwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHw%3D&amp;ixlib=rb-1.2.1&amp;auto=format&amp;fit=crop&amp;w=512&amp;q=80" alt="" class="object-cover pointer-events-none group-hover:opacity-75">
           <button type="button" class="absolute inset-0 focus:outline-none">
             <span class="sr-only">View details for IMG_5644.HEIC</span>

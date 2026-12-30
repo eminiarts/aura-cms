@@ -56,10 +56,6 @@ _Avoid_: invite link, signup token
 The rules determining whether a person may become an Aura User or gain Membership through public registration or an Invitation. Every sign-in method obeys this policy and cannot grant admission independently.
 _Avoid_: social registration setting, provider registration policy
 
-**Resource Editor**:
-A local-development tool for editing resource definitions from the browser. Not a production feature; it only exists in local environments.
-_Avoid_: admin builder, schema editor
-
 **Attachment**:
 A stored media item: one uploaded file plus its metadata (title, alt text, mime type, size, dimensions).
 _Avoid_: media item, file record, upload
@@ -132,7 +128,7 @@ _Avoid_: Free Official Plugin, core workflow feature
 
 **Aura Forms**:
 The Commercial Plugin for building public, authenticated, or embedded forms that validate and retain Submissions and may map them into Aura Resources. It collects application data; it does not define developer-owned Resource schemas.
-_Avoid_: Resource Editor, resource form, contact-form field
+_Avoid_: resource form, contact-form field
 
 **Submission**:
 One captured response to an Aura Form, including its field values, processing status, and retention lifecycle.

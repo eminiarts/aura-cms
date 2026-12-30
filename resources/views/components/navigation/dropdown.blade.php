@@ -20,7 +20,7 @@
     $sidebarType = $settings['sidebar-type'] ?? 'primary';
     $isActive = Request::fullUrlIs($route ? route($route, $id) : '');
     $compactClass = $compact ? 'sidebar-item-compact px-2 h-8' : 'sidebar-item px-3 h-9';
-    $fontClass = $compact ? 'space-x-2 text-sm' : 'space-x-2.5 text-sm';
+    $fontClass = $compact ? 'space-x-2 text-[13px]' : 'space-x-2.5 text-[13px]';
 @endphp
 
 <div>
@@ -37,22 +37,22 @@
             <button
                     x-on:click="expanded = !expanded"
                     :aria-expanded="expanded.toString()"
-                    class="{{ $compactClass }} group flex justify-between items-center w-full rounded-lg transition-colors duration-150"
+                    class="{{ $compactClass }} group flex justify-between items-center w-full transition-colors duration-150"
                     :class="expanded ? 'aura-sidebar-dropdown-button-expanded' : 'aura-sidebar-dropdown-button'"
             >
                 <div class="flex items-center ml-0 font-medium {{ $fontClass }}">
                     {{ $title }}
                 </div>
 
-                <span x-cloak x-show="expanded" aria-hidden="true" class="ml-3 opacity-60 aura-sidebar-chevron">
+                <span x-cloak x-show="expanded" aria-hidden="true" class="ml-3 opacity-75 aura-sidebar-chevron">
                 <x-aura::icon.chevron-up class="w-4 h-4"/>
                 </span>
-                <span x-cloak x-show="!expanded" aria-hidden="true" class="ml-3 opacity-60 aura-sidebar-chevron">
+                <span x-cloak x-show="!expanded" aria-hidden="true" class="ml-3 opacity-75 aura-sidebar-chevron">
                 <x-aura::icon.chevron-down class="w-4 h-4"/>
                 </span>
             </button>
 
-            <div x-show="expanded" x-ref="container" x-cloak class="p-1.5" x-aura::collapse>
+            <div x-show="expanded" x-ref="container" x-cloak class="pt-0.5 pb-1 pl-3" x-aura::collapse>
                 {{ $slot }}
             </div>
         </div>
@@ -73,7 +73,7 @@
             interactive: true,
             })" x-ref="this">
             <button
-                    class="group flex justify-center items-center py-2 w-full rounded-lg transition-colors duration-150 aura-sidebar-dropdown-collapsed"
+                    class="group flex justify-center items-center py-2 w-full transition-colors duration-150 aura-sidebar-dropdown-collapsed"
             >
                 <div class="flex items-center ml-0 space-x-2.5 text-sm font-medium">
                     <div class="flex items-center ml-0 space-x-2.5 text-sm font-medium">

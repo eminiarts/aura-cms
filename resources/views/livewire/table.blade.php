@@ -1,4 +1,4 @@
-<div @selectfieldrows.window="selectRows($event.detail)" {{-- wire:poll.10000ms --}} x-data="{
+<div data-aura-resource="{{ $model->getSlug() }}" data-aura-page="index" @selectfieldrows.window="selectRows($event.detail)" {{-- wire:poll.10000ms --}} x-data="{
     selected: @entangle('selected'),
     rows: @js($rowIds),
     lastSelectedId: null,
@@ -181,66 +181,108 @@
             })
         }
     }">
-        @include($this->settings['views']['header'])
-
         @php
+            // No records at all (not a search or filter that matches nothing): there is nothing to search,
+            // arrange or filter yet, so the toolbar stays away and the empty state holds the one create button.
+            $collectionIsEmpty = $currentView !== 'kanban' && $rows->total() === 0
+                && blank($this->search ?? null) && blank($this->selectedFilter ?? null)
+                && empty(data_get($this->filters ?? [], 'custom'));
+            // An empty list page (not a related list) is one centred block with the create button
+            // (components/table/list-view): the header holds no create button, the toolbar waits for records.
+            $emptyPage = $collectionIsEmpty && ! optional(optional($this)->field)['name'];
         @endphp
 
-        <div class="mt-4">
+        @include($this->settings['views']['header'])
 
-            <div class="flex w-full flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        @if ($this->settings['widgets'] ?? false)
+            @include('aura::components.table.widgets')
+        @endif
+
+        @php
+            // A list without records has no toolbar: nothing to search, arrange or filter yet. An empty related
+            // list keeps its search only when it has one; its arranging controls wait as well.
+            $hasToolbar = ! $emptyPage && ($this->settings['search'] || $this->settings['settings'] || $this->settings['filters']
+                || ($this->settings['bulk_actions'] && $this->bulkActions));
+        @endphp
+
+        {{-- An index list and its toolbar share one outlined block (.aura-table-frame). Related lists, boards and
+             grids stay open, they sit inside other content or bring their own surfaces. --}}
+        <div @class([
+            'aura-table-frame' => $currentView === 'list' && ! $emptyPage && ! optional(optional($this)->field)['name'],
+            'mt-4' => $hasToolbar && ($currentView !== 'list' || optional(optional($this)->field)['name']),
+        ])>
+
+            {{-- One toolbar row: search grows, the controls keep their size and end on the content edge.
+                 Phones with a view switch get two rows: the search full width, then the view switch on the
+                 left and the labelled Filters button (and the view's settings as a "more" menu) on the right. --}}
+            @if ($hasToolbar)
+            @php
+                $hasViewSwitch = $model->tableGridView() || ($this->resolvedKanbanConfiguration()['enabled'] ?? false) || $model->tableKanbanView();
+                $twoRowsOnPhones = ! $collectionIsEmpty && $hasViewSwitch && ($this->settings['settings'] || $this->settings['filters']);
+                $columnsInActionsMenu = $this->settings['settings'] && $currentView == 'list' && $model->showTableSettings()
+                    && $this->settings['bulk_actions'] && $this->bulkActions
+                    && ($this->settings['views']['bulk_actions'] ?? null) === 'aura::components.table.bulk-actions';
+            @endphp
+            <div @class(['flex gap-2 items-center w-full aura-table-toolbar', 'max-sm:flex-wrap max-sm:gap-y-3' => $twoRowsOnPhones])>
 
                 @if ($this->settings['search'])
-                    <div class="w-full md:w-64 md:shrink-0">
+                    <div @class(['flex-1 min-w-0 md:max-w-sm', 'max-sm:basis-full' => $twoRowsOnPhones])>
                         <label for="table-search" class="sr-only">{{ __('Search') }}</label>
                         <div class="relative">
                             <div class="flex absolute inset-y-0 left-0 items-center pl-3 pointer-events-none">
-                                <svg class="w-4 h-4 text-gray-400" fill="currentColor"
-                                    viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-                                    <path fill-rule="evenodd"
-                                        d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                                        clip-rule="evenodd"></path>
-                                </svg>
+                                <x-aura::icon.search class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                             </div>
                             <input type="text" id="table-search"
-                                class="block h-10 w-full py-2 pl-9 pr-3 text-sm text-gray-900 bg-white rounded-lg border-0 ring-1 shadow-xs transition appearance-none placeholder:text-gray-400 dark:placeholder:text-gray-500 ring-gray-950/10 dark:bg-gray-800 dark:text-gray-100 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-primary-500 z-[1]"
-                                placeholder="{{ __('Search for items') }}" wire:model.live.debounce="search">
+                                class="block pr-3 pl-9 w-full text-base appearance-none aura-field aura-control-base sm:text-sm z-[1]"
+                                placeholder="{{ __('Search :resources…', ['resources' => Str::lower(__($model->pluralName()))]) }}" wire:model.live.debounce="search">
 
                         </div>
                     </div>
                 @endif
 
-                <div class="flex w-full items-center justify-end space-x-4 md:w-auto">
+                {{-- An empty list's controls hold only the desktop "more" menu: phones drop the wrapper, so the search reaches the edge. --}}
+                <div @class(['flex gap-2 items-center ml-auto shrink-0', 'max-sm:w-full' => $twoRowsOnPhones, 'max-sm:hidden' => $collectionIsEmpty])>
+
+                    @if (! $collectionIsEmpty)
 
                     {{-- Columns --}}
                     @if ($this->settings['settings'] || $this->settings['filters'])
-                        <div class="flex space-x-2">
 
+                        <div @class(['max-sm:mr-auto' => $twoRowsOnPhones])>
                             @include('aura::components.table.switch-view')
-
-                            @if ($this->settings['settings'])
-                                @if ($currentView == 'list' && $model->showTableSettings())
-                                    @include('aura::components.table.settings')
-                                @endif
-                            @endif
-
-                            @if ($this->settings['settings'])
-                                @if ($currentView == 'kanban' && $model->showTableSettings())
-                                    @include('aura::components.table.kanban-settings')
-                                @endif
-                            @endif
-
-                            @if ($this->settings['filters'])
-                                @include($this->settings['views']['filter'])
-                            @endif
                         </div>
+
+                        @if ($this->settings['settings'])
+                            @if ($currentView == 'list' && $model->showTableSettings())
+                                {{-- Phones: Columns is not a toolbar button of its own. With an actions menu it
+                                     becomes an item there (components/table/bulk-actions); without one its
+                                     trigger is the "more" button. --}}
+                                @include('aura::components.table.settings', ['phoneMenu' => $columnsInActionsMenu ? 'actions' : 'more'])
+                            @endif
+                        @endif
+
+                        {{-- Board settings: a labelled button from sm, the "more" menu at the end of the row on phones. --}}
+                        @if ($this->settings['settings'])
+                            @if ($currentView == 'kanban' && $model->showTableSettings())
+                                <div class="max-sm:order-last">
+                                    @include('aura::components.table.kanban-settings')
+                                </div>
+                            @endif
+                        @endif
+
+                        @if ($this->settings['filters'])
+                            @include($this->settings['views']['filter'], ['labelOnPhones' => $twoRowsOnPhones])
+                        @endif
                     @endif
 
                     @if ($this->settings['bulk_actions'])
                         @include($this->settings['views']['bulk_actions'])
                     @endif
+
+                    @endif
                 </div>
             </div>
+            @endif
 
             <div class="aura-table">
                 @if($this->settings['selectable'])

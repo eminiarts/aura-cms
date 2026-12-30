@@ -3,7 +3,7 @@
     <input type="text" wire:model="form.fields.features">
 
                 <div class="px-3 w-full md:w-1/3">
-                    <div class="flex flex-col justify-between my-3 bg-white rounded-lg border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
+                    <div class="flex flex-col justify-between my-3 bg-white aura-radius-control border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
                     <div class="flex justify-between items-center p-6">
                         <div class="flex items-center space-x-2">
 
@@ -35,7 +35,7 @@
                 </div>
 
                 <div class="px-3 w-full md:w-1/3">
-                    <div class="flex flex-col justify-between my-3 bg-white rounded-lg border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
+                    <div class="flex flex-col justify-between my-3 bg-white aura-radius-control border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
                     <div class="flex justify-between items-center p-6">
                         <div class="flex items-center space-x-2">
 
@@ -65,7 +65,7 @@
                 </div>
 
                 <div class="px-3 w-full md:w-1/3">
-                    <div class="flex flex-col justify-between my-3 bg-white rounded-lg border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
+                    <div class="flex flex-col justify-between my-3 bg-white aura-radius-control border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
                     <div class="flex justify-between items-center p-6">
                         <div class="flex items-center space-x-2">
 
@@ -95,7 +95,7 @@
                 </div>
 
                 <div class="px-3 w-full md:w-1/3">
-                    <div class="flex flex-col justify-between my-3 bg-white rounded-lg border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
+                    <div class="flex flex-col justify-between my-3 bg-white aura-radius-control border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
                     <div class="flex justify-between items-center p-6">
                         <div class="flex items-center space-x-2">
 
@@ -125,7 +125,7 @@
                 </div>
 
                 <div class="px-3 w-full md:w-1/3">
-                    <div class="flex flex-col justify-between my-3 bg-white rounded-lg border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
+                    <div class="flex flex-col justify-between my-3 bg-white aura-radius-control border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
                     <div class="flex justify-between items-center p-6">
                         <div class="flex items-center space-x-2">
 
@@ -157,7 +157,7 @@
                 </div>
 
                 <div class="px-3 w-full md:w-1/3">
-                    <div class="flex flex-col justify-between my-3 bg-white rounded-lg border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
+                    <div class="flex flex-col justify-between my-3 bg-white aura-radius-control border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
                     <div class="flex justify-between items-center p-6">
                         <div class="flex items-center space-x-2">
 
@@ -187,7 +187,7 @@
                 </div>
 
                 <div class="px-3 w-full md:w-1/3">
-                    <div class="flex flex-col justify-between my-3 bg-white rounded-lg border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
+                    <div class="flex flex-col justify-between my-3 bg-white aura-radius-control border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
                         <div class="flex justify-between items-center p-6">
                             <div class="flex items-center space-x-2">
 
@@ -217,7 +217,7 @@
                 </div>
 
                 <div class="px-3 w-full md:w-1/3">
-                    <div class="flex flex-col justify-between my-3 bg-white rounded-lg border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
+                    <div class="flex flex-col justify-between my-3 bg-white aura-radius-control border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
                         <div class="flex justify-between items-center p-6">
                             <div class="flex items-center space-x-2">
 
@@ -246,7 +246,7 @@
                 </div>
 
                 <div class="px-3 w-full md:w-1/3">
-                    <div class="flex flex-col justify-between my-3 bg-white rounded-lg border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
+                    <div class="flex flex-col justify-between my-3 bg-white aura-radius-control border shadow-md border-gray-400/30 dark:bg-gray-800 dark:border-gray-700 md:ml-3">
                             <div class="flex justify-between items-center p-6">
                                 <div class="flex items-center space-x-2">
 

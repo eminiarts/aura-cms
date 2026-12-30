@@ -98,7 +98,8 @@ class GlobalSearch extends Component
                 $item['view_url'] = route('aura.user.view', ['id' => $item->id]);
             } elseif ($item instanceof Resource) {
                 $item['type'] = $item->getType();
-                $item['view_url'] = route('aura.'.$item->getSlug().'.view', ['id' => $item->getKey()]);
+                // Attachments have no view page, only the media index.
+                $item['view_url'] = $item->viewUrl() ?? $item->indexUrl();
             } else {
                 $item['view_url'] = route('aura.user.view', ['id' => $item->id]);
             }

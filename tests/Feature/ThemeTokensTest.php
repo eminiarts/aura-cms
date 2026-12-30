@@ -1,5 +1,6 @@
 <?php
 
+use Aura\Base\ThemePresets;
 use Aura\Base\ThemeTokens;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Filesystem\Filesystem;
@@ -7,6 +8,7 @@ use Illuminate\Filesystem\Filesystem;
 test('theme token defaults expose the stable light and dark contract', function () {
     expect(config('aura.theme.font'))->toBe([
         'family' => [
+            'Inter',
             'ui-sans-serif',
             'system-ui',
             'sans-serif',
@@ -15,10 +17,11 @@ test('theme token defaults expose the stable light and dark contract', function 
             'Segoe UI Symbol',
             'Noto Color Emoji',
         ],
-        'stylesheet' => false,
+        'stylesheet' => 'vendor/aura/public/inter.css',
     ])->and(config('aura.theme.colors.light'))->toBe([
         'primary' => 'var(--primary-600)',
         'background' => '255 255 255',
+        'canvas' => 'var(--gray-100)',
         'panel' => '250 250 250',
         'border' => '228 228 231',
         'text' => '24 24 27',
@@ -31,6 +34,7 @@ test('theme token defaults expose the stable light and dark contract', function 
     ])->and(config('aura.theme.colors.dark'))->toBe([
         'primary' => 'var(--primary-600)',
         'background' => '9 9 11',
+        'canvas' => 'var(--gray-950)',
         'panel' => '24 24 27',
         'border' => '63 63 70',
         'text' => '244 244 245',
@@ -68,7 +72,7 @@ test('expert tokens override presets only while expert mode is enabled', functio
 
     $settings['appearance-expert-mode'] = false;
 
-    expect(ThemeTokens::design($settings)['--aura-panel-radius'])->toBe('0.75rem')
+    expect(ThemeTokens::design($settings)['--aura-panel-radius'])->toBe('0.5rem')
         ->and(ThemeTokens::colors($settings, 'light')['background'])->toBe('255 255 255')
         ->and(ThemeTokens::sidebarColors($settings, 'light'))->toBe([]);
 });
@@ -79,7 +83,10 @@ test('renderer emits the semantic variables for both color schemes', function ()
     ])->render();
 
     expect($html)
-        ->toContain('--aura-font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";')
+        ->toContain('--aura-font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;')
+        ->toContain('--aura-color-canvas: var(--gray-100);')
+        ->toContain('--primary-600: 79 70 229;')
+        ->toContain('--aura-button-bg: var(--gray-900);')
         ->toContain('--aura-color-primary: var(--primary-600);')
         ->toContain('--aura-color-background: 255 255 255;')
         ->toContain('--aura-color-panel: 250 250 250;')
@@ -105,11 +112,103 @@ test('design presets emit stable density radius and sidebar variables', function
     ]))->toMatchArray([
         '--aura-panel-padding' => '1rem',
         '--aura-layout-gap' => '1rem',
+        '--aura-table-cell-padding-y' => '0.375rem',
         '--aura-panel-radius' => '0rem',
         '--aura-control-radius' => '0rem',
         '--aura-sidebar-item-height' => '1.75rem',
         '--aura-sidebar-icon-size' => '1rem',
     ]);
+});
+
+test('table cell padding follows the interface density', function () {
+    expect(ThemeTokens::design([])['--aura-table-cell-padding-y'])->toBe('0.625rem')
+        ->and(ThemeTokens::design(['interface-density' => 'compact'])['--aura-table-cell-padding-y'])->toBe('0.375rem');
+});
+
+test('design emits one fixed control height per size in every preset', function () {
+    $heights = [
+        '--aura-control-height-xs' => '1.75rem',
+        '--aura-control-height-sm' => '2rem',
+        '--aura-control-height' => '2.25rem',
+        '--aura-control-height-lg' => '2.75rem',
+        '--aura-control-height-xl' => '3.25rem',
+    ];
+
+    expect(ThemeTokens::design([]))->toMatchArray($heights)
+        ->and(ThemeTokens::design([
+            'interface-density' => 'compact',
+            'corner-radius' => 'square',
+            'sidebar-size' => 'dense',
+        ]))->toMatchArray($heights);
+});
+
+test('expert mode overrides the base control height only', function () {
+    $settings = [
+        'appearance-expert-mode' => true,
+        'expert-control-height' => 40,
+    ];
+
+    expect(ThemeTokens::designOverrides())->toHaveKey('expert-control-height', '--aura-control-height')
+        ->and(ThemeTokens::design($settings))->toMatchArray([
+            '--aura-control-height' => '40px',
+            '--aura-control-height-xs' => '1.75rem',
+            '--aura-control-height-sm' => '2rem',
+            '--aura-control-height-lg' => '2.75rem',
+        ])
+        ->and(ThemeTokens::design([...$settings, 'appearance-expert-mode' => false])['--aura-control-height'])->toBe('2.25rem')
+        ->and(ThemeTokens::design([...$settings, 'expert-control-height' => 200])['--aura-control-height'])->toBe('2.25rem');
+});
+
+test('the layout prints the control height variables', function () {
+    $html = view('aura::components.layout.colors', [
+        'settings' => ThemeTokens::resolve(),
+    ])->render();
+
+    expect($html)
+        ->toContain('--aura-control-height: 2.25rem;')
+        ->toContain('--aura-control-height-xs: 1.75rem;')
+        ->toContain('--aura-control-height-lg: 2.75rem;');
+});
+
+test('settings or a config from before border-style keep their look, a new install gets the new one', function () {
+    $new = ThemeTokens::resolve();
+    $record = ThemeTokens::resolve(['color-palette' => 'aura', 'sidebar-type' => 'dark']);
+    $withoutThemeKeys = ThemeTokens::resolve(['logo' => [1]]);
+
+    config(['aura.theme' => ['color-palette' => 'emerald', 'sidebar-type' => 'primary']]);
+    $config = ThemeTokens::resolve();
+
+    expect($new)->toMatchArray(['color-palette' => 'aura-indigo', 'corner-radius' => 'square', 'button-color' => 'neutral', 'font-family' => 'instrument'])
+        ->and($withoutThemeKeys['corner-radius'])->toBe('square')
+        ->and($record)->toMatchArray(['color-palette' => 'aura', 'gray-color-palette' => 'slate', 'corner-radius' => 'rounded', 'button-color' => 'primary', 'font-family' => null])
+        ->and(ThemeTokens::fontFamily($record))->toStartWith('"Inter"')
+        ->and($config)->toMatchArray(['color-palette' => 'emerald', 'sidebar-type' => 'primary', 'corner-radius' => 'rounded', 'button-color' => 'primary']);
+});
+
+test('border and button settings set their variables', function () {
+    expect(ThemeTokens::design(['border-style' => 'none'])['--aura-border-width'])->toBe('0px')
+        ->and(ThemeTokens::design(['border-style' => 'medium'])['--aura-border-width'])->toBe('2px')
+        ->and(ThemeTokens::design(['border-style' => 'nonsense'])['--aura-border-width'])->toBe('1px')
+        ->and(ThemeTokens::buttonColors(['button-color' => 'primary'], 'light')['--aura-button-bg'])->toBe('var(--primary-600)')
+        ->and(ThemeTokens::buttonColors(['button-color' => 'neutral'], 'dark')['--aura-button-text'])->toBe('var(--gray-950)');
+});
+
+test('every preset names existing options, palettes and a thumbnail', function () {
+    $catalog = ThemeTokens::catalog();
+
+    foreach (ThemePresets::all() as $slug => $preset) {
+        $settings = $preset['settings'];
+
+        expect($catalog['palettes']['primary'])->toHaveKey($settings['color-palette'])
+            ->and($catalog['palettes']['gray'])->toHaveKey($settings['gray-color-palette'])
+            ->and($catalog['fonts'])->toHaveKey($settings['font-family'])
+            ->and($catalog['buttons'])->toHaveKey($settings['button-color'])
+            ->and(file_exists(dirname(__DIR__, 2)."/resources/public/img/presets/{$slug}.webp"))->toBeTrue();
+
+        foreach ($catalog['presets'] as $setting => $options) {
+            expect($options)->toHaveKey($settings[$setting]);
+        }
+    }
 });
 
 test('scoped renderer isolates temporary preview variables and scripts', function () {
@@ -179,6 +278,7 @@ test('font family serializer removes only matching outer quote pairs', function 
 test('renderer preserves quoted custom font names in the font CSS variable', function () {
     $html = view('aura::components.layout.colors', [
         'settings' => [
+            'font-family' => null,
             'font' => [
                 'family' => ['Brand "Quoted"', 'C:\\Fonts\\Acme', 'sans-serif'],
             ],
@@ -219,10 +319,11 @@ test('host and stored settings override tokens without losing package defaults',
         ->and(ThemeTokens::colors($theme, 'dark')['danger'])->toBe('220 38 38');
 });
 
-test('font stylesheet is absent by default and accepts only a local asset path', function () {
+test('font stylesheet defaults to the bundled font and accepts only a local asset path', function () {
     $defaultHtml = view('aura::components.layout.styles', ['settings' => []])->render();
     $localHtml = view('aura::components.layout.styles', [
         'settings' => [
+            'font-family' => null,
             'font' => [
                 'family' => ['Acme Sans', 'sans-serif'],
                 'stylesheet' => 'fonts/acme-sans.css',
@@ -231,16 +332,23 @@ test('font stylesheet is absent by default and accepts only a local asset path',
     ])->render();
 
     expect($defaultHtml)
-        ->not->toContain('inter.css')
+        ->toContain('href="http://localhost/vendor/aura/public/instrument-sans.css"')
         ->not->toContain('fonts.googleapis.com')
         ->not->toContain('fonts.gstatic.com')
         ->and($localHtml)
+        ->not->toContain('inter.css')
         ->toContain('href="http://localhost/fonts/acme-sans.css"')
         ->toContain('--aura-font-sans: "Acme Sans", sans-serif;');
+
+    // A host that wants a system font switches the stylesheet off.
+    expect(view('aura::components.layout.styles', [
+        'settings' => ['font-family' => null, 'font' => ['family' => ['system-ui', 'sans-serif'], 'stylesheet' => false]],
+    ])->render())->not->toContain('inter.css');
 
     foreach (['https://fonts.example.com/theme.css', '//fonts.example.com/theme.css', 'data:text/css,body{}'] as $remoteStylesheet) {
         $html = view('aura::components.layout.styles', [
             'settings' => [
+                'font-family' => null,
                 'font' => [
                     'stylesheet' => $remoteStylesheet,
                 ],
@@ -270,6 +378,7 @@ test('active views and host scaffold have no fixed Inter dependency', function (
 
 test('renderer rejects malformed token values', function () {
     $theme = ThemeTokens::resolve([
+        'font-family' => null,
         'font' => [
             'family' => ['</style><script>alert(1)</script>'],
         ],
@@ -281,9 +390,8 @@ test('renderer rejects malformed token values', function () {
         ],
     ]);
 
-    expect(ThemeTokens::fontFamily($theme))->toBe(
-        'ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"',
-    )->and(ThemeTokens::colors($theme, 'light')['text'])->toBe('24 24 27')
+    // The malformed family is dropped and the package's font takes its place.
+    expect(ThemeTokens::fontFamily($theme))->toBe('"Instrument Sans", ui-sans-serif, system-ui, sans-serif')->and(ThemeTokens::colors($theme, 'light')['text'])->toBe('24 24 27')
         ->and(ThemeTokens::colors($theme, 'light')['danger'])->toBe('220 38 38');
 });
 
@@ -321,7 +429,7 @@ PHP);
             ->and($cachedConfiguration['aura']['theme']['colors']['light']['primary'])
             ->toBe('var(--primary-600)')
             ->and($cachedConfiguration['aura']['theme']['font']['stylesheet'])
-            ->toBeFalse();
+            ->toBe('vendor/aura/public/inter.css');
     } finally {
         $filesystem->deleteDirectory($basePath);
     }

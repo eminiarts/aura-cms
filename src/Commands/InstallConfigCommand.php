@@ -2,6 +2,8 @@
 
 namespace Aura\Base\Commands;
 
+use Aura\Base\ThemePalettes;
+use Aura\Base\ThemeTokens;
 use Illuminate\Console\Command;
 
 use function Laravel\Prompts\confirm;
@@ -74,59 +76,29 @@ class InstallConfigCommand extends Command
             && confirm('Do you want to modify the default theme?');
 
         if ($modifyTheme) {
+            $choices = [
+                'color-palette' => ThemeTokens::paletteNames(),
+                'gray-color-palette' => array_keys(ThemePalettes::GRAY),
+                'darkmode-type' => ['auto', 'light', 'dark'],
+                'font-family' => ['instrument', 'inter', 'system', 'mono'],
+                'sidebar-size' => ['standard', 'compact', 'dense'],
+                'sidebar-type' => ['primary', 'light', 'dark'],
+                'interface-density' => ['comfortable', 'compact'],
+                'corner-radius' => ['rounded', 'subtle', 'square'],
+                'border-style' => ['none', 'thin', 'medium'],
+                'button-color' => ['neutral', 'primary'],
+            ];
+
             foreach (($config['theme'] ?? []) as $option => $currentValue) {
 
                 if (in_array($option, ['login-bg', 'login-bg-darkmode', 'app-favicon', 'app-favicon-darkmode', 'sidebar-darkmode-type'])) {
                     continue;
                 }
 
-                if ($option == 'color-palette') {
-                    $choices = ['aura', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'mountain-meadow', 'sandal', 'slate', 'gray', 'zinc', 'neutral', 'stone'];
+                if (isset($choices[$option])) {
                     $newValue = select(
                         label: "Select value for '{$option}':",
-                        options: $choices,
-                        default: $currentValue
-                    );
-                } elseif ($option == 'gray-color-palette') {
-                    $choices = ['slate', 'purple-slate', 'gray', 'zinc', 'neutral', 'stone', 'blue', 'smaragd', 'dark-slate', 'blackout'];
-                    $newValue = select(
-                        label: "Select value for '{$option}':",
-                        options: $choices,
-                        default: $currentValue
-                    );
-                } elseif ($option == 'darkmode-type') {
-                    $choices = ['auto', 'light', 'dark'];
-                    $newValue = select(
-                        label: "Select value for '{$option}':",
-                        options: $choices,
-                        default: $currentValue
-                    );
-                } elseif ($option == 'sidebar-size') {
-                    $choices = ['standard', 'compact', 'dense'];
-                    $newValue = select(
-                        label: "Select value for '{$option}':",
-                        options: $choices,
-                        default: $currentValue
-                    );
-                } elseif ($option == 'sidebar-type') {
-                    $choices = ['primary', 'light', 'dark'];
-                    $newValue = select(
-                        label: "Select value for '{$option}':",
-                        options: $choices,
-                        default: $currentValue
-                    );
-                } elseif ($option == 'interface-density') {
-                    $choices = ['comfortable', 'compact'];
-                    $newValue = select(
-                        label: "Select value for '{$option}':",
-                        options: $choices,
-                        default: $currentValue
-                    );
-                } elseif ($option == 'corner-radius') {
-                    $choices = ['rounded', 'subtle', 'square'];
-                    $newValue = select(
-                        label: "Select value for '{$option}':",
-                        options: $choices,
+                        options: $choices[$option],
                         default: $currentValue
                     );
                 } elseif (is_array($currentValue)) {

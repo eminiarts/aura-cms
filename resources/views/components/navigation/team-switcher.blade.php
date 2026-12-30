@@ -4,21 +4,9 @@
   'route' => null,
   'strict' => true,
   'compact' => false,
-  'title' => ''
+  'title' => '',
+  'placement' => 'top-start',
 ])
-
-@php
-    $settings = app('aura')::getOption('settings');
-@endphp
-
-@php
-    if ($settings) {
-        $sidebarType = $settings['sidebar-type'] ?? 'primary';
-    } else {
-        $sidebarType = 'primary';
-    }
-@endphp
-
 
 <div x-data="{ active: {{ (Request::fullUrlIs($route ? route($route, $id) : '') ? ' 1' : '0')  }}, compact: {{ $compact ? '1' : '0' }} }"
      class="w-full">
@@ -46,7 +34,7 @@
               theme: 'aura-small',
               trigger: 'click',
               offset: [0, 8],
-              placement: 'top-start',
+              placement: @js($placement),
               content: @js((string)$slot),
               allowHTML: true,
               interactive: true,
@@ -70,12 +58,12 @@
         });
       }
     }">
-        <div x-ref="this" role="button" tabindex="0" class="flex justify-between items-center px-2 py-1.5 w-full text-sm font-medium rounded-lg cursor-pointer aura-sidebar-team-switcher">
+        <div x-ref="this" role="button" tabindex="0" class="flex justify-between items-center px-2 py-1.5 w-full text-sm font-medium cursor-pointer aura-sidebar-team-switcher">
             <span class="min-w-0 flex-1">{{ $title }}</span>
 
-            <div class="ml-2 opacity-50 hide-collapsed">
-                <!-- svg chevron up down -->
-                <x-aura::icon.chevron-up class="w-4 h-4"/>
+            {{-- Up-down selector mark: this opens a menu, it does not expand in place. --}}
+            <div class="ml-2 opacity-50 shrink-0 hide-collapsed">
+                <x-aura::icon.caret direction="up-down" class="w-3.5 h-3.5" />
             </div>
         </div>
 

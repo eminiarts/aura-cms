@@ -34,12 +34,11 @@ test('Settings Component can be rendered', function () {
 test('Default Team Settings are created without teams', function () {
     // Default Team Settings
     Livewire::test(Settings::class)
-        ->assertSee('Settings')
-        ->assertSee('primary')
+        ->assertSee('Appearance')
         ->assertSet('form.fields.darkmode-type', 'auto')
-        ->assertSet('form.fields.sidebar-type', 'dark')
-        ->assertSet('form.fields.color-palette', 'aura')
-        ->assertSet('form.fields.gray-color-palette', 'slate');
+        ->assertSet('form.fields.sidebar-type', 'light')
+        ->assertSet('form.fields.color-palette', 'aura-indigo')
+        ->assertSet('form.fields.gray-color-palette', 'neutral');
 
     // assert DB has 1 record in options table
     $this->assertDatabaseCount('options', 1);

@@ -79,15 +79,16 @@ describe('Boolean Field Rendering', function () {
 
     test('renders in create form', function () {
         Livewire::test(Create::class, ['slug' => 'boolean'])
-            ->assertSee('Create Boolean Model')
+            ->assertSee('New boolean model')
             ->assertSee('Boolean for Test')
             ->assertSeeHtml('<button x-ref="toggle"');
     });
 
     test('renders toggle button styles', function () {
+        // Track colours come from .aura-toggle (resources/css/app.css), keyed on aria-checked.
         Livewire::test(Create::class, ['slug' => 'boolean'])
-            ->assertSeeHtml('bg-gray-300')
-            ->assertSeeHtml('bg-primary-600');
+            ->assertSeeHtml('aura-toggle boolean')
+            ->assertSeeHtml(':aria-checked="value ? \'true\' : \'false\'"');
     });
 });
 

@@ -1,36 +1,25 @@
 <div>
-    @section('title', __($resource->getPluralName()))
+    @section('title', $resource->pluralName())
 
     {{ app('aura')::injectView('index_before') }}
 
-    <div class="flex justify-between items-start">
+    @php
+        // A list page is a top-level page, the top bar names it. A list under another page (Options under
+        // Settings) brings its own trail "Settings / Options".
+        $breadcrumbParent = $resource->indexBreadcrumbParent();
+    @endphp
 
-        <x-aura::breadcrumbs>
-            <x-aura::breadcrumbs.li :href="route('aura.dashboard')" title="" icon="dashboard"
-                iconClass="text-gray-500 w-6 h-6 mr-0" />
-            <x-aura::breadcrumbs.li :title="__($resource->getPluralName())" />
-        </x-aura::breadcrumbs>
-
-        <div>
-            @if (config('aura.features.resource_editor'))
-                    @if ($resource->isAppResource())
-                        <x-aura::button.transparent :href="route('aura.resource.editor', $slug)" size="">
-                            <x-aura::icon icon="cog" class="mr-2" />
-                            {{ __('Edit Resource') }}
-                        </x-aura::button.transparent>
-                    @endif
-            @endif
+    @if ($breadcrumbParent)
+        <div class="hidden sm:block">
+            <x-aura::breadcrumbs>
+                <x-aura::breadcrumbs.li :href="route('aura.dashboard')" title="" icon="dashboard" />
+                <x-aura::breadcrumbs.li :href="$breadcrumbParent['href']" :title="$breadcrumbParent['title']" />
+                <x-aura::breadcrumbs.li :title="$resource->pluralName()" />
+            </x-aura::breadcrumbs>
         </div>
-    </div>
-
-    {{ app('aura')::injectView('widgets_before') }}
-
-    @if ($widgets = $resource->widgets())
-        @livewire('aura::widgets', ['widgets' => $widgets, 'model' => $resource])
     @endif
 
-    {{ app('aura')::injectView('widgets_after') }}
-
-
-    <livewire:aura::table :model="$resource" :settings="$resource->indexTableSettings()" />
+    {{-- The resource's widgets render inside the table, between the page header and the toolbar
+         (components/table/widgets), so the page reads title first. --}}
+    <livewire:aura::table :model="$resource" :settings="array_merge(['widgets' => true], $resource->indexTableSettings())" />
 </div>

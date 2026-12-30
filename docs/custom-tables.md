@@ -199,27 +199,6 @@ php artisan migrate
 
 Generating the migration does not apply it to the database. For an existing table, write a new versioned migration instead of rewriting one that has already run.
 
-## Resource Editor schema helpers
-
-The Resource Editor can generate schema changes when you save fields. This feature is disabled by default:
-
-~~~php
-// config/aura.php
-'features' => [
-    'custom_tables_for_resources' => false,
-],
-~~~
-
-The `custom_tables_for_resources` setting controls how these changes are applied. Its listeners run when the local Resource Editor emits a `SaveFields` event. Editing field definitions directly in PHP does not trigger them.
-
-| Value | Behaviour |
-|---|---|
-| `false` | No custom-table migration listener runs. |
-| `'multiple'` | A field change writes an `update_{table}_table_*` migration and attempts to run `migrate`. |
-| `true` or `'single'` | The listener rewrites the `create_{table}_table` migration and calls `aura:schema-update`. The command adds missing columns and, with the listener's options, drops columns removed from the generated schema. It does not change the type of an existing column. |
-
-Review generated migrations before applying them. Use a normal, hand-written migration when a field change needs data conversion, a type change, a rename with data preservation, or a production rollout.
-
 ## Convert an existing posts resource
 
 The conversion command accepts a resource class:

@@ -14,9 +14,12 @@ The published `config/aura.php` contains these theme defaults:
     'color-palette' => 'aura',
     'gray-color-palette' => 'slate',
     'darkmode-type' => 'auto',       // auto, light, or dark
-    'sidebar-size' => 'standard',    // standard or compact
+    'sidebar-size' => 'standard',    // standard, compact, or dense
     'sidebar-type' => 'dark',        // primary, light, or dark
     'sidebar-darkmode-type' => 'dark',
+    'interface-density' => 'comfortable', // comfortable or compact
+    'corner-radius' => 'rounded',    // rounded, subtle, or square
+    'appearance-expert-mode' => false,
 
     'login-bg' => false,
     'login-bg-darkmode' => false,
@@ -38,24 +41,32 @@ Open `/admin/settings` to change the theme. If you changed the admin path in
 access the page. Other users receive a 403 response, and disabling the feature
 makes the page return a 404.
 
-## The Settings screen
+## The Appearance page
 
-The form contains these fields:
+The controls sit on the left, a preview on the right. Every change shows at once on the whole admin and is saved
+only when you click Save. **Overview** is a sample page, **Fields** shows every field type with the theme, and
+**Presets** holds 15 complete looks (`Aura\Base\ThemePresets`).
 
-| Field | Slug | Options |
+| Setting | Slug | Options |
 | --- | --- | --- |
-| Logo | `logo` | Uploaded image |
-| Logo dark mode | `logo-darkmode` | Uploaded image |
-| Size | `sidebar-size` | `standard`, `compact` |
-| Sidebar | `sidebar-type` | `primary`, `light`, `dark` |
-| Dark mode | `darkmode-type` | `auto`, `light`, `dark` |
-| Sidebar dark mode | `sidebar-darkmode-type` | `primary`, `light`, `dark` |
-| Primary color palette | `color-palette` | 39 presets or `custom` |
-| Gray color palette | `gray-color-palette` | 14 presets or `custom` |
+| Color mode | `darkmode-type` | `light`, `auto`, `dark` |
+| Primary color | `color-palette` | 40 palettes or `custom`. The picker shows 21 of them and the saved one |
+| Gray palette | `gray-color-palette` | 14 palettes or `custom` |
+| Font | `font-family` | `instrument`, `inter`, `system`, `mono` |
+| Density | `interface-density` | `comfortable`, `compact` |
+| Radius | `corner-radius` | `rounded`, `subtle`, `square` |
+| Border | `border-style` | `none`, `thin`, `medium` |
+| Buttons | `button-color` | `neutral`, `primary` |
+| Sidebar size | `sidebar-size` | `standard`, `compact`, `dense` |
+| Sidebar (light mode) | `sidebar-type` | `light`, `dark`, `primary` |
+| Sidebar (dark mode) | `sidebar-darkmode-type` | `dark`, `primary`, `light` |
+| Logos | `logo`, `logo-darkmode` | Uploaded images |
 
-The Sidebar dark mode field appears only when dark mode is set to auto.
-Choosing a custom palette reveals color fields for its 12 shades: 25, 50, 100,
+Choosing a custom palette starts from the shades on screen and opens a field for each of the 12 shades: 25, 50, 100,
 200, 300, 400, 500, 600, 700, 800, 900, and 950.
+
+An app whose saved settings or theme config are older than `border-style` keeps its look: `ThemeTokens::resolve()`
+fills the gaps with the defaults of that time.
 
 On the first visit, Aura creates a settings record using your configured dark
 mode, sidebar appearance and size, and primary and gray palettes. It also
@@ -83,16 +94,22 @@ empty array if no record exists, without falling back to global settings.
 Aura caches these reads for one hour. The layout uses the theme configuration
 as a fallback when it generates CSS.
 
-The Settings screen has no live preview. Reload after saving to apply the new
-styles and dark mode setting.
+Guest pages (login, register, forgot and reset password) have no current team.
+With teams enabled and exactly one team, they use that team's saved appearance.
+With several teams they show no team's settings and use the theme
+configuration.
+
+The appearance fields (dark mode, sidebar, density, radius, palettes and the
+expert values) preview live on the Settings page. "Discard changes" restores
+the saved values; nothing is stored until you save.
 
 ## Color palettes
 
-The primary palette offers 39 presets. Use these slugs when configuring a
+The primary palette offers 40 presets. Use these slugs when configuring a
 palette in code:
 
 ```text
-aura, red, orange, amber, yellow, lime, forest-green, green, emerald,
+aura-indigo, aura, red, orange, amber, yellow, lime, forest-green, green, emerald,
 mountain-meadow, teal, ocean-breeze, cyan, sky, blue, indigo, violet,
 purple, fuchsia, pink, rose, sandal, desert-sand, salmon, autumn-rust,
 slate, dark-slate, blackout, obsidian, amethyst, opal, gray, zinc, neutral,
@@ -271,33 +288,164 @@ Other palettes use the fallback values unless they provide their own overrides.
 `sidebar-type` selects the light-mode CSS:
 
 - `primary` uses the sidebar variables.
-- `light` uses `bg-gray-50` with dark text.
-- `dark` uses `#18181b` with light text.
+- `light` lies on the page canvas (`--aura-color-canvas`) with dark text.
+- `dark` uses the darkest steps of the gray palette with light text.
 
 The sidebar's dark mode appearance, configured with `sidebar-darkmode-type`,
 applies whenever the admin renders in dark mode, including when dark mode is
 forced.
 
-The Size setting controls the sidebar width and item size. `standard` renders
-an 18rem sidebar (`md:w-72`) with 36px items. `compact` and `dense` render a
-14rem sidebar (`md:w-56`) with 32px and 28px items.
+The size setting controls the sidebar width (`--aura-sidebar-width`: 15rem, 14rem or 13.5rem) and the size of its
+items. Closed, the sidebar is a rail of icons. On phones it is a drawer.
 
 ## Advanced appearance
 
-The Settings page also sets the interface density and corner radius:
+Four settings control spacing, radius, borders and sidebar size. Each preset
+writes a set of CSS variables on `:root`, together with the fixed control
+heights; `Aura\Base\ThemeTokens::design()` resolves them and
+`layout/colors.blade.php` prints them. Components read the
+variables, so one setting restyles the whole admin.
 
-- `interface-density`: `comfortable` or `compact` panel padding and gaps.
-- `corner-radius`: `rounded`, `subtle` or `square` panels and controls.
+### Interface density (`interface-density`)
 
-Both are emitted as CSS variables such as `--aura-panel-padding` and
-`--aura-panel-radius`. Appearance changes preview live on the Settings page
-and can be discarded until they are saved.
+| Variable | `comfortable` (default) | `compact` | Expert setting | Read by |
+| --- | --- | --- | --- | --- |
+| `--aura-panel-padding` | `1.25rem` (20px) | `1rem` (16px) | `expert-panel-padding` | `.aura-card` (panels, dashboard panels and stat cards, widgets), the Settings sub-panels (`.aura-group-section`), the login card (`.aura-login-card`: 1.5× on phones, 2× from `sm`), `.aura-card-bleed` (sparklines) |
+| `--aura-panel-small-padding` | `0.5rem` (8px) | `0.375rem` (6px) | `expert-panel-small-padding` | `.aura-card-small` |
+| `--aura-layout-gap` | `1.5rem` (24px) | `1rem` (16px) | `expert-layout-gap` | Space between panels and columns: `.aura-layout-grid`, `.aura-widget-grid`, settings panels |
+| `--aura-section-gap` | `1rem` (16px) | `0.75rem` (12px) | `expert-section-gap` | Space below a group inside a panel: Settings sub-panels (`.aura-group-section`) and top-level Settings groups |
+| `--aura-table-cell-padding-y` | `0.625rem` (10px) | `0.375rem` (6px) | – | Vertical padding of table cells: `.aura-table-cell` (resource and relation table rows, the Plugins and user Teams tables) and `.aura-table-heading-cell` (column headings, 2px less) |
 
-Expert mode (`appearance-expert-mode`) exposes the individual spacing, radius,
-sidebar size and sidebar color values in pixels and hex colors. They start
-from the selected presets, and changing a preset updates the values it
-governs. "Restore expert defaults" resets them to the presets. Turning expert
-mode off renders the presets unchanged and keeps the expert values for later.
+### Corner radius (`corner-radius`)
+
+| Variable | `rounded` | `subtle` | `square` (default) | Expert setting | Read by |
+| --- | --- | --- | --- | --- | --- |
+| `--aura-panel-radius` | `0.5rem` (8px) | `0.375rem` (6px) | `0rem` | `expert-panel-radius` | `.aura-card`, `.aura-radius-panel` (kanban column, bulk-action bar, dropdown, modal, toast, global search), the user menu popover (tippy theme `aura-small`), `.aura-group-section`, `.aura-login-card` |
+| `--aura-control-radius` | `0.375rem` (6px) | `0.25rem` (4px) | `0rem` | `expert-control-radius` | `.aura-button`, `.aura-field` (inputs, selects, textareas, addons, tags, date picker, code editor), `.aura-card-small`, pagination, `.aura-radius-control` (list rows and icon tiles inside panels, kanban cards, close and dismiss buttons, search results), segmented controls (`.aura-segmented`, items 2px smaller), sidebar items, collapsed sidebar icons, dropdown child items and container, team switcher, search and toggle |
+
+### Border (`border-style`)
+
+| Variable | `none` | `thin` (default) | `medium` | Expert setting | Read by |
+| --- | --- | --- | --- | --- | --- |
+| `--aura-border-width` | `0px` | `1px` | `2px` | `expert-border-width` | `.aura-card`, `.aura-outline`, `.aura-table-frame`, the page panel. Fields and the search button keep at least 1px |
+
+### Sidebar size (`sidebar-size`)
+
+| Variable | `standard` (default) | `compact` | `dense` | Expert setting |
+| --- | --- | --- | --- | --- |
+| `--aura-sidebar-width` | `15rem` | `14rem` | `13.5rem` | – |
+| `--aura-sidebar-item-height` | `2.125rem` (34px) | `2rem` (32px) | `1.75rem` (28px) | `expert-sidebar-item-height` |
+| `--aura-sidebar-item-padding-x` | `0.625rem` (10px) | `0.625rem` (10px) | `0.5rem` (8px) | `expert-sidebar-item-padding-x` |
+| `--aura-sidebar-icon-size` | `1.125rem` (18px) | `1.0625rem` (17px) | `1rem` (16px) | `expert-sidebar-icon-size` |
+| `--aura-sidebar-group-gap` | `0.125rem` (2px) | `0.125rem` (2px) | `0.0625rem` (1px) | `expert-sidebar-group-gap` |
+| `--aura-sidebar-heading-gap` | `1.25rem` (20px) | `1rem` (16px) | `0.75rem` (12px) | `expert-sidebar-heading-gap` |
+
+The sidebar variables apply inside `.aura-sidebar`. The sidebar width is not a
+variable: 18rem for `standard`, 14rem for `compact` and `dense`.
+
+### Control height
+
+Buttons, inputs and selects share one height per size. No preset changes it:
+density changes padding and gaps, not the size of a control.
+
+| Variable | Value | Size | Expert setting | Read by |
+| --- | --- | --- | --- | --- |
+| `--aura-control-height-xs` | `1.75rem` (28px) | `xs`, `icon-xs` | — | `.aura-control-xs`, `.aura-control-min-xs` |
+| `--aura-control-height-sm` | `2rem` (32px) | `sm` | — | `.aura-control-sm` |
+| `--aura-control-height` | `2.25rem` (36px) | `base` | `expert-control-height` | `.aura-control-base`, `.aura-control-min-base`, the color field swatch |
+| `--aura-control-height-lg` | `2.75rem` (44px) | `lg` | — | `.aura-control-lg` |
+| `--aura-control-height-xl` | `3.25rem` (52px) | `xl` (buttons only) | — | `.aura-control-xl` |
+
+`<x-aura::button>`, `<x-aura::input>` (and `input.text`, `input.email`, …) and
+`<x-aura::input.select>` take the same `size` prop: `xs`, `sm`, `base` (the
+default) or `lg`; buttons also have `xl` and `icon-xs`. The size adds an
+`.aura-control-{size}` class, which sets the height and no vertical padding.
+Buttons centre their content with flexbox and inputs and selects centre their
+text, so the text size (12px at `xs`, 14px at `sm` and `base`, 16px at `lg`)
+does not change the height. Icon-only buttons are square at the control height.
+Fields that grow with their content (tags, multi-selects) use the height as a
+minimum (`.aura-control-min-*`).
+
+Use the classes in your own views to line up with Aura's controls:
+
+```html
+<select class="aura-field aura-control-sm …">…</select>
+<button class="aura-button aura-control-base px-4 …">Export</button>
+```
+
+### Expert mode
+
+With `appearance-expert-mode` on, each expert setting above replaces its
+variable with a whole pixel value from 0 to 96 (other values are ignored).
+`expert-control-height` changes the base control height only; the xs, sm, lg
+and xl heights stay fixed. Expert mode also exposes six light and six dark sidebar colors
+(`expert-light-sidebar-background`, `-hover`, `-dropdown`, `-text`, `-icon`,
+`-icon-hover`, and the same with `expert-dark-`) as hex values. They write
+`--sidebar-bg`, `--sidebar-bg-hover`, `--sidebar-bg-dropdown`,
+`--sidebar-text`, `--sidebar-icon` and `--sidebar-icon-hover` for light mode
+and under `.dark`.
+
+The expert values start from the selected presets, and changing a preset
+updates the values it governs. "Restore expert defaults" resets them to the
+presets. Turning expert mode off renders the presets unchanged and keeps the
+expert values for later.
+
+```php
+'theme' => [
+    'corner-radius' => 'subtle',
+    'appearance-expert-mode' => true,
+    'expert-panel-radius' => 10,   // --aura-panel-radius: 10px
+],
+```
+
+### Layout gaps and alignment
+
+Panels, tabs, tables and fields sit in rows whose items set their own
+percentage width (the field `style.width`). Each item (`.aura-layout-cell`) is
+padded by half of `--aura-layout-gap` and the row (`.aura-layout-row`) pulls
+itself out by the same amount, so two 50% panels still fit and sit one layout
+gap apart. The outer edges of the first and last item line up with the page
+title at every density. Rows nest: the fields inside a panel use the same
+gutter, so they start exactly at the panel padding, and a nested has-many table
+lines up with the fields above it.
+
+Use the classes in your own views to follow the settings:
+
+```html
+<div class="flex flex-wrap aura-layout-row">
+    <div class="w-1/2 aura-layout-cell"><div class="aura-card">…</div></div>
+    <div class="w-1/2 aura-layout-cell"><div class="aura-card">…</div></div>
+</div>
+<div class="grid grid-cols-3 aura-layout-grid">…</div>
+<div class="p-4 ring-1 aura-radius-panel">A floating surface</div>
+<span class="p-2 aura-radius-control">An icon tile inside a panel</span>
+```
+
+Panels and the surfaces that float above the page take the panel radius.
+Small things inside a panel take the control radius. Pills and avatars stay
+round.
+
+### What the tokens do not cover
+
+Plugin views (media library, notifications, blocks) and a host's own views
+use their own classes, as does a grid view that a resource defines itself.
+They follow the settings only if they use the classes above.
+
+### Style guide
+
+`/admin/styleguide` renders every component with the live tokens. Its Design
+tokens section lists the table above from `ThemeTokens::design()` together with
+the value this page actually uses. URL parameters make a render repeatable:
+
+| Parameter | Values | Effect |
+| --- | --- | --- |
+| `mode` | `light`, `dark` | Render the style guide content in that mode. `light` removes the admin's `dark` class while the page is open. |
+| `section` | a section id, such as `buttons` or `table` | Render only that section, without the page header. |
+| `density` | `comfortable`, `compact` | Preview a density preset on the style guide only. |
+| `radius` | `rounded`, `subtle`, `square` | Preview a radius preset. |
+| `sidebar` | `standard`, `compact`, `dense` | Preview a sidebar size preset. |
+
+Previews are never saved.
 
 ## Logos, login backgrounds, and favicons
 
@@ -416,6 +564,61 @@ shipped config maps `aura.*`, `sidebar.*`, and primary and gray shades
 `25` through `900`. It emits the `950` CSS variables, but it does not map
 `primary-950` or `gray-950` to Tailwind classes by default.
 
+### Host stylesheets on Aura pages
+
+Aura's stylesheet is a complete Tailwind build. When a host also loads its own
+Tailwind build on Aura pages, two builds share one page, and for two selectors
+with the same specificity the stylesheet that loads later wins. A published
+`layout/app.blade.php` that calls `@vite(...)` after `@auraStyles` loads the
+host CSS last.
+
+Aura protects the theme tokens against this:
+
+- The rules for `.aura-card`, `.aura-card-small`, `.aura-button`,
+  `.aura-field`, the `.aura-control-*` heights, the layout gutters
+  (`.aura-layout-*`), `.aura-radius-panel`, `.aura-radius-control`, the
+  sidebar items, dropdown triggers, search and collapse toggles, and
+  `.aura-sidebar-groups` use a
+  doubled class (`.aura-button.aura-button`). A host `.rounded-lg`, `.p-4` or
+  `.h-10` cannot override the radius, padding, gap or height of the Advanced
+  appearance presets.
+- These elements carry no `rounded-*`, height or vertical padding utility that
+  competes with the token rule.
+
+Aura cannot protect its responsive and dark variants. A host base utility
+beats an Aura `md:` or `dark:` variant of the same property: host `.flex-col`
+beats Aura's `md:flex-row`, `.grid-cols-1` beats `sm:grid-cols-2`, and
+`.bg-white` beats `dark:bg-gray-800`. Media queries add no specificity, and
+Aura's `dark:` variant compiles to `:where(.dark, .dark *)`, which adds none
+either. The problem shows up when the host build has the base class but not
+the variant, for example after an Aura update when the host CSS was not
+rebuilt. The table toolbar is one flex row on every width (no `flex-col` /
+`md:flex-row` pair to lose), and the Settings sub-panels (`.aura-group-section`)
+use a component class instead of a utility pair, so a host stylesheet cannot keep
+a light border in dark mode.
+The same goes for the light and dark colours of fields (`.aura-field`: surface,
+ring, placeholder, hover, focus, disabled, and the error ring from
+`.aura-field-invalid` or `aria-invalid="true"`), the validation message
+(`.aura-field-error`), chips (`.aura-chip`, `.aura-chip-primary`), toggles
+(`.aura-toggle`, state from `aria-checked`), underline tabs (`.aura-tab`,
+`.aura-tab-active`, `.aura-tab-error`), inline alerts (`.aura-alert`,
+`-success`, `-warning`, `-danger`) and the dark style of `button.light`.
+
+Recommended host setup:
+
+1. Do not load the host's front-end build on Aura pages. Put admin-only CSS in
+   `resources/views/components/layouts/aura-head.blade.php`. Aura includes
+   that view in the head before its own stylesheet, so Aura wins every tie.
+2. If you publish the layout, keep the host `@vite(...)` call before
+   `@auraStyles`. Use `@push('styles')` only for CSS that must override Aura.
+3. If the host CSS has to load after Aura's, scope it so it cannot match
+   Aura's markup: a Tailwind `prefix` (for example `tw-`) or the `important`
+   selector strategy with a root element of your own pages. If its `content`
+   scans Aura's views instead, rebuild it after every Aura update.
+
+A host on Tailwind 4 is not affected by load order: Tailwind 4 puts its
+utilities in a cascade layer, and Aura's unlayered rules win over layered ones.
+
 ## Focused source references
 
 For implementation details, start with the files relevant to your change:
@@ -427,6 +630,7 @@ For implementation details, start with the files relevant to your change:
 | Theme styles | `resources/views/components/layout/colors.blade.php`, `resources/views/components/layout/styles.blade.php` |
 | Login and icons | `resources/views/components/layout/login.blade.php`, `resources/views/components/layout/favicon.blade.php`, `resources/views/navigation/logo.blade.php` |
 | Asset builds | `tailwind.config.js`, `vite.config.js` |
+| Style guide | `src/Livewire/Styleguide.php`, `resources/views/livewire/styleguide.blade.php`, `resources/views/styleguide/sections/` |
 
 Related guides:
 

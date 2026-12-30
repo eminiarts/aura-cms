@@ -2,14 +2,10 @@
 
 namespace Aura\Base\Providers;
 
-use Aura\Base\Events\SaveFields;
 use Aura\Base\Facades\DynamicFunctions;
-use Aura\Base\Listeners\CreateDatabaseMigration;
-use Aura\Base\Listeners\ModifyDatabaseMigration;
 use Aura\Base\Navigation\Navigation;
 use Aura\Base\Settings\SettingsPageAuthorizer;
 use Aura\Base\Settings\SettingsRegistry;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -34,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
             ] : null,
             config('aura.features.create_resource') ? [
                 'icon' => "<x-aura::icon icon='collection' />",
-                'name' => 'Create Resource',
+                'name' => 'Create resource',
                 'slug' => 'create_resource',
                 'group' => 'settings',
                 'sort' => 300,
@@ -45,8 +41,8 @@ class AppServiceProvider extends ServiceProvider
                 }),
             ] : null,
             config('aura.features.settings') ? [
-                'icon' => "<x-aura::icon icon='config' />",
-                'name' => 'Settings',
+                'icon' => "<x-aura::icon icon='brush' />",
+                'name' => 'Appearance',
                 'slug' => 'settings',
                 'group' => 'settings',
                 'sort' => 300,
@@ -83,16 +79,6 @@ class AppServiceProvider extends ServiceProvider
         //     json_decode($value);
         //     return json_last_error() === JSON_ERROR_NONE;
         // });
-
-        $customTableMigrations = config('aura.features.custom_tables_for_resources');
-
-        if ($customTableMigrations === 'multiple') {
-            // Create New Migrations every time a new field is saved
-            Event::listen(SaveFields::class, CreateDatabaseMigration::class);
-        } elseif ($customTableMigrations === true || $customTableMigrations === 'single') {
-            // Modify Existing Migration every time a new field is saved, syncs the database
-            Event::listen(SaveFields::class, ModifyDatabaseMigration::class);
-        }
 
     }
 

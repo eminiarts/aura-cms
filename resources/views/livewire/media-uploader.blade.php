@@ -156,7 +156,7 @@
             x-show="isDropping"
             x-cloak
             x-transition.opacity
-            class="flex absolute inset-0 z-40 justify-center items-center rounded-lg border-2 border-primary-500 border-dashed backdrop-blur-sm bg-primary-500/10 dark:bg-primary-500/20"
+            class="flex absolute inset-0 z-40 justify-center items-center aura-radius-control border-2 border-primary-500 border-dashed backdrop-blur-sm bg-primary-500/10 dark:bg-primary-500/20"
         >
             <div class="flex flex-col items-center text-primary-700 dark:text-primary-200">
                 <x-aura::icon.upload class="mb-2 w-8 h-8" />
@@ -168,7 +168,7 @@
         <div
             x-show="queue.length || {{ ($errors->has('media') || $errors->has('media.*')) ? 'true' : 'false' }}"
             x-cloak
-            class="overflow-hidden mt-2 mb-4 bg-white rounded-lg border border-gray-200 shadow-xs dark:bg-gray-800 dark:border-gray-700"
+            class="overflow-hidden mt-2 mb-4 bg-white aura-radius-control border border-gray-200 shadow-xs dark:bg-gray-800 dark:border-gray-700"
         >
             <div class="flex justify-between items-center px-4 py-2.5 border-b border-gray-100 dark:border-gray-700/60">
                 <span class="text-sm font-medium text-gray-700 dark:text-gray-200">
@@ -288,7 +288,7 @@
                         <button
                             type="button"
                             x-on:click="dismiss(item.id)"
-                            class="flex flex-shrink-0 justify-center items-center mt-0.5 w-5 h-5 text-gray-400 rounded hover:text-gray-600 dark:hover:text-gray-200"
+                            class="flex flex-shrink-0 justify-center items-center mt-0.5 w-5 h-5 text-gray-400 aura-radius-small hover:text-gray-600 dark:hover:text-gray-200"
                         >
                             <span class="sr-only">{{ __('Dismiss') }}</span>
                             <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -315,25 +315,32 @@
             />
         @endif
 
-        {{-- Media Manager button (field edit views) --}}
+        {{-- Media Manager button (field edit views): a secondary outline button that names what it picks
+             ("Choose image", "Choose files"); the field view puts the current value's preview beside it. --}}
         @if ($button && ! $disabled)
-            <div class="z-[2] relative mt-2">
-                <x-aura::button.light
+            @php
+                $pickerNoun = str_ends_with((string) ($field['type'] ?? ''), '\\File') ? 'file' : 'image';
+                $pickerLabel = (int) ($field['max_files'] ?? 0) > 1
+                    ? ($pickerNoun === 'file' ? __('Choose files') : __('Choose images'))
+                    : ($pickerNoun === 'file' ? __('Choose file') : __('Choose image'));
+            @endphp
+            <div class="z-[2] relative">
+                <x-aura::button.border
                     data-media-picker-button="{{ $field['slug'] }}"
                     wire:click="$dispatch('openModal', { component: 'aura::media-manager', arguments: { model: {{ json_encode($for) }}, slug: '{{ $field['slug'] }}', selected: {{ json_encode($selected) }} }})">
                     <x-slot:icon>
-                        <x-aura::icon icon="media" class="" />
+                        <x-aura::icon icon="media" class="text-gray-500 dark:text-gray-400" />
                     </x-slot>
-                    <span>{{ __('Media Library') }}</span>
-                </x-aura::button.light>
+                    <span>{{ $pickerLabel }}</span>
+                </x-aura::button.border>
             </div>
         @elseif ($disabled)
-            <div class="mt-2">
+            <div>
                 <x-aura::button.light disabled>
                     <x-slot:icon>
                         <x-aura::icon icon="media" class="" />
                     </x-slot>
-                    <span>{{ __('Media Library is disabled') }}</span>
+                    <span>{{ __('Media library is disabled') }}</span>
                 </x-aura::button.light>
             </div>
         @endif
@@ -346,7 +353,7 @@
                     class="flex items-center space-x-2"
                     x-on:click="triggerFileUpload()">
                     <x-aura::icon.upload class="w-5 h-5" />
-                    <span>{{ __('Upload Files') }}</span>
+                    <span>{{ __('Upload files') }}</span>
                 </x-aura::button.border>
             </div>
         @endif
@@ -374,42 +381,20 @@
                                 class="flex items-center space-x-2"
                                 x-on:click="triggerFileUpload()">
                                 <x-aura::icon.upload class="w-5 h-5" />
-                                <span>{{ __('Upload Files') }}</span>
+                                <span>{{ __('Upload files') }}</span>
                             </x-aura::button.border>
                         </div>
-                    </div>
-                @else
-                    {{-- Standalone Media Library page --}}
-                    <div class="flex flex-wrap gap-4 justify-between items-start">
-                        <div class="mb-6">
-                            <x-aura::breadcrumbs>
-                                <x-aura::breadcrumbs.li :href="route('aura.dashboard')" title="" icon="dashboard" iconClass="text-gray-500 w-6 h-6 mr-0" />
-                                <x-aura::breadcrumbs.li :title="__('Media Library')" />
-                            </x-aura::breadcrumbs>
-                        </div>
-
-                        <div class="flex justify-end">
-                            <x-aura::button.border
-                                type="button"
-                                class="flex items-center space-x-2"
-                                x-on:click="triggerFileUpload()">
-                                <x-aura::icon.upload class="w-5 h-5" />
-                                <span>{{ __('Upload Files') }}</span>
-                            </x-aura::button.border>
-                        </div>
-                    </div>
-
-                    <div class="flex justify-between items-center mt-0">
-                        <h1 class="text-2xl font-semibold">
-                            {{ __('Media Library') }}
-                        </h1>
                     </div>
                 @endif
+
+                {{-- The standalone Media library page's breadcrumb and title row (with the file count and the
+                     upload action) live in the table's header (aura/attachment/header, media_page), so the
+                     count follows search and filters. --}}
 
                 {{-- In the picker (field set) the dialog heading above is the only
                      title; hide the table's own heading and its destructive bulk
                      actions, which do not belong in a selection dialog. --}}
-                <livewire:aura::table wire:key="media-uploader-table" :model="$model" :field="$field" :settings="$field ? ['header' => false, 'bulk_actions' => false] : []" />
+                <livewire:aura::table wire:key="media-uploader-table" :model="$model" :field="$field" :settings="$field ? ['header' => false, 'bulk_actions' => false] : ['media_page' => true]" />
             </div>
         @endif
     </div>

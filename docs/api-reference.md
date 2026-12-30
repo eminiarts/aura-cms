@@ -152,7 +152,7 @@ Aura::registerInjectView('resource.edit.top', function () {
 The callback is called through Laravel's container and the rendered output is
 returned as an `Htmlable`.
 
-### Assets and templates
+### Assets
 
 Use the view helpers in a layout that includes Aura's assets:
 
@@ -166,26 +166,7 @@ directory for local package development. `assetsAreCurrent()` returns a
 boolean after comparing the published manifest and referenced files. It throws
 a `RuntimeException` when a required manifest is missing or invalid.
 
-`templates()` returns a cached collection of application template file names
-under `app_path('Aura/Templates')`. `findTemplateBySlug($slug)` resolves a
-class under `Aura\Base\Templates`:
-
-~~~php
-$templates = Aura::templates();
-$plain = Aura::findTemplateBySlug('Plain');
-$fields = $plain->getFields();
-~~~
-
-The lookup converts kebab-case and snake_case slugs to StudlyCase. It also
-accepts existing class basenames, such as `PanelWithSidebar`. For example:
-
-~~~php
-$template = Aura::findTemplateBySlug('panel-with-sidebar');
-$fields = $template->getFields();
-~~~
-
-The Resource Editor uses these template classes. See
-[Resource Editor](/docs/resource-editor).
+`viteLib('resources/js/flatpickr.js')` prints one of Aura's published scripts, also while the app's Vite dev server runs.
 
 ### Other facade helpers
 
@@ -717,4 +698,4 @@ the internal fields endpoint as a public content API.
 - [Fields](/docs/fields) and [Creating fields](/docs/creating-fields)
 - [Meta fields](/docs/meta-fields) and [Custom tables](/docs/custom-tables)
 - [Table](/docs/table), [Teams](/docs/teams), and [Configuration](/docs/configuration)
-- [Record layouts](/docs/record-layouts) and [Resource Editor](/docs/resource-editor)
+- [Record layouts](/docs/record-layouts)

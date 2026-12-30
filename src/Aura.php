@@ -62,6 +62,26 @@ class Aura
     protected array $widgets = [];
 
     /**
+     * Saved settings for the shared layouts (theme tokens, palette, dark mode).
+     *
+     * Guests (login, register, password reset) have no current team. A single-team
+     * install has one unambiguous owner of the appearance, so its settings apply;
+     * with several teams no team's settings are shown and the config theme applies.
+     */
+    public function appearanceSettings(): array
+    {
+        if (! config('aura.teams') || auth()->check()) {
+            return $this->getOption('settings') ?? [];
+        }
+
+        $teamIds = app(config('aura.resources.team'))->newQuery()->withoutGlobalScopes()->limit(2)->pluck('id');
+
+        return $teamIds->count() === 1
+            ? app(SettingsStore::class)->values(teamId: (int) $teamIds->first())
+            : [];
+    }
+
+    /**
      * Determine if Aura's published assets are up-to-date.
      *
      * Matching manifests alone are not enough — every Vite-referenced file
@@ -150,11 +170,6 @@ class Aura
             }
         }
 
-    }
-
-    public static function findTemplateBySlug($slug)
-    {
-        return app('Aura\Base\Templates\\'.Str::studly($slug));
     }
 
     /**
@@ -392,6 +407,8 @@ class Aura
 
             $resources = app('hook_manager')->applyHooks('navigation', $resources->values());
 
+            $resources = $this->applyNavigationConfig($resources);
+
             $resources = $resources->sortBy('sort')->filter(function ($value, $key) {
                 if (isset($value['conditional_logic'])) {
                     return app('dynamicFunctions')::call($value['conditional_logic']);
@@ -420,10 +437,10 @@ class Aura
                 return $carry;
             }, []);
 
-            return collect($grouped)
+            return $this->orderNavigationGroups(collect($grouped)
                 ->groupBy('group')
                 ->map(fn ($group) => $group->values()->all())
-                ->all();
+                ->all());
         });
 
         // Revive incomplete/legacy Collection payloads written before this fix.
@@ -449,7 +466,7 @@ class Aura
     {
         return 'user-'.auth()->id()
             .'-'.auth()->user()->current_team_id
-            .'-navigation-'.md5(implode(',', $this->getResources()).'|'.implode(',', $this->settingsPageSlugs()).'|'.url('/'));
+            .'-navigation-'.md5(implode(',', $this->getResources()).'|'.implode(',', $this->settingsPageSlugs()).'|'.url('/').'|'.json_encode(config('aura.navigation')));
     }
 
     public function option($key)
@@ -547,21 +564,6 @@ class Aura
         return view('aura::components.layout.styles');
     }
 
-    public static function templates()
-    {
-        return Cache::remember('aura.templates', now()->addHour(), function () {
-            $filesystem = app(Filesystem::class);
-
-            $files = collect($filesystem->allFiles(app_path('Aura/Templates')))
-                ->map(function (SplFileInfo $file): string {
-                    return (string) Str::of($file->getRelativePathname())
-                        ->replace(['/', '.php'], ['\\', '']);
-                })->filter(fn (string $class): bool => $class != 'Template');
-
-            return $files;
-        });
-    }
-
     public function updateOption($key, $value)
     {
         if (config('aura.teams')) {
@@ -598,22 +600,16 @@ class Aura
         return new static;
     }
 
-    public function varexport($expression, $return = false)
+    /**
+     * A script from Aura's published libs (date picker, color picker, editors). It uses a copy of the
+     * app's Vite: the app's dev server writes public/hot, and Aura's files are not there.
+     */
+    public function viteLib(string $entry)
     {
-        if (! is_array($expression)) {
-            return var_export($expression, $return);
-        }
-        $export = var_export($expression, true);
-        $export = preg_replace('/^([ ]*)(.*)/m', '$1$1$2', $export);
-        $array = preg_split("/\r\n|\n|\r/", $export);
-        $array = preg_replace(["/\s*array\s\($/", "/\)(,)?$/", "/\s=>\s$/"], [null, ']$1', ' => ['], $array);
-        $array = preg_replace(["/\d+\s=>\s/"], [null], $array);
-        $export = implode(PHP_EOL, array_filter(['['] + $array));
-        if ((bool) $return) {
-            return $export;
-        } else {
-            echo $export;
-        }
+        return (clone Vite::getFacadeRoot())
+            ->useHotFile(public_path('vendor/aura/libs/hot'))
+            ->useBuildDirectory('vendor/aura/libs')
+            ->withEntryPoints([$entry]);
     }
 
     public function viteScripts()
@@ -632,6 +628,54 @@ class Aura
             ->useBuildDirectory('vendor/aura')->withEntryPoints([
                 'resources/css/app.css',
             ]);
+    }
+
+    /**
+     * Optional `aura.navigation.items` config, keyed by item slug: `group`, `sort`, `dropdown`
+     * and `name` replace the item's values, `icon` takes an `x-aura::icon` name or raw SVG,
+     * `hidden` drops the item. Runs after the navigation hooks, so plugin items can be moved too.
+     */
+    protected function applyNavigationConfig($items)
+    {
+        $overrides = config('aura.navigation.items') ?: [];
+
+        if ($overrides === []) {
+            return $items;
+        }
+
+        return $items
+            ->reject(fn ($item) => (bool) ($overrides[$item['slug'] ?? '']['hidden'] ?? false))
+            ->map(function ($item) use ($overrides) {
+                $override = $overrides[$item['slug'] ?? ''] ?? [];
+
+                $item = array_merge($item, array_intersect_key($override, array_flip(['group', 'sort', 'dropdown', 'name'])));
+
+                if (isset($override['icon'])) {
+                    $item['icon'] = view()->exists('aura::components.icon.'.$override['icon'])
+                        ? view('aura::components.icon.'.$override['icon'])->render()
+                        : $override['icon'];
+                }
+
+                return $item;
+            })
+            ->values();
+    }
+
+    /**
+     * Optional `aura.navigation.groups` config: the listed groups come first, in that order;
+     * groups it does not list keep their place after them.
+     */
+    protected function orderNavigationGroups(array $groups): array
+    {
+        $ordered = [];
+
+        foreach (config('aura.navigation.groups') ?: [] as $group) {
+            if (array_key_exists($group, $groups)) {
+                $ordered[$group] = $groups[$group];
+            }
+        }
+
+        return $ordered + $groups;
     }
 
     /** @return list<string> */

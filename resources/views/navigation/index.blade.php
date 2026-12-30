@@ -1,9 +1,14 @@
 <div class="flex flex-col aura-sidebar-groups">
-@php
-   
-@endphp
-
     @foreach (app('aura')::navigation() as $group => $resources)
+        @php
+            // Items added through the navigation hook skip the viewAny filter of Aura::navigation() and are
+            // checked below as they render; a group whose items are all hidden gets no heading either.
+            $hasVisibleItems = collect($resources)->contains(fn ($item) => ! isset($item['resource'])
+                || (auth()->user()?->can('viewAny', app($item['resource'])) ?? false));
+        @endphp
+
+        @continue (! $hasVisibleItems)
+
         @if ($group !== '')
             <div wire:key="toggle-{{ $group }}" wire:click="toggleGroup('{{ $group }}')"
                 class="cursor-pointer">
@@ -63,7 +68,7 @@
                     @else
                         @if(isset($resource['resource']))
                             @can('viewAny', app($resource['resource']))
-                                <x-aura::navigation.item :route="isset($resource['route']) ? $resource['route'] : '#'" :strict="false" :tooltip="__(isset($resource['name']) ? $resource['name'] : '')" :compact="$this->compact" :badge="$resource['badge'] ?? null" :badgeColor="$resource['badgeColor'] ?? null">
+                                <x-aura::navigation.item :route="isset($resource['route']) ? $resource['route'] : '#'" :strict="false" :tooltip="__(isset($resource['name']) ? $resource['name'] : '')" :compact="$this->compact" :badge="$resource['badge'] ?? null" :badgeColor="$resource['badgeColor'] ?? null" :activeRoutes="$resource['activeRoutes'] ?? []">
                                     <div class="aura-sidebar-icon">
                                         @if(isset($resource['icon']))
                                             {!! $resource['icon'] !!}
@@ -74,7 +79,7 @@
                             @endcan
                         @else
 
-                            <x-aura::navigation.item :route="isset($resource['route']) ? $resource['route'] : '#'" :strict="false" :tooltip="__(isset($resource['name']) ? $resource['name'] : '')" :compact="$this->compact" :badge="$resource['badge'] ?? null" :badgeColor="$resource['badgeColor'] ?? null" :onclick="$resource['onclick'] ?? ''"
+                            <x-aura::navigation.item :route="isset($resource['route']) ? $resource['route'] : '#'" :strict="false" :tooltip="__(isset($resource['name']) ? $resource['name'] : '')" :compact="$this->compact" :badge="$resource['badge'] ?? null" :badgeColor="$resource['badgeColor'] ?? null" :onclick="$resource['onclick'] ?? ''" :activeRoutes="$resource['activeRoutes'] ?? []"
 
                             >
                                 @if(isset($resource['icon']) && $resource['icon'] !== '')

@@ -13,16 +13,16 @@ final class CoreSettingsPages
         return [
             new SettingsPage(
                 slug: 'general',
-                title: 'General',
+                title: 'Appearance',
                 fields: Settings::generalFields(),
-                icon: 'cog',
+                icon: 'brush',
                 order: 0,
             ),
             new SettingsPage(
                 slug: 'ai',
                 title: 'AI',
                 fields: self::aiFields(),
-                icon: 'config',
+                icon: 'sparkles',
                 description: 'Review AI providers configured for this application.',
                 order: 50,
                 viewAbility: User::GLOBAL_ADMIN_GATE,

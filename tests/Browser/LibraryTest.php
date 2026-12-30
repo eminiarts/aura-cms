@@ -41,12 +41,15 @@ test('view switching, search, and the type and date filters narrow the library',
 
     $page->assertSee('sunset.jpg')->assertSee('report.pdf');
 
-    // Grid → list → grid (buttons carry sr-only labels).
-    $page->click('List View')->wait(1);
+    // The top bar names the page.
+    $page->assertSeeIn('[data-aura-topbar]', 'Media library');
+
+    // Grid → list → grid.
+    $page->click('[data-view-switch] button:first-child')->wait(1);
 
     $page->assertSee('sunset.jpg');
 
-    $page->click('Grid View')->wait(1);
+    $page->click('[data-view-switch] button:nth-child(2)')->wait(1);
 
     // Search narrows by name.
     $page->type('table-search', 'sunset')->wait(2);
@@ -65,10 +68,11 @@ test('view switching, search, and the type and date filters narrow the library',
 
     $page->click('All')->wait(2);
 
-    // Month dropdown: pick the month of the backdated upload.
+    // Upload date sits in the Filters panel: pick the month of the backdated upload.
     $month = Carbon::now()->subMonths(2)->format('Y-m');
 
-    $page->select('[data-month-filter]', $month)->wait(2);
+    $page->click('.toggleFilters button')->wait(1);
+    $page->select('#media-month-filter', $month)->wait(2);
 
     $page->assertSee('vintage.jpg')->assertDontSee('sunset.jpg');
 });
@@ -126,7 +130,7 @@ test('bulk selection deletes multiple attachments', function () {
 
     // The selection lives client-side until the next Livewire request —
     // the bulk action itself carries it to the server.
-    $page->click('Actions')->wait(1);
+    $page->click('.bulk-actions button[aria-label="Actions"]')->wait(1);
     $page->click('Delete')->wait(2);
 
     expect(Attachment::query()->find($first->id))->toBeNull()

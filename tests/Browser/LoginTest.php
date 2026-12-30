@@ -23,9 +23,9 @@ test('a registered user logs in through the form and out through the admin shell
     // Signed in → admin panel.
     $page->assertPathIs('/admin');
 
-    // Log out via the user menu in the sidebar (opens a tippy popover holding
+    // Log out via the user menu in the top bar (opens a popover holding
     // the logout form).
-    $page->click('.aura-sidebar-team-switcher')->wait(1);
+    $page->click('[data-user-menu]')->wait(1);
 
     $page->click('Logout')->wait(2);
 

@@ -37,7 +37,7 @@ Use a fully qualified class name, such as `Aura\Base\Fields\Text`, for the field
 
 ## Shared options
 
-All field classes extend `Aura\Base\Fields\Field` and share the following options in the resource editor:
+All field classes extend `Aura\Base\Fields\Field` and share the following options:
 
 | Key | Type | Purpose |
 |-----|------|---------|
@@ -77,7 +77,7 @@ The create form uses the `default` value from each input field's definition. For
 
 Without an explicit default, boolean fields start as false, tag fields start as an empty array, and other fields start as null.
 
-Set defaults explicitly when writing a resource definition by hand. The resource editor copies defaults from the field class when it creates a definition. Aura does not apply those class defaults to handwritten arrays when rendering a form.
+Set defaults explicitly when writing a resource definition by hand. Aura does not apply class defaults to handwritten arrays when rendering a form.
 
 The `Aura\Base\Traits\DefaultFields` trait provides reusable definitions through `Aura::fields($key)`. The `created_at` and `updated_at` definitions are date fields with `enable_time => true`. The `user_id` definition is a belongs-to field. Add these definitions where you need them. The trait does not add them to every resource automatically.
 
@@ -167,7 +167,7 @@ A textarea accepts multiple lines of text.
 ]
 ```
 
-The input supports `default`, `placeholder`, and `autocomplete`. Set `rows` to choose its height. The resource editor uses three rows by default, while an input with no rows setting uses four.
+The input supports `default`, `placeholder`, and `autocomplete`. Set `rows` to choose its height. An input with no rows setting uses four.
 
 Use a validation rule to limit the value's length. The field accepts `max_length`, but the input does not enforce it.
 
@@ -302,7 +302,7 @@ Configure the picker with the following options. Date formats use PHP `date()` t
 | `format` | Defaults to `d.m.Y`. |
 | `display_format` | Defaults to `d.m.Y`. |
 | `enable_input` | Allows typed input. Defaults to true. |
-| `maxDate` | Number of days from today to the latest selectable date. The resource editor accepts 0 to 365. |
+| `maxDate` | Number of days from today to the latest selectable date. |
 | `minDate` | Sets the earliest date when supplied to the view. |
 | `weekStartsOn` | First day of the week, from 0 for Sunday to 6 for Saturday. Defaults to 1. |
 | `options.native` | Uses the browser's native date input. |
@@ -358,7 +358,6 @@ A time field lets users pick a time.
 
 Both `format` and `display_format` default to `H:i`. Typed input is enabled by default through `enable_input`. Use `minTime` and `maxTime` to limit the selectable time, or `options.native` to use a native input. The field also accepts `weekStartsOn`, with a default of 1.
 
-The resource editor exposes `enable_seconds` with a default of false, but the current template does not pass that setting to the picker.
 
 Column type: `string`.
 
@@ -600,7 +599,7 @@ A color field lets users pick a color.
 
 Choose a color format with `format`. Supported values are `hex`, `rgb`, `hsl`, `hsv`, and `cmyk`.
 
-To use the browser's native color input, set `'options' => ['native' => true]` as shown above. The resource editor currently saves this setting at the top level rather than inside options, so its native-input toggle has no effect.
+To use the browser's native color input, set `'options' => ['native' => true]` as shown above.
 
 Column type: `string`.
 
@@ -737,7 +736,7 @@ A tags field displays selected tags as badges. Aura stores the polymorphic relat
 
 Set `resource` to the tag resource class. Existing tag IDs are checked through that resource's scoped query.
 
-Set `create => true` to show the controls for adding tags and allow new labels. Aura creates a label only if the current user can create the target resource. Setting creation to false rejects new labels, and the resource editor uses false by default.
+Set `create => true` to show the controls for adding tags and allow new labels. Aura creates a label only if the current user can create the target resource. Setting creation to false rejects new labels.
 
 Use `max_tags` to limit selections in the browser through Tagify. This taxonomy field supports the `contains` and `does_not_contain` filter operators.
 
@@ -793,7 +792,7 @@ A repeater lets users add rows containing the same set of child fields. Aura sto
 ['name' => 'Note', 'slug' => 'note', 'type' => 'Aura\\Base\\Fields\\Text', 'exclude_level' => 1],
 ```
 
-Options: `min` and `max` are written by the Resource Editor with a default of 0. The current repeater view does not enforce these values when adding rows.
+Options: `min` and `max` are accepted, but the current repeater view does not enforce these values when adding rows.
 
 Column type: `string` (holds JSON).
 
@@ -1044,7 +1043,7 @@ Type: `relation`. The built-in definition shows this field only on the user's vi
 
 Column types apply only to [custom tables](/docs/custom-tables). In the shared meta store, scalar values use the meta table's `value` column. Aura does not generate value columns for relationship or layout fields.
 
-The option group is the heading under which a field appears in the resource editor's field picker.
+The option group names the kind of field, for tools that list the available types.
 
 | Field | `type` | `group` | Column type | Option group |
 |-------|--------|---------|-------------|--------------|
@@ -1156,7 +1155,7 @@ class Rating extends Field
 }
 ```
 
-Return field definitions from `getFields()` to add configuration options to the resource editor. Use the lifecycle hooks above to control storage and display. The following rating field stores an integer and displays it as stars:
+Return field definitions from `getFields()` to describe the options a field accepts. Use the lifecycle hooks above to control storage and display. The following rating field stores an integer and displays it as stars:
 
 ```php
 class Rating extends Field

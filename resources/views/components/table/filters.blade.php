@@ -4,7 +4,7 @@
     @endphp
     @once
     @push('scripts')
-        @vite(['resources/js/tagify.js'], 'vendor/aura/libs')
+        {{ app('aura')::viteLib('resources/js/tagify.js') }}
     @endpush
 @endonce
     <div>
@@ -20,19 +20,19 @@
         <div class="flex justify-between items-center my-4">
             <h4 class="font-semibold text-primary-600">Filter: {{ $this->userFilters[$this->selectedFilter]['name'] }}</h4>
             <x-aura::button.transparent size="xs" wire:click="deleteFilter('{{ $this->selectedFilter }}')">
-            <x-aura::icon icon="trash" size="xs"/> {{ __('Delete Filter') }}
+            <x-aura::icon icon="trash" size="xs"/> {{ __('Delete filter') }}
         </x-aura::button.transparent>
         </div>
         @endif
     </div>
 
-    <hr class="my-4 border-t border-gray-200 dark:border-white/10">
+    <hr class="my-4 border-t border-gray-950/10 dark:border-white/10">
 
-    <p class="block mt-6 font-semibold">{{ __('Custom Filters') }}</p>
+    <p class="block mt-6 font-semibold">{{ __('Custom filters') }}</p>
 
     <div wire:key="filters-custom-{{ $selectedFilter }}">
         @foreach($filters['custom'] as $groupKey => $group)
-            <div class="px-3 py-3 mt-4 bg-white rounded-lg ring-1 shadow-xs ring-gray-950/10 dark:bg-gray-800 dark:ring-white/10">
+            <div class="px-3 py-3 mt-4 bg-white aura-radius-panel ring-1 shadow-xs ring-gray-950/10 dark:bg-gray-800 dark:ring-white/10">
                 <div class="flex justify-between items-center mb-2">
                     <div class="text-base font-semibold">
                         @if($groupKey > 0)
@@ -42,7 +42,7 @@
                                 size="xs"
                             />
                         @else
-                            <span class="text-sm">{{ __('Filter Group') }} {{ $groupKey + 1 }}</span>
+                            <span class="text-sm">{{ __('Filter group') }} {{ $groupKey + 1 }}</span>
                         @endif
                     </div>
                     <div class="mr-2">
@@ -53,7 +53,7 @@
                 </div>
 
                 @foreach($group['filters'] as $filterKey => $filter)
-                <div class="p-2 mt-2 bg-gray-50 rounded-lg ring-1 ring-gray-950/10 dark:bg-white/5 dark:ring-white/10">
+                <div class="p-2 mt-2 bg-gray-50 aura-radius-control ring-1 ring-gray-950/10 dark:bg-white/5 dark:ring-white/10">
                     <div class="flex space-x-1">
                         @if($filterKey > 0)
                         <div class="w-16 shrink-0">
@@ -155,19 +155,19 @@
                 @endforeach
 
                 <x-aura::button.light size="xs" wire:click="addSubFilter({{ $groupKey }})" class="mt-2">
-                    {{ __('Add Filter') }}
+                    {{ __('Add filter') }}
                 </x-aura::button.light>
             </div>
         @endforeach
     </div>
 
     <x-aura::button.light size="xs" wire:click="addFilterGroup" class="mt-4">
-        {{ __('Add Filter Group') }}
+        {{ __('Add filter group') }}
     </x-aura::button.light>
 
 
     <x-aura::button.transparent size="xs" wire:click="resetFilter" class="mt-4">
-        {{ __('Reset Filter') }}
+        {{ __('Reset filter') }}
     </x-aura::button.transparent>
 
 

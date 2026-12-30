@@ -28,7 +28,7 @@ class Article extends Resource
 
     public static ?string $slug = 'article';
 
-    public static function getFields()
+    public static function getFields(): array
     {
         return [
             [
@@ -63,7 +63,6 @@ Drop it in `app/Aura/Resources` and `/admin/article` serves a full CRUD interfac
 - **Roles & permissions** — per-resource permissions enforced by policies
 - **Teams** — optional multi-tenancy with automatic scoping of every resource
 - **Global search** — Cmd+K across all resources, with bookmarks and recent pages
-- **Visual resource editor** — edit fields in the browser during local development; changes are written back to your PHP classes
 - **Plugins** — package resources, fields, and pages with `php artisan aura:plugin`
 
 ## Requirements
@@ -77,7 +76,7 @@ Drop it in `app/Aura/Resources` and `/admin/article` serves a full CRUD interfac
 Aura 1.0 is on Packagist as a beta release. Default Composer stability resolves `eminiarts/aura-cms` to `0.2.x`, so require the 1.0 beta channel explicitly:
 
 ```bash
-composer require eminiarts/aura-cms:^1.0@beta
+composer require 'eminiarts/aura-cms:^1.0@beta'
 php artisan aura:install
 ```
 

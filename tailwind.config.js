@@ -15,6 +15,19 @@ module.exports = {
     // darkMode: 'class',
     darkMode: 'selector',
 
+    // hover: variants only apply on devices that can hover, so a tap on a phone does not leave a stuck hover fill.
+    future: {
+        hoverOnlyWhenSupported: true,
+    },
+
+    // Apps color their Select and Status options with these utilities, but load Aura's compiled CSS and cannot add
+    // to it. So every hue ships in the shades the docs and the style guide use.
+    safelist: [
+        { pattern: /^bg-(gray|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|primary)-(50|100|900)$/, variants: ['dark'] },
+        { pattern: /^bg-(gray|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|primary)-(400\/15|500\/10|900\/50)$/, variants: ['dark'] },
+        { pattern: /^text-(gray|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|primary)-(300|400|700|800)$/, variants: ['dark'] },
+    ],
+
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './vendor/laravel/jetstream/**/*.blade.php',
@@ -57,6 +70,9 @@ module.exports = {
                     danger: withOpacityValue('--aura-color-danger'),
                     white: withOpacityValue('--aura-color-white'),
                     black: withOpacityValue('--aura-color-black'),
+                    // Surface outline and inner divider (app.css :root), already carrying their alpha.
+                    edge: 'var(--aura-edge)',
+                    hairline: 'var(--aura-hairline)',
                 },
                 sidebar: {
                     'bg' : withOpacityValue('--sidebar-bg'),
@@ -102,8 +118,15 @@ module.exports = {
             fontSize: {
                 '2xs': '0.67rem',
             },
+            // The theme radii (Settings > Corner radius): rounded-panel for surfaces, rounded-control for controls.
+            borderRadius: {
+                panel: 'var(--aura-panel-radius, 0.5rem)',
+                control: 'var(--aura-control-radius, 0.375rem)',
+            },
             boxShadow: {
                 'xs': '0px 1px 2px rgba(0, 8, 24, 0.05)',
+                // Solid buttons: a 1px inner highlight on top plus a hairline drop shadow.
+                'button': 'inset 0 1px 0 0 rgba(255, 255, 255, 0.14), 0px 1px 2px rgba(0, 8, 24, 0.08)',
             },
             spacing: {
                 '4.5': '1.125rem',
@@ -111,5 +134,15 @@ module.exports = {
         },
     },
 
-    plugins: [require('@tailwindcss/forms'), require('@tailwindcss/typography'), require('tailwind-scrollbar'), require('@tailwindcss/aspect-ratio'),],
+    plugins: [
+        require('@tailwindcss/forms'), require('@tailwindcss/typography'), require('tailwind-scrollbar'), require('@tailwindcss/aspect-ratio'),
+        // row-hover: a hover state that waits until the pointer has moved since the page rendered
+        // (resources/js/app.js sets .aura-pointer-still), so a list that loads under a resting cursor
+        // does not open with one row highlighted.
+        function ({ addVariant }) {
+            addVariant('row-hover', ':root:not(.aura-pointer-still) &:hover');
+            // group-row-hover: the same guard for overlays inside a hovered .group (media tiles).
+            addVariant('group-row-hover', '@media (hover: hover) { :root:not(.aura-pointer-still) :merge(.group):hover & }');
+        },
+    ],
 };

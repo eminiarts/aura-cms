@@ -3,11 +3,10 @@
         <x-aura::input.text
             suffix="{{ optional($field)['suffix'] }}"
             prefix="{{ optional($field)['prefix'] }}"
-            id="aura_field_{{ optional($field)['slug'] }}"
             :disabled="$field['field']->isDisabled($form, $field)"
             wire:model.live="form.fields.{{ optional($field)['slug'] }}"
             error="form.fields.{{ optional($field)['slug'] }}"
-            placeholder="{{ is_array($translated = __(optional($field)['placeholder'] ?? optional($field)['name'])) ? ucfirst(optional($field)['placeholder'] ?? optional($field)['name']) : $translated }}"
+            :placeholder="\Aura\Base\Fields\Field::placeholderFor($field)"
             id="resource-field-{{ optional($field)['slug'] }}"
             autocomplete="{{ optional($field)['autocomplete'] ?? '' }}"
         ></x-aura::input.text>
@@ -15,11 +14,10 @@
         <x-aura::input.text
             suffix="{{ optional($field)['suffix'] }}"
             prefix="{{ optional($field)['prefix'] }}"
-            id="aura_field_{{ optional($field)['slug'] }}"
             :disabled="$field['field']->isDisabled($form, $field)"
             wire:model="form.fields.{{ optional($field)['slug'] }}"
             error="form.fields.{{ optional($field)['slug'] }}"
-            placeholder="{{ is_array($translated = __(optional($field)['placeholder'] ?? optional($field)['name'])) ? ucfirst(optional($field)['placeholder'] ?? optional($field)['name']) : $translated }}"
+            :placeholder="\Aura\Base\Fields\Field::placeholderFor($field)"
             id="resource-field-{{ optional($field)['slug'] }}"
             autocomplete="{{ optional($field)['autocomplete'] ?? '' }}"
         ></x-aura::input.text>

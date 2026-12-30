@@ -287,44 +287,7 @@ If your field returns `true` from `isRelation()`, it must define `relationship($
 
 ## Aura application events
 
-Aura provides two application event classes that you can listen for through Laravel's event dispatcher. These listeners receive event objects, unlike the Eloquent model listeners described above.
-
-### `SaveFields`
-
-The resource editor emits `Aura\Base\Events\SaveFields` after saving changes to a resource's field definition through `saveFields()`. The event constructor accepts the new definitions, the previous definitions, and the resource:
-
-~~~php
-public function __construct(array $fields, $oldFields, $model)
-~~~
-
-The event exposes:
-
-- `fields`: the field definition array submitted to the editor.
-- `oldFields`: the previous mapped field definitions.
-- `model`: the resource being edited.
-
-Register a listener in a service provider or the application's event provider:
-
-~~~php
-use Aura\Base\Events\SaveFields;
-use Illuminate\Support\Facades\Event;
-
-Event::listen(SaveFields::class, function (SaveFields $event): void {
-    $resource = $event->model;
-
-    // $event->fields, $event->oldFields, and $resource are available here.
-});
-~~~
-
-Aura registers its own database migration listener according to `config('aura.features.custom_tables_for_resources')`:
-
-| Config value | Listener |
-| --- | --- |
-| `'multiple'` | `Aura\Base\Listeners\CreateDatabaseMigration` |
-| `true` or `'single'` | `Aura\Base\Listeners\ModifyDatabaseMigration` |
-| Any other value | No package migration listener |
-
-The migration listeners only change the schema for resources that use a custom table. This event concerns changes to field definitions in the resource editor. It does not fire when you save a record.
+Aura provides one application event class that you can listen for through Laravel's event dispatcher. Its listeners receive an event object, unlike the Eloquent model listeners described above.
 
 ### `LoggedIn`
 
@@ -362,9 +325,6 @@ Aura's built-in components use the following Livewire events. Event names are ca
 | `openModal` | `component`, `arguments`, and `modalAttributes`, as positional arguments or one object payload | `Modals` opens a component |
 | `closeModal` | Optional modal id | `Modals` closes one modal or all modals |
 | `openSlideOver` | Named `target` and `parameters` values | Slide-over view activates the matching component |
-| `saveField` | One array with `slug` and `value` | Resource editor saves an existing field definition |
-| `deleteField` | One array with `slug` and `value` | Resource editor deletes a field definition |
-| `refreshResourceEditor` | None | Resource editor emits it after adding a field |
 | `updateField` | Named `data` array with `slug` and `value` | Media fields, profile, and media manager update a field |
 | `fieldUpdated` | One array with `slug` and `value` | Media field consumers react to an update |
 | `selectedMediaUpdated` | One array with `slug` and `value` | Media field and profile consumers react to selected media |

@@ -9,6 +9,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Appearance page with controls on the left and an instant preview on the right: a sample page, every field type and 15 presets. Nothing is saved before Save.
+- Theme settings for border, button color, font, and expert values for border width and control height. Instrument Sans ships with the package.
+- A top bar above an inset page panel, with the trail, bookmark, search, notifications and user menu. The team switcher heads the sidebar.
+- `data-aura-resource`, `data-aura-page` and `data-aura-field` attributes name the resource, page and field an element belongs to.
+- Status and Select options can use every hue in the common shades: the compiled CSS ships them.
+
+### Changed
+
+- New installs get a new default look. Settings and configs from before `border-style` keep theirs, see UPGRADING.
+- Buttons, inputs and selects of one size share one height, and every corner follows the radius setting. List tables and their toolbar share one frame.
+- Expert mode starts from the sidebar colors on screen. It used to switch to slightly different ones.
+- Design Mode is part of `eminiarts/aura-ai`. Install only Aura AI to press `D` in the admin, click an element and send the change to Claude Code, Codex or T3 Code, with the Aura resource and field it belongs to. Apps that used `eminiarts/t3-design-mode` remove that package, or every page shows two panels; the steps are in the Aura AI README. Design Mode runs only locally and only for Global Admins (ADR 0018).
+
+### Fixed
+
+- Date, color, tag, code and editor fields load their scripts while the app's Vite dev server runs.
+- The tooltips of the Edit and Actions buttons on record pages.
+- The color field works after the browser's Back button.
+- Global search failed when a file matched. Files now appear with their name and lead to the media index.
+
+### Removed
+
+- The Resource Editor with its `SaveFields` event, migration listeners, templates, `Aura::templates()`, `Aura::findTemplateBySlug()`, `Aura::varexport()` and the config keys `features.resource_editor` and `features.custom_tables_for_resources`.
+
+## [1.0.0-beta.5](https://github.com/eminiarts/aura-cms/compare/v1.0.0-beta.4...v1.0.0-beta.5) - 2026-12-12
+
+### Added
+
 - Per-resource page component hooks (`indexComponent()`, `createComponent()`, `editComponent()`, `viewComponent()`): a resource can swap in a custom Livewire component for any of its admin pages while keeping the default URI and `aura.{slug}.*` route name, so all generated links keep working.
 - `aura:customize` command: customize a resource page by copying its Blade view into `resources/views/aura/{slug}/`, generating a custom Livewire component in `app/Livewire/`, or both (`--mode=view|component|full`). Wires the resource to the generated files automatically and scaffolds an app-level subclass for package resources (User, Team, …).
 
@@ -42,6 +70,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Login throttling now uses Fortify’s counter for both failed attempts and lockouts, including versions that key attempts by user ID.
 - Resource forms only persist declared input fields and never ownership columns (`team_id`, `user_id`, `current_team_id`); a custom-table update could move a user into another team.
 - Invitations validate the role against the team's catalog and refuse `super_admin` unless the inviter is a super or global admin.
 - Tags, BelongsTo, Roles and Json display output and breadcrumb titles are escaped.
@@ -52,7 +81,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0-beta.4](https://github.com/eminiarts/aura-cms/compare/v0.2.0...v1.0.0-beta.4) - 2026-08-20
 
-Latest 1.0 pre-release. Beta series started with `v1.0.0-beta.1` on 2026-07-17 (`v1.0.0-beta.2`, `v1.0.0-beta.3`, then this tag). No stable `v1.0.0` tag yet.
+The 1.0 beta series started with `v1.0.0-beta.1` on 2026-07-17 (`v1.0.0-beta.2`, `v1.0.0-beta.3`, then this tag).
 
 ### Changed
 

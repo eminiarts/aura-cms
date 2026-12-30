@@ -363,12 +363,12 @@
         @click.away="closeListbox()">
 
         <div class="relative p-0 w-full bg-transparent border-0 aura-input" :class="{ 'aura-input-xs': size === 'xs' }">
-            <label class="sr-only">{{ __('Select Entry') }}</label>
+            <label class="sr-only">{{ __('Select entry') }}</label>
             <button type="button"
-                class="flex relative justify-between items-center w-full bg-white border appearance-none shadow-xs border-gray-500/30 focus:border-primary-300 focus:outline-none ring-gray-900/10 focus:ring focus:ring-primary-300 focus:ring-opacity-50 dark:focus:ring-primary-500 dark:focus:ring-opacity-50 dark:bg-gray-900 dark:border-gray-700"
+                class="aura-field flex relative justify-between items-center w-full appearance-none"
                 :class="{
-                    'min-h-[2.625rem] px-3 pt-1 pb-0 rounded-lg': size === 'default',
-                    'min-h-[2rem] px-1 pt-1 pb-0 rounded-md': size === 'xs'
+                    'aura-control-min-base px-3 pt-1 pb-0': size === 'default',
+                    'aura-control-min-sm px-1 pt-1 pb-0': size === 'xs'
                 }"
                 x-ref="listboxButton" @click="toggleListbox">
 
@@ -389,7 +389,7 @@
                         <template x-for="(item, index) in value" :key="item">
                             {{-- <pre x-html="'item: ' + item + ', selected: ' + selectedItemMarkup(item)"></pre> --}}
 
-                            <div class="inline-flex gap-1 items-center py-0.5 pr-2 pl-1 mr-2 mb-1 text-xs font-medium leading-4 rounded-full bg-primary-100 text-primary-800 draggable-selectmany-item"
+                            <div class="inline-flex gap-1 items-center py-0.5 pr-2 pl-1 mr-2 mb-1 text-xs font-medium leading-4 rounded-full aura-chip-primary draggable-selectmany-item"
                                 :data-id="item" @mousedown.prevent="startDragging(index, $event)"
                                 :class="{ 'shadow-item': index == dragIndex }">
 
@@ -417,7 +417,7 @@
                         </template>
 
                         <div x-show="dragging"
-                            class="inline-flex gap-1 items-center px-2 py-0.5 mr-2 mb-2 text-xs font-medium leading-4 rounded-full bg-primary-100 text-primary-800 dragging-item"
+                            class="inline-flex gap-1 items-center px-2 py-0.5 mr-2 mb-2 text-xs font-medium leading-4 rounded-full aura-chip-primary dragging-item"
                             x-ref="draggingItem">
                             <template x-if="value[dragIndex] && selectedItemMarkup(value[dragIndex]) && selectedItemMarkup(value[dragIndex]).view_selected" :key="item">
                                 <span x-html="selectedItemMarkup(value[dragIndex]).view_selected"></span>
@@ -439,27 +439,25 @@
                 </template>
 
                 <template x-if="!value || value.length == 0">
-                    <span class="mb-1 text-gray-400">{{ __('Select Entry') }}</span>
+                    <span class="mb-1 text-gray-400">{{ __('Select entry') }}</span>
                 </template>
 
                 <!-- Heroicons up/down -->
                 <div class="flex absolute inset-y-0 right-0 items-center px-2 pointer-events-none shrink-0">
-                    <svg class="text-gray-400" :class="{ 'w-4 h-4': size === 'xs', 'w-5 h-5': size === 'default' }" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 15L12 18.75 15.75 15m-7.5-6L12 5.25 15.75 9" />
-                    </svg>
+                    <x-aura::icon.caret direction="up-down" class="text-gray-500 dark:text-gray-400" x-bind:class="{ 'w-4 h-4': size === 'xs', 'w-5 h-5': size === 'default' }" />
                 </div>
             </button>
 
             <template x-if="showListbox">
                 <ul x-ref="listbox" x-transition.origin.top x-cloak
-                    class="overflow-y-auto absolute left-0 z-10 mt-2 w-full max-h-96 bg-white rounded-md border divide-y shadow-md origin-top outline-none divide-gray-500/30 border-gray-500/30 dark:border-gray-700 dark:bg-gray-900 dark:divide-gray-700"
+                    class="overflow-y-auto absolute left-0 z-10 mt-2 w-full max-h-96 bg-white aura-radius-panel ring-1 ring-gray-950/10 divide-y shadow-lg origin-top outline-none divide-aura-hairline dark:bg-gray-800 dark:ring-white/10"
                     :class="{ 'text-xs': size === 'xs' }">
                     <template x-if="searchable">
                         <li class="border-none">
                             <div>
                                 <input x-model.debounce.500ms="search" autofocus x-ref="searchField"
-                                    class="px-4 py-2.5 w-full placeholder-gray-500 text-gray-900 border-none focus:ring-primary-600 focus:outline-none"
-                                    placeholder="{{ __('Search...')}}">
+                                    class="px-3 w-full text-sm aura-field aura-control-base"
+                                    placeholder="{{ __('Search…')}}">
                             </div>
                         </li>
                     </template>
@@ -476,7 +474,7 @@
                                     d="M93.9676 39.0409C96.393 38.4038 97.8624 35.9116 97.0079 33.5539C95.2932 28.8227 92.871 24.3692 89.8167 20.348C85.8452 15.1192 80.8826 10.7238 75.2124 7.41289C69.5422 4.10194 63.2754 1.94025 56.7698 1.05124C51.7666 0.367541 46.6976 0.446843 41.7345 1.27873C39.2613 1.69328 37.813 4.19778 38.4501 6.62326C39.0873 9.04874 41.5694 10.4717 44.0505 10.1071C47.8511 9.54855 51.7191 9.52689 55.5402 10.0491C60.8642 10.7766 65.9928 12.5457 70.6331 15.2552C75.2735 17.9648 79.3347 21.5619 82.5849 25.841C84.9175 28.9121 86.7997 32.2913 88.1811 35.8758C89.083 38.2158 91.5421 39.6781 93.9676 39.0409Z"
                                     fill="currentFill" />
                             </svg>
-                            <span class="sr-only">Loading...</span>
+                            <span class="sr-only">Loading…</span>
                         </div>
                     </template>
                     <template x-if="!loading">
@@ -485,11 +483,11 @@
                                 :class="{
                                     'dark:bg-primary-500/20 dark:hover:bg-primary-500/30 dark:focus:bg-primary-500/30 bg-primary-50 hover:bg-primary-100 focus:outline-none': isSelected(
                                         item),
-                                    'dark:bg-gray-900 dark:hover:bg-gray-800 dark:focus:bg-gray-800 bg-white hover:bg-gray-50 focus:bg-gray-100 focus:outline-none':
+                                    'bg-white hover:bg-gray-50 focus:bg-gray-100 focus:outline-none dark:bg-gray-800 dark:hover:bg-white/5 dark:focus:bg-white/5':
                                         !isSelected(item),
                                     'opacity-50 cursor-not-allowed': isDisabled(item),
                                 }"
-                                class="flex gap-2 justify-between items-center px-4 py-2 w-full text-sm transition-colors cursor-pointer focus:ring-primary-600"
+                                class="flex gap-2 justify-between items-center px-3 py-2 w-full text-sm transition-colors cursor-pointer aura-dropdown-item focus:ring-primary-600"
                                 tabindex="0" role="option" @click="toggleItem(item)"
                                 @keydown.enter.stop.prevent="toggleItem(item)"
                                 @keydown.space.stop.prevent="toggleItem(item)">

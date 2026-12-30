@@ -118,17 +118,22 @@ return [
     */
 
     'theme' => [
-        'color-palette' => 'aura',
-        'gray-color-palette' => 'slate',
-        'darkmode-type' => 'auto',
+        'color-palette' => 'aura-indigo',
+        'gray-color-palette' => 'neutral',
+        'darkmode-type' => 'auto',       // auto, light, or dark
+
+        // instrument, inter, system or mono. The first two ship with the package and are served
+        // from the published assets, so no choice makes a network request.
+        'font-family' => 'instrument',
 
         /*
-        | The system stack is the default and makes no network requests. To use
-        | a custom font, publish/serve its CSS in the host application and set
-        | stylesheet to a local public path such as "fonts/brand.css".
+        | Your own font: set font-family above to null, family to your stack and
+        | stylesheet to a local public path such as "fonts/brand.css" (or false
+        | for a system font).
         */
         'font' => [
             'family' => [
+                'Inter',
                 'ui-sans-serif',
                 'system-ui',
                 'sans-serif',
@@ -137,7 +142,7 @@ return [
                 'Segoe UI Symbol',
                 'Noto Color Emoji',
             ],
-            'stylesheet' => false,
+            'stylesheet' => 'vendor/aura/public/inter.css',
         ],
 
         /*
@@ -148,6 +153,7 @@ return [
             'light' => [
                 'primary' => 'var(--primary-600)',
                 'background' => '255 255 255',
+                'canvas' => 'var(--gray-100)',
                 'panel' => '250 250 250',
                 'border' => '228 228 231',
                 'text' => '24 24 27',
@@ -161,6 +167,7 @@ return [
             'dark' => [
                 'primary' => 'var(--primary-600)',
                 'background' => '9 9 11',
+                'canvas' => 'var(--gray-950)',
                 'panel' => '24 24 27',
                 'border' => '63 63 70',
                 'text' => '244 244 245',
@@ -173,15 +180,30 @@ return [
             ],
         ],
 
-        'sidebar-size' => 'standard',
-        'sidebar-type' => 'dark',
+        'sidebar-size' => 'standard',    // standard, compact, or dense
+        'sidebar-type' => 'light',       // primary, light, or dark
         'sidebar-darkmode-type' => 'dark',
-        'interface-density' => 'comfortable',
-        'corner-radius' => 'rounded',
+        'interface-density' => 'comfortable', // comfortable or compact
+        'corner-radius' => 'square',     // rounded, subtle, or square
+        'border-style' => 'thin',        // none, thin, or medium. A config without this key keeps the look before it existed.
+        'button-color' => 'neutral',     // neutral (near-black) or primary
         'appearance-expert-mode' => false,
 
         'login-bg' => false,
         'login-bg-darkmode' => false,
+
+        // Line on the login brand panel: null shows the default, a string replaces it
+        // (passed through __()), false hides it.
+        'login-line' => null,
+
+        // One quieter line under the login line ("Companies, contacts and deals for your team."),
+        // passed through __(). null shows none.
+        'login-subline' => null,
+
+        // Product image on the login brand panel (lg and up): a path under public/ or a URL, or
+        // ['light' => …, 'dark' => …] for one per color scheme. It starts 48px under the login line and
+        // bleeds off the panel's right and bottom edge. null keeps the outlined Λ.
+        'login-image' => null,
 
         'app-favicon' => false,
         'app-favicon-darkmode' => false,
@@ -208,6 +230,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Navigation
+    |--------------------------------------------------------------------------
+    |
+    | Optional sidebar layout. `groups` orders the groups (unlisted groups
+    | follow). `items` is keyed by item slug and may set `group`, `sort`,
+    | `dropdown`, `name`, `icon` (an x-aura::icon name or raw SVG) and
+    | `hidden`. Empty keeps the order the resources declare.
+    |
+    */
+
+    'navigation' => [
+        'groups' => [],
+        'items' => [],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Features
     |--------------------------------------------------------------------------
     |
@@ -224,10 +263,6 @@ return [
         'settings' => true,
         'profile' => true,
         'create_resource' => true,
-        'resource_editor' => config('app.env') == 'local' ? true : false,
-        'custom_tables_for_resources' => false, // default = false
-        // By default, resources are using the posts and meta table.
-        // If you want to use custom tables by default, you can set this to true.
 
         // Append the resolved `fields` accessor to every resource's array/JSON
         // serialization (toArray()/toJson()). This is the historical default
@@ -257,6 +292,8 @@ return [
         'user_invitations' => true,
         'invitation_expiry' => 7,
         'create_teams' => env('AURA_CREATE_TEAMS', true),
+        // The "Log in as admin" shortcut on the login page (local environment, .test hosts only).
+        'local_login' => true,
     ],
 
     /*

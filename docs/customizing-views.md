@@ -385,7 +385,7 @@ For a package resource such as User or Team, the command creates an application 
 
 ## Layouts for full-page components
 
-Resource pages select Aura's application layout in their Livewire render methods. The dashboard, profile, settings, attachment index, resource editor, and other routed package components select their layouts the same way. Changing the `aura.views.layout` configuration setting does not change these pages' layouts.
+Resource pages select Aura's application layout in their Livewire render methods. The dashboard, profile, settings, attachment index, and other routed package components select their layouts the same way. Changing the `aura.views.layout` configuration setting does not change these pages' layouts.
 
 Livewire 4 supports both a `#[Layout]` attribute and the `->layout()` view method for full-page components. Aura's generated component uses the method because it also selects the custom page view:
 

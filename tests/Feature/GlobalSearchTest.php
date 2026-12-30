@@ -3,6 +3,7 @@
 use Aura\Base\Facades\Aura;
 use Aura\Base\Livewire\GlobalSearch;
 use Aura\Base\Resource;
+use Aura\Base\Resources\Attachment;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
@@ -244,4 +245,21 @@ test('can find custom table resource records by table and meta fields', function
     Livewire::test(GlobalSearch::class)
         ->set('search', 'Hidden Needle')
         ->assertSee('Custom Search Alpha');
+});
+
+test('links files to the media index, because they have no view page', function () {
+    Aura::registerResources([Attachment::class]);
+
+    Attachment::create([
+        'name' => 'North Plan',
+        'url' => 'media/north-plan.pdf',
+        'mime_type' => 'application/pdf',
+        'size' => 1024,
+        'user_id' => $this->user->id,
+    ]);
+
+    Livewire::test(GlobalSearch::class)
+        ->set('search', 'North Plan')
+        ->assertSee('North Plan')
+        ->assertSeeHtml('href="'.route('aura.attachment.index').'"');
 });

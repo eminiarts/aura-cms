@@ -25,6 +25,12 @@ class TeamInvitation extends Resource
 
     protected static bool $showInNavigation = true;
 
+    // Pending invitations are not records with an identity yet.
+    public function avatarShape(): ?string
+    {
+        return null;
+    }
+
     public static function getFields(): array
     {
         return [
@@ -64,7 +70,8 @@ class TeamInvitation extends Resource
 
     public function singularName(): string
     {
-        return 'Team Invitation';
+        // "Invitations" in the list title and search ("Search invitations…"), the word the Invite user button leads to.
+        return 'Invitation';
     }
 
     /**
