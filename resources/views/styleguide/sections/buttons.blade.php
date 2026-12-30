@@ -59,6 +59,12 @@
         </table>
     </div>
     <p class="mt-4 text-xs text-gray-400 dark:text-gray-500">
+        {{ __('Names: button (or button.primary) and button.danger are the solid buttons, button.danger-light is the red tint for a quiet destructive action (Remove in a row). Use the solid danger for the confirm button of a delete dialog. button.error is an alias of button.danger until after 1.0.') }}
+    </p>
+    <p class="mt-2 text-xs text-gray-400 dark:text-gray-500">
+        {{ __('Disabled: a solid button becomes a gray fill with gray text (gray-100 / gray-500, dark gray-800 / gray-500), like a disabled field. Buttons without a solid fill (light, border, transparent, danger-light) fade to 50%.') }}
+    </p>
+    <p class="mt-2 text-xs text-gray-400 dark:text-gray-500">
         {{ __('Loading uses the Settings page pattern: icon.loading inside a disabled button. The spinner is drawn in currentColor with a 25% track, so it takes the label colour of every variant.') }}
     </p>
 </div>

@@ -69,7 +69,7 @@
         </table>
     </div>
     <p class="mt-4 text-xs text-gray-400 dark:text-gray-500">
-        {{ __('One field style for every field (.aura-field): white with a gray-950/10 ring in light; in dark a gray-900 well with a gray-500 ring, 3:1 against the card. Disabled is a fill, not a fade (gray-50 / white/5 with gray-500 / gray-400 text). Error is the real fields/wrapper with a validation message: the wrapper marks the field (.aura-field-invalid), so the ring turns red (red-600, red-400 in dark) and stays red on hover and focus. fields/wrapper and input/wrapper print the same message (.aura-field-error: text-sm, red-600 / red-400).') }}
+        {{ __('One field style for every field (.aura-field): white with the --aura-field-ring (gray-950/14) in light; in dark a gray-950 well with a gray-600 ring. Placeholders are gray-500 in light (4.7:1 on white) and gray-400 in dark (7.7:1 on the well). Disabled is a fill, not a fade (gray-50 / white/5 with gray-500 / gray-400 text). Error is the real fields/wrapper with a validation message: the wrapper marks the field (.aura-field-invalid), so the ring turns red (red-600, red-400 in dark) and stays red on hover and focus. fields/wrapper and input/wrapper print the same message (.aura-field-error: text-sm, red-600 / red-400).') }}
     </p>
 </div>
 
@@ -127,6 +127,7 @@
                 <x-aura::input.toggle wire:model="toggleOn" labelAfter="Focus" />
             </div>
         </div>
+        <p class="mt-4 text-xs text-gray-400 dark:text-gray-500">{{ __('.aura-toggle: the off track is gray-400 in light (gray-200 all but vanished on white) and gray-500 in dark.') }}</p>
 
         <div class="pt-4 mt-6 border-t border-gray-100 dark:border-aura-hairline">
             <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">{{ __('Textarea') }}</span>

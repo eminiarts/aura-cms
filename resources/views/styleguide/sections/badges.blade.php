@@ -31,6 +31,7 @@
             </span>
         @endforeach
     </div>
+    <p class="mt-4 text-xs text-gray-400 dark:text-gray-500">{{ __('One tint recipe for pills, chips, alerts and avatars: the hue\'s 100 fill with its 700 text; in dark the 900 fill at 50% with the 400 text (neutral gray takes gray-800, since gray-900/50 vanishes on the card). Contrast on the neutral grays, light / dark: gray 9.5 / 6.0, yellow 4.6 / 8.6, blue 5.5 / 5.6, green 4.6 / 7.7, purple 5.9 / 5.6, red 5.3 / 5.2.') }}</p>
 </div>
 
 <div class="mt-4 aura-card">
