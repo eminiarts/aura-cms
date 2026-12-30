@@ -19,6 +19,8 @@
     // Each action shows only to users the target lets in (see Dashboard::workspaceLinks()).
     $user = auth()->user();
     $team = config('aura.teams') ? $user?->currentTeam : null;
+    // Without teams the admin links belong to the installation, not to a team.
+    $workspaceLabel = config('aura.teams') ? __('Team') : __('Workspace');
     $links = \Aura\Base\Livewire\Dashboard::workspaceLinks($user);
 
     $canCreateResource = $links['createResource'];
@@ -57,10 +59,10 @@
     <div @class(['min-w-0', 'col-span-12 order-3 lg:order-none' => $splitOnPhones]) data-dashboard-workspace>
     @if ($splitOnPhones)
         {{-- On its own below lg the group gets a section title; beside the create actions a small label. --}}
-        <h2 class="pb-2 border-b border-gray-200 lg:hidden aura-section-title dark:border-white/10">{{ __('Team') }}</h2>
-        <p class="hidden mt-5 mb-1 text-xs font-medium text-gray-500 lg:block dark:text-gray-400">{{ __('Team') }}</p>
+        <h2 class="pb-2 border-b border-gray-200 lg:hidden aura-section-title dark:border-white/10">{{ $workspaceLabel }}</h2>
+        <p class="hidden mt-5 mb-1 text-xs font-medium text-gray-500 lg:block dark:text-gray-400">{{ $workspaceLabel }}</p>
     @elseif ($create->isNotEmpty())
-        <p class="mt-5 mb-1 text-xs font-medium text-gray-500 dark:text-gray-400">{{ __('Team') }}</p>
+        <p class="mt-5 mb-1 text-xs font-medium text-gray-500 dark:text-gray-400">{{ $workspaceLabel }}</p>
     @endif
     <div @class(['flex flex-col gap-0.5 -mx-2', 'mt-2' => $create->isEmpty() || $splitOnPhones, 'lg:mt-0' => $splitOnPhones])>
         @if ($canCreateResource)

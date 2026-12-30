@@ -22,12 +22,14 @@ composer create-project laravel/laravel:^13.0 aura-new
 cd aura-new
 ```
 
-When using Herd, set the local application URL in `.env`:
+Set the application name and URL in `.env`. Aura shows the name on the sign-in pages and in emails. With Herd, the URL is the application's `.test` address:
 
 ```dotenv
 APP_NAME="Aura New"
 APP_URL=http://aura-new.test
 ```
+
+Without Herd, keep the URL that matches `php artisan serve`, such as `http://localhost:8000`.
 
 From your application directory, start the guided installer.
 
@@ -98,6 +100,12 @@ For the `aura-new` Herd application, the usual URL is:
 
 ```text
 http://aura-new.test/login
+```
+
+Without Herd, start the development server and open `http://localhost:8000/login`:
+
+```bash
+php artisan serve
 ```
 
 After signing in, open `/admin`. See [Configuration](/docs/configuration) for the path and domain settings.

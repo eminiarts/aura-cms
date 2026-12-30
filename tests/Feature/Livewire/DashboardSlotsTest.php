@@ -61,3 +61,20 @@ test('a slot that renders nothing leaves the dashboard as it is', function () {
         ->assertDontSee('data-dashboard-slot', false)
         ->assertSee('Create your first resource');
 });
+
+test('a main slot without a stats slot leaves no empty stats row', function () {
+    Aura::registerInjectView('dashboard_main', fn () => '<section>Latest reviews</section>');
+
+    $this->get(route('aura.dashboard'))
+        ->assertOk()
+        ->assertSee('data-dashboard-slot="main"', false)
+        ->assertDontSee('data-dashboard-slot="stats"></div>', false);
+});
+
+test('the admin links are labelled by the teams mode', function () {
+    $html = Blade::render('<x-aura::dashboard.quick-actions :create="$create" />', [
+        'create' => [['label' => 'New movie', 'url' => '/admin/movie/create']],
+    ]);
+
+    expect($html)->toContain(config('aura.teams') ? '>Team<' : '>Workspace<');
+});

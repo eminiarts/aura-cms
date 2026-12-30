@@ -6,6 +6,20 @@ This page covers the 1.0 baseline. Check the version installed in your applicati
 
 Make a complete database backup and back up resource files before using a command that edits PHP or drops columns. Review the generated migration and the target schema on a staging copy before changing an application with data.
 
+## Upgrade from a 1.0 beta
+
+Update the package, publish new migrations, migrate and republish the assets:
+
+```bash
+composer require 'eminiarts/aura-cms:^1.0' --with-all-dependencies
+php artisan vendor:publish --tag=aura-migrations
+php artisan migrate
+php artisan aura:publish
+php artisan view:clear
+```
+
+Your existing `config/aura.php` stays in place, so the admin keeps its colors, sidebar and font. Compare it with `vendor/eminiarts/aura-cms/config/aura.php` to see the new defaults, or choose the preset "Aura Default" on the Appearance page. Read "Moving from 1.0 beta 5 to 1.0" in `UPGRADING.md` for overridden views and other changes.
+
 ## Upgrade from 0.x
 
 Aura 1.0 is a fresh baseline. It has no automated upgrade path for 0.x schemas or data. There is no command that converts a 0.2 installation into a 1.0 installation.
