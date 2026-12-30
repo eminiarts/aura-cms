@@ -101,7 +101,7 @@
             <div class="grid grid-cols-6 gap-1.5 mb-5 sm:grid-cols-12">
                 @foreach ($shades as $shade)
                     <div class="text-center">
-                        <div class="w-full h-8 ring-1 ring-inset ring-black/10 aura-radius-small dark:ring-white/10" style="background-color: rgb(var(--{{ $kind }}-{{ $shade }}))"></div>
+                        <div class="w-full h-8 ring-1 ring-inset ring-black/10 aura-radius-small dark:ring-aura-edge" style="background-color: rgb(var(--{{ $kind }}-{{ $shade }}))"></div>
                         <span class="aura-meta text-2xs">{{ $shade }}</span>
                     </div>
                 @endforeach

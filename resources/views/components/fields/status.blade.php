@@ -17,7 +17,7 @@
         </button>
 
         <div x-show="open" @click.away="open = false"
-             class="absolute z-20 mt-1 w-full bg-white dark:bg-gray-800 shadow-lg max-h-60 aura-radius-control p-1 text-base ring-1 ring-gray-950/10 dark:ring-white/10 overflow-auto focus:outline-none sm:text-sm"
+             class="absolute z-20 mt-1 w-full bg-white dark:bg-gray-800 shadow-lg max-h-60 aura-radius-control p-1 text-base ring-1 ring-gray-950/10 dark:ring-aura-edge overflow-auto focus:outline-none sm:text-sm"
              x-ref="listbox">
             @foreach ($field['options'] as $option)
                 <div @click="selected = '{{ $option['key'] }}'; open = false"

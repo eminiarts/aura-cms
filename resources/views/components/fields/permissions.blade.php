@@ -88,16 +88,16 @@
     </div>
 
     @if($features->isNotEmpty())
-        <div class="mb-4 overflow-x-auto aura-radius-control border border-gray-500/20 dark:border-gray-700">
+        <div class="mb-4 overflow-x-auto aura-radius-control border border-gray-500/20 dark:border-aura-edge">
             <table class="w-full text-sm">
                 <thead>
-                    <tr class="bg-gray-50/80 dark:bg-white/[0.03] border-b border-gray-200/80 dark:border-white/10">
+                    <tr class="bg-gray-50/80 dark:bg-white/[0.03] border-b border-gray-200/80 dark:border-aura-hairline">
                         <th scope="col" colspan="2" class="px-4 py-2.5 text-left">
                             <span class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ __('Features') }}</span>
                         </th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-100 dark:divide-white/5">
+                <tbody class="divide-y divide-gray-100 dark:divide-aura-hairline">
                     @foreach($features as $group => $items)
                         <tr class="transition-colors hover:bg-gray-50/80 dark:hover:bg-white/[0.04]">
                             <th scope="row" class="px-4 py-1 text-left font-normal">
@@ -126,28 +126,28 @@
         </div>
     @endif
 
-    <div class="overflow-x-auto aura-radius-control border border-gray-500/20 dark:border-gray-700">
+    <div class="overflow-x-auto aura-radius-control border border-gray-500/20 dark:border-aura-edge">
         <table class="w-full text-sm">
             <thead>
-                <tr class="bg-gray-50/80 dark:bg-white/[0.03] border-b border-gray-200/80 dark:border-white/10">
+                <tr class="bg-gray-50/80 dark:bg-white/[0.03] border-b border-gray-200/80 dark:border-aura-hairline">
                     <th scope="col" class="px-4 py-2.5 text-left">
                         <span class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ __('Resource') }}</span>
                     </th>
                     @foreach($abilities as $ability => $label)
-                        <th scope="col" class="px-2 py-2.5 text-center {{ $ability === 'scope' ? 'border-l border-gray-200/80 dark:border-white/10' : '' }}">
+                        <th scope="col" class="px-2 py-2.5 text-center {{ $ability === 'scope' ? 'border-l border-gray-200/80 dark:border-aura-hairline' : '' }}">
                             <button type="button" @click="toggleColumn('{{ $ability }}')" title="{{ $ability === 'scope' ? __('Limit to records the user owns. Toggle for all resources.') : __('Toggle for all resources') }}" aria-label="{{ __('Toggle :ability for all resources', ['ability' => __($label)]) }}" class="px-1.5 py-1 text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap aura-radius-control transition-colors text-gray-500 hover:bg-gray-100 hover:text-primary-600 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-primary-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                                 {{ __($label) }}
                             </button>
                         </th>
                     @endforeach
                     @if($hasOther)
-                        <th scope="col" class="px-4 py-2.5 text-left border-l border-gray-200/80 dark:border-white/10">
+                        <th scope="col" class="px-4 py-2.5 text-left border-l border-gray-200/80 dark:border-aura-hairline">
                             <span class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ __('Other') }}</span>
                         </th>
                     @endif
                 </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100 dark:divide-white/5">
+            <tbody class="divide-y divide-gray-100 dark:divide-aura-hairline">
                 @foreach($rows as $group => $row)
                     <tr class="transition-colors hover:bg-gray-50/80 dark:hover:bg-white/[0.04]">
                         <th scope="row" class="px-4 py-1 text-left font-normal">
@@ -159,7 +159,7 @@
                             </button>
                         </th>
                         @foreach($abilities as $ability => $label)
-                            <td class="p-0 text-center {{ $ability === 'scope' ? 'border-l border-gray-200/80 dark:border-white/10' : '' }}">
+                            <td class="p-0 text-center {{ $ability === 'scope' ? 'border-l border-gray-200/80 dark:border-aura-hairline' : '' }}">
                                 @if($item = $row['cells'][$ability])
                                     <label for="permissions_{{ $item['slug'] }}" title="{{ $item['description'] ?: $item['name'] }}" class="flex justify-center px-2 py-2.5 cursor-pointer">
                                         <input x-model="field[@js($item['slug'])]" type="checkbox" id="permissions_{{ $item['slug'] }}" aria-label="{{ $item['name'] }}" class="{{ $checkboxClass }}">
@@ -168,7 +168,7 @@
                             </td>
                         @endforeach
                         @if($hasOther)
-                            <td class="px-4 py-1.5 border-l border-gray-200/80 dark:border-white/10">
+                            <td class="px-4 py-1.5 border-l border-gray-200/80 dark:border-aura-hairline">
                                 @foreach($row['other'] as $item)
                                     <label for="permissions_{{ $item['slug'] }}" title="{{ $item['description'] }}" class="flex items-center gap-2 py-1 cursor-pointer whitespace-nowrap">
                                         <input x-model="field[@js($item['slug'])]" type="checkbox" id="permissions_{{ $item['slug'] }}" class="{{ $checkboxClass }}">

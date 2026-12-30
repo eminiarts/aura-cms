@@ -39,7 +39,7 @@
         {{-- Phones stack each label above its value (left-aligned), so values start on one edge and long
              ones get the full card width; from sm the label takes a fixed 88px column and the value
              starts right after it, so values line up instead of drifting to the far edge. --}}
-        <dl class="pt-3 mt-3 space-y-2.5 border-t border-gray-100 sm:space-y-1.5 dark:border-white/[0.06]">
+        <dl class="pt-3 mt-3 space-y-2.5 border-t border-gray-100 sm:space-y-1.5 dark:border-aura-hairline">
             @foreach ($facts as $fact)
                 <div class="flex flex-col gap-0.5 text-sm sm:grid sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-x-3 sm:items-center">
                     <dt class="text-gray-500 shrink-0 dark:text-gray-400">{{ __($fact['name']) }}</dt>

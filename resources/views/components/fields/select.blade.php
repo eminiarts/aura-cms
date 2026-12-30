@@ -88,7 +88,7 @@
       x-on:keydown.space.prevent="choose(keys[active])"
       x-on:keydown.tab="hide(false)"
       x-transition:leave="transition ease-in duration-75" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
-      class="overflow-auto absolute z-20 p-1 mt-1 w-full max-h-60 bg-white aura-radius-control ring-1 shadow-lg focus:outline-none ring-gray-950/10 dark:bg-gray-800 dark:ring-white/10">
+      class="overflow-auto absolute z-20 p-1 mt-1 w-full max-h-60 bg-white aura-radius-control ring-1 shadow-lg focus:outline-none ring-gray-950/10 dark:bg-gray-800 dark:ring-aura-edge">
       @unless ($required)
         <li role="option" :aria-selected="is('')" x-on:click="choose('')" x-on:mousemove="active = 0"
           :class="active === 0 && 'bg-gray-950/[0.04] dark:bg-white/5'"

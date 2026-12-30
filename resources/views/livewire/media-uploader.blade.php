@@ -168,9 +168,9 @@
         <div
             x-show="queue.length || {{ ($errors->has('media') || $errors->has('media.*')) ? 'true' : 'false' }}"
             x-cloak
-            class="overflow-hidden mt-2 mb-4 bg-white aura-radius-control border border-gray-200 shadow-xs dark:bg-gray-800 dark:border-gray-700"
+            class="overflow-hidden mt-2 mb-4 bg-white aura-radius-control border border-gray-200 shadow-xs dark:bg-gray-800 dark:border-aura-edge"
         >
-            <div class="flex justify-between items-center px-4 py-2.5 border-b border-gray-100 dark:border-gray-700/60">
+            <div class="flex justify-between items-center px-4 py-2.5 border-b border-gray-100 dark:border-aura-hairline">
                 <span class="text-sm font-medium text-gray-700 dark:text-gray-200">
                     {{ __('Uploads') }}
                 </span>
@@ -184,7 +184,7 @@
                 </button>
             </div>
 
-            <ul class="divide-y divide-gray-100 dark:divide-gray-700/60">
+            <ul class="divide-y divide-gray-100 dark:divide-aura-hairline">
                 {{-- Server-side validation errors surfaced as failed rows --}}
                 @foreach ($errors->get('media') as $message)
                     <li class="flex gap-3 items-start px-4 py-3">
@@ -365,7 +365,7 @@
                     {{-- Picker modal: one dialog heading for the field being edited.
                          The pr-10 reserves the panel's top-right corner (close
                          button) so the upload action never collides with it. --}}
-                    <div class="flex items-center justify-between gap-4 pr-10 pb-4 mb-4 border-b border-gray-950/5 dark:border-white/10">
+                    <div class="flex items-center justify-between gap-4 pr-10 pb-4 mb-4 border-b border-gray-950/5 dark:border-aura-hairline">
                         <div class="min-w-0">
                             <h2 class="text-lg font-semibold text-gray-900 dark:text-white">
                                 {{ __('Select :field', ['field' => $field['name'] ?? $field['slug'] ?? '']) }}

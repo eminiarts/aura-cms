@@ -35,11 +35,11 @@
                 </details>
             </div>
         @else
-            <div class="px-5 sm:px-[calc(var(--aura-panel-padding,1.25rem)+0.5rem)] py-4 border-b border-gray-950/[0.06] dark:border-white/10">
+            <div class="px-5 sm:px-[calc(var(--aura-panel-padding,1.25rem)+0.5rem)] py-4 border-b border-gray-950/[0.06] dark:border-aura-hairline">
                 <h2 class="aura-section-title">{{ __('Configured providers') }}</h2>
                 <p class="aura-code-note mt-1 text-sm text-gray-500 dark:text-gray-400">{!! $setupNote !!}</p>
             </div>
-            <div class="divide-y divide-gray-950/[0.06] dark:divide-white/10">
+            <div class="divide-y divide-gray-950/[0.06] dark:divide-aura-hairline">
                 @foreach($this->providers() as $provider)
                     <div class="flex flex-col gap-4 px-5 sm:px-[calc(var(--aura-panel-padding,1.25rem)+0.5rem)] py-4 lg:flex-row lg:items-center lg:justify-between" wire:key="ai-provider-{{ $provider['name'] }}">
                         <div class="min-w-0">

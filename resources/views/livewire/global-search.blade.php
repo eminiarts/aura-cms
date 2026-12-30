@@ -103,7 +103,7 @@
             <div class="fixed inset-0 z-30">
                 <div class="absolute inset-0 backdrop-blur-sm bg-black/10 dark:bg-black/20"></div>
                 <div class="flex absolute inset-0 justify-center items-center">
-                    <div class="aura-search-panel aura-radius-panel overflow-hidden p-0 mx-5 w-full max-w-2xl bg-white ring-1 shadow-xl ring-gray-950/10 dark:bg-gray-800 dark:ring-white/10" @click.away="closeSearch()">
+                    <div class="aura-search-panel aura-radius-panel overflow-hidden p-0 mx-5 w-full max-w-2xl bg-white ring-1 shadow-xl ring-gray-950/10 dark:bg-gray-800 dark:ring-aura-edge" @click.away="closeSearch()">
                         <div class="flex items-center">
                             <div class="px-3">
                                 <x-aura::icon.search width="24" height="24" aria-hidden="true" />
@@ -117,7 +117,7 @@
 
                             <div class="relative mx-3 w-6 h-6">
 
-                                <span wire:loading.remove @click="closeSearch()" class="cursor-pointer text-[10px] text-gray-400 lowercase bg-white shadow-lg aura-radius-control border border-gray-100 dark:text-gray-400 dark:bg-white/5 dark:border-white/10 w-6 h-6 flex items-center justify-center">esc</span>
+                                <span wire:loading.remove @click="closeSearch()" class="cursor-pointer text-[10px] text-gray-400 lowercase bg-white shadow-lg aura-radius-control border border-gray-100 dark:text-gray-400 dark:bg-white/5 dark:border-aura-edge w-6 h-6 flex items-center justify-center">esc</span>
 
                                 <div wire:loading class="absolute top-0 right-0 w-6">
                                     <div role="status" class="mx-auto w-full">
@@ -131,7 +131,7 @@
                             </div>
                         </div>
 
-                        <div class="p-2 border-t border-gray-950/10 dark:border-white/10">
+                        <div class="p-2 border-t border-gray-950/10 dark:border-aura-hairline">
                             <div>
 
                                 {{-- Alpine template if $refs.searchField input length is 0 --}}

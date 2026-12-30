@@ -14,7 +14,7 @@
             {{ __('Resources are the content types of your site — posts, products, projects, anything. Define one and Aura generates the admin UI for it.') }}
         </p>
 
-        <code class="px-3 py-1.5 mt-5 font-mono text-xs text-gray-600 bg-gray-50 aura-radius-control ring-1 ring-gray-950/10 dark:bg-gray-900/50 dark:text-gray-300 dark:ring-white/10">
+        <code class="px-3 py-1.5 mt-5 font-mono text-xs text-gray-600 bg-gray-50 aura-radius-control ring-1 ring-gray-950/10 dark:bg-gray-900/50 dark:text-gray-300 dark:ring-aura-edge">
             php artisan aura:resource Article
         </code>
 

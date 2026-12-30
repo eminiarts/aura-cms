@@ -181,7 +181,7 @@ test('the table toolbar keeps one row and the settings sub-panel switches color 
     $css = auraBuiltCss();
 
     expect($css)
-        ->toContain('.dark .aura-group-section{border-color:rgb(var(--gray-700) / .8)');
+        ->toContain('.dark .aura-group-section{border-color:var(--aura-edge)');
 
     $views = dirname(__DIR__, 2).'/resources/views';
 

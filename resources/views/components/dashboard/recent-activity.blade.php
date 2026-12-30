@@ -4,12 +4,12 @@
      Phones stack resource and time under the name ("Company · 6 days ago"). An empty list can carry
      one primary action (label, url), e.g. "New company". --}}
 <div {{ $attributes->merge(['class' => 'min-w-0']) }} data-dashboard-recent>
-    <div class="flex justify-between items-baseline pb-2 border-b border-gray-200 dark:border-white/10">
+    <div class="flex justify-between items-baseline pb-2 border-b border-gray-200 dark:border-aura-hairline">
         <h2 class="aura-section-title">{{ __('Recently edited') }}</h2>
     </div>
 
     @if (count($items))
-        <ul class="divide-y divide-gray-100 dark:divide-white/[0.06]">
+        <ul class="divide-y divide-gray-100 dark:divide-aura-hairline">
             @foreach ($items as $item)
                 <li>
                     <a href="{{ $item['url'] }}" wire:navigate

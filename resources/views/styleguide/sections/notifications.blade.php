@@ -7,14 +7,14 @@
     </x-aura::button.danger-light>
 </div>
 
-<div class="grid gap-4 p-6 mt-4 bg-gray-50 aura-radius-panel ring-1 md:grid-cols-2 dark:bg-white/5 ring-gray-950/10 dark:ring-white/10">
+<div class="grid gap-4 p-6 mt-4 bg-gray-50 aura-radius-panel ring-1 md:grid-cols-2 dark:bg-white/5 ring-gray-950/10 dark:ring-aura-edge">
     @foreach ([
         'success' => ['message' => __('Changes saved successfully.'), 'icon' => 'text-green-700 bg-green-100 dark:bg-green-900/50 dark:text-green-400', 'path' => 'M5 13L9.5 17.5L19 7', 'bar' => 'bg-primary-500/80 dark:bg-primary-400/80'],
         'error' => ['message' => __('Something went wrong.'), 'icon' => 'text-red-700 bg-red-100 dark:bg-red-900/50 dark:text-red-400', 'path' => 'M6 18L18 6M6 6l12 12', 'bar' => 'bg-red-500/80 dark:bg-red-400/80'],
     ] as $type => $toast)
         <div data-toast-specimen="{{ $type }}">
             <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">{{ $type }} {{ __('(static)') }}</span>
-            <div class="mt-3 w-full max-w-sm bg-white aura-radius-panel ring-1 shadow-lg ring-gray-950/10 dark:bg-gray-800 dark:ring-white/10">
+            <div class="mt-3 w-full max-w-sm bg-white aura-radius-panel ring-1 shadow-lg ring-gray-950/10 dark:bg-gray-800 dark:ring-aura-edge">
                 <div class="overflow-hidden aura-radius-panel">
                     <div class="p-4">
                         <div class="flex items-center">

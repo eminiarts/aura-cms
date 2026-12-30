@@ -110,7 +110,7 @@
             <x-aura::input.checkbox label="Unchecked" />
             <x-aura::input.checkbox label="Checked" checked />
             <x-aura::input.checkbox label="Disabled" disabled />
-            <div class="pt-3 space-y-3 border-t border-gray-100 dark:border-white/5">
+            <div class="pt-3 space-y-3 border-t border-gray-100 dark:border-aura-hairline">
                 <x-aura::input.radio name="styleguide-radio" label="Option A" checked />
                 <x-aura::input.radio name="styleguide-radio" label="Option B" />
                 <x-aura::input.radio name="styleguide-radio" label="Disabled" disabled />
@@ -128,7 +128,7 @@
             </div>
         </div>
 
-        <div class="pt-4 mt-6 border-t border-gray-100 dark:border-white/5">
+        <div class="pt-4 mt-6 border-t border-gray-100 dark:border-aura-hairline">
             <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">{{ __('Textarea') }}</span>
             <div class="mt-4">
                 <x-aura::input.textarea placeholder="Write something…" rows="3"></x-aura::input.textarea>
