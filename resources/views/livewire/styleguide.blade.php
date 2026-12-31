@@ -61,7 +61,7 @@
                                 data-styleguide-control="{{ $param }}:{{ $value === '' ? 'default' : $value }}"
                                 @class([
                                     'px-2.5 py-1 text-xs aura-radius-control transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500',
-                                    'bg-white text-gray-900 font-medium shadow-xs ring-1 ring-gray-950/[0.07] dark:bg-gray-700 dark:text-white dark:ring-white/10' => $control['current'] === $value,
+                                    'bg-white text-gray-900 font-medium shadow-xs ring-1 ring-gray-950/[0.07] dark:bg-gray-700 dark:text-white dark:ring-aura-field-ring' => $control['current'] === $value,
                                     'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200' => $control['current'] !== $value,
                                 ])>{{ $label }}</a>
                         @endforeach
@@ -74,7 +74,7 @@
         </p>
 
         {{-- Anchor navigation --}}
-        <nav class="sticky top-0 z-[5] -mx-4 px-4 py-3 mt-6 bg-white/95 backdrop-blur-md border-b border-gray-950/5 dark:bg-gray-900/95 dark:border-white/10" aria-label="{{ __('Style guide sections') }}">
+        <nav class="sticky top-0 z-[5] -mx-4 px-4 py-3 mt-6 bg-white/95 backdrop-blur-md border-b border-gray-950/5 dark:bg-gray-900/95 dark:border-aura-hairline" aria-label="{{ __('Style guide sections') }}">
             <div class="flex flex-wrap gap-1">
                 @foreach ($sections as $id => $meta)
                     <a href="#{{ $id }}"

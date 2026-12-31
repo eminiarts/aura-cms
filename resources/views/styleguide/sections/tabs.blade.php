@@ -7,7 +7,7 @@
     $tabError = 'aura-tab-error';
 
     // Class strings copied from table/filter-tabs.blade.php and table/switch-view.blade.php.
-    $segmentActive = 'bg-white text-gray-900 font-medium shadow-xs ring-1 ring-gray-950/[0.07] dark:bg-gray-700 dark:text-white dark:ring-white/10';
+    $segmentActive = 'bg-white text-gray-900 font-medium shadow-xs ring-1 ring-gray-950/[0.07] dark:bg-gray-700 dark:text-white dark:ring-aura-field-ring';
     $segmentIdle = 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200';
     $formTabs = ['General', 'Content', 'SEO', 'Advanced'];
 @endphp
@@ -27,14 +27,14 @@
                 </li>
             @endforeach
         </ul>
-        <div class="py-4 text-sm text-gray-500 border-t border-gray-400/30 dark:border-gray-700 dark:text-gray-400">
+        <div class="py-4 text-sm text-gray-500 border-t border-gray-400/30 dark:border-aura-hairline dark:text-gray-400">
             @foreach ($formTabs as $index => $tab)
                 <p x-show="selected === {{ $index }}" @if ($index > 0) x-cloak @endif>{{ __('Fields of the :tab tab.', ['tab' => __($tab)]) }}</p>
             @endforeach
         </div>
     </div>
 
-    <div class="pt-4 mt-2 border-t border-gray-100 dark:border-white/5">
+    <div class="pt-4 mt-2 border-t border-gray-100 dark:border-aura-hairline">
         <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">{{ __('States') }}</span>
         <ul class="flex flex-wrap items-stretch gap-y-3 mt-3">
             <li class="flex flex-col gap-2 items-start">

@@ -10,7 +10,7 @@
             $cardWidgets = collect($widgets)->reject($fitsStrip);
 
             $rangeOptions = collect($model->widgetSettings['options'])->except('all');
-            $dateInput = 'py-1.5 pr-2 pl-3 text-sm text-gray-700 bg-white aura-radius-control border-0 ring-1 shadow-sm ring-gray-950/10 dark:bg-gray-800 dark:text-gray-200 dark:ring-white/10 focus:ring-2 focus:ring-primary-500';
+            $dateInput = 'py-1.5 pr-2 pl-3 text-sm text-gray-700 bg-white aura-radius-control border-0 ring-1 shadow-sm ring-gray-950/10 dark:bg-gray-800 dark:text-gray-200 dark:ring-aura-field-ring focus:ring-2 focus:ring-primary-500';
         @endphp
 
         @if ($stripWidgets->isNotEmpty())
@@ -68,7 +68,7 @@
 
                 <label for="widgets-date-range" class="sr-only">{{ __('Date range') }}</label>
                 <select id="widgets-date-range" wire:model.live="selected"
-                    class="py-1.5 pr-8 pl-3 text-sm font-medium text-gray-700 bg-white aura-radius-control border-0 ring-1 shadow-sm ring-gray-950/10 dark:bg-gray-800 dark:text-gray-200 dark:ring-white/10 focus:ring-2 focus:ring-primary-500">
+                    class="py-1.5 pr-8 pl-3 text-sm font-medium text-gray-700 bg-white aura-radius-control border-0 ring-1 shadow-sm ring-gray-950/10 dark:bg-gray-800 dark:text-gray-200 dark:ring-aura-field-ring focus:ring-2 focus:ring-primary-500">
                     @foreach($rangeOptions as $key => $label)
                         <option value="{{ $key }}">{{ __($label) }}</option>
                     @endforeach

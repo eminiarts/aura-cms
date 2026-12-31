@@ -17,35 +17,7 @@ class Image extends Field implements PreloadsTableDisplay
 
     public function display($field, $value, $model)
     {
-        if (! $value) {
-            return;
-        }
-
-        try {
-            $values = is_array($value) ? $value : [$value];
-
-            $firstImageValue = array_shift($values);
-            $attachment = $this->resolveDisplayAttachment($field, $firstImageValue, $model);
-
-            if ($attachment) {
-                $url = $attachment->thumbnail('xs');
-                $imageHtml = "<img src='{$url}' class='object-cover rounded-lg shadow-lg' style='width: 6rem;'>";
-            } else {
-                return $value;
-            }
-
-            $additionalImagesCount = count($values);
-            $circleHtml = '';
-            if ($additionalImagesCount > 0) {
-                $circleHtml = "<div class='flex justify-center items-center w-10 h-10 font-bold text-center text-gray-800 bg-gray-200 rounded-full'>+{$additionalImagesCount}</div>";
-            }
-
-            return "<div class='flex items-center space-x-2'>{$imageHtml}{$circleHtml}</div>";
-        } catch (\Exception $e) {
-            // Handle the exception or return a default value
-            // Log the error message if logging is desired
-            // error_log($e->getMessage());
-        }
+        return $this->preview($field, $value, $model, small: false);
     }
 
     public function get($class, $value, $field = null)
@@ -102,6 +74,23 @@ class Image extends Field implements PreloadsTableDisplay
         ]);
     }
 
+    /**
+     * The index table cell: a 32px thumbnail, so the row keeps its normal height. A field with its own
+     * display (closure or display_view) keeps it.
+     */
+    public static function listThumbnail(array $field, $model): ?string
+    {
+        if (isset($field['display']) || isset($field['display_view']) || empty($field['slug'])) {
+            return null;
+        }
+
+        $image = app(static::class);
+        // The table fast path: reading the attribute would build every field, relations included.
+        $value = $model instanceof Resource ? $image->tableDisplayImageIds($model, $field['slug']) : $model->{$field['slug']};
+
+        return $image->preview($field, $value, $model, small: true) ?? '';
+    }
+
     public function preloadTableDisplay(Collection $rows, array $field): void
     {
         $slug = $field['slug'];
@@ -146,6 +135,43 @@ class Image extends Field implements PreloadsTableDisplay
     public function set($post, $field, $value)
     {
         return json_encode($value);
+    }
+
+    protected function preview($field, $value, $model, bool $small)
+    {
+        if (! $value) {
+            return;
+        }
+
+        try {
+            $values = is_array($value) ? $value : [$value];
+
+            $firstImageValue = array_shift($values);
+            $attachment = $this->resolveDisplayAttachment($field, $firstImageValue, $model);
+
+            if (! $attachment) {
+                return $small ? null : $value;
+            }
+
+            $url = e($attachment->thumbnail('xs'));
+            $more = count($values);
+
+            if ($small) {
+                $imageHtml = "<img src='{$url}' alt='' loading='lazy' class='object-cover size-8 shrink-0 aura-radius-small ring-1 ring-gray-950/10 dark:ring-aura-edge'>";
+                $circleHtml = $more > 0 ? "<span class='text-xs font-medium text-gray-500 tabular-nums dark:text-gray-400'>+{$more}</span>" : '';
+
+                return "<div class='flex items-center gap-1.5'>{$imageHtml}{$circleHtml}</div>";
+            }
+
+            $imageHtml = "<img src='{$url}' class='object-cover rounded-lg shadow-lg' style='width: 6rem;'>";
+            $circleHtml = $more > 0
+                ? "<div class='flex justify-center items-center w-10 h-10 font-bold text-center text-gray-800 bg-gray-200 rounded-full'>+{$more}</div>"
+                : '';
+
+            return "<div class='flex items-center space-x-2'>{$imageHtml}{$circleHtml}</div>";
+        } catch (\Exception $e) {
+            return;
+        }
     }
 
     protected function resolveDisplayAttachment($field, $id, $model)

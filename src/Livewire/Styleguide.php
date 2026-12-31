@@ -185,7 +185,7 @@ class Styleguide extends Component
             __('Choice') => [
                 ['type' => Fields\Select::class, 'name' => 'Select', 'slug' => 'sg_select', 'options' => ['draft' => __('Draft'), 'review' => __('In review'), 'published' => __('Published')], 'style' => ['width' => 50]],
                 ['type' => Fields\Status::class, 'name' => 'Status', 'slug' => 'sg_status', 'style' => ['width' => 50], 'options' => [
-                    ['key' => 'draft', 'value' => __('Draft'), 'color' => 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'],
+                    ['key' => 'draft', 'value' => __('Draft'), 'color' => 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400'],
                     ['key' => 'published', 'value' => __('Published'), 'color' => 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-400'],
                 ]],
                 ['type' => Fields\Radio::class, 'name' => 'Radio', 'slug' => 'sg_radio', 'style' => ['width' => 33], 'options' => [['key' => 'private', 'value' => __('Only me')], ['key' => 'team', 'value' => __('My team')]]],

@@ -27,8 +27,8 @@
     @foreach ($tokenGroups as $setting => $group)
         @php($active = $group['fixed'] ? 'fixed' : ($previewed[$setting] !== '' ? $previewed[$setting] : ($savedTheme[$setting] ?? $group['default'])))
 
-        <div class="overflow-hidden bg-white aura-radius-panel ring-1 shadow-xs dark:bg-gray-800 ring-gray-950/10 dark:ring-white/10" data-token-group="{{ $setting }}">
-            <div class="flex flex-wrap gap-x-3 gap-y-1 items-baseline px-5 py-3 border-b border-gray-950/5 dark:border-white/10">
+        <div class="overflow-hidden bg-white aura-radius-panel ring-1 shadow-xs dark:bg-gray-800 ring-gray-950/10 dark:ring-aura-edge" data-token-group="{{ $setting }}">
+            <div class="flex flex-wrap gap-x-3 gap-y-1 items-baseline px-5 py-3 border-b border-gray-950/5 dark:border-aura-hairline">
                 <h3 class="text-sm font-semibold text-gray-900 dark:text-white">{{ $group['label'] }}</h3>
                 @if ($group['fixed'])
                     <span class="text-xs text-gray-400 dark:text-gray-500">{{ __('One height per control size, the same in every preset. Density changes padding and gaps, not heights.') }}@if ($expertMode) · {{ __('expert mode on') }}@endif</span>
@@ -40,7 +40,7 @@
             <div class="overflow-x-auto">
                 <table class="min-w-full">
                     <thead>
-                        <tr class="bg-gray-50/80 dark:bg-white/[0.03] border-b border-gray-200/80 dark:border-white/10">
+                        <tr class="bg-gray-50/80 dark:bg-white/[0.03] border-b border-gray-200/80 dark:border-aura-hairline">
                             <x-aura::table.heading>{{ __('Variable · expert setting') }}</x-aura::table.heading>
                             @foreach (array_keys($group['presets']) as $preset)
                                 <x-aura::table.heading>
@@ -56,7 +56,7 @@
                             <x-aura::table.heading>{{ __('Live value') }}</x-aura::table.heading>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100 dark:divide-white/5">
+                    <tbody class="divide-y divide-gray-100 dark:divide-aura-hairline">
                         @foreach ($group['variables'] as $variable => $meta)
                             <tr>
                                 <td class="px-6 py-2.5 text-sm whitespace-nowrap">
@@ -81,7 +81,7 @@
         </div>
     @endforeach
 
-    <div class="p-4 text-sm text-gray-600 bg-gray-50 aura-radius-control ring-1 ring-gray-950/5 dark:bg-white/5 dark:text-gray-300 dark:ring-white/10">
+    <div class="p-4 text-sm text-gray-600 bg-gray-50 aura-radius-control ring-1 ring-gray-950/5 dark:bg-white/5 dark:text-gray-300 dark:ring-aura-edge">
         <p>
             <span class="font-semibold text-gray-900 dark:text-white">{{ __('Expert mode') }}</span>
             (<code class="text-xs">appearance-expert-mode</code>, {{ $expertMode ? __('on for this site') : __('off for this site') }})
@@ -107,7 +107,7 @@
                     <div class="grid grid-cols-2 mt-2 aura-layout-grid">
                         @foreach ([1, 2] as $panel)
                             <div class="aura-card" style="background-color: rgb(var(--primary-500) / 0.12)">
-                                <div class="flex justify-center items-center h-10 text-xs text-gray-500 bg-white aura-radius-control ring-1 ring-gray-950/10 dark:bg-gray-800 dark:text-gray-400 dark:ring-white/10">{{ __('content') }}</div>
+                                <div class="flex justify-center items-center h-10 text-xs text-gray-500 bg-white aura-radius-control ring-1 ring-gray-950/10 dark:bg-gray-800 dark:text-gray-400 dark:ring-aura-edge">{{ __('content') }}</div>
                             </div>
                         @endforeach
                     </div>

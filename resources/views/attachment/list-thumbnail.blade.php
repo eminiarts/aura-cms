@@ -6,5 +6,5 @@
     @else
         <x-aura::icon.file-document class="size-5" />
     @endif
-    <span class="absolute inset-0 aura-radius-control ring-1 ring-inset pointer-events-none ring-gray-950/[0.06] dark:ring-white/10"></span>
+    <span class="absolute inset-0 aura-radius-control ring-1 ring-inset pointer-events-none ring-gray-950/[0.06] dark:ring-aura-edge"></span>
 </span>

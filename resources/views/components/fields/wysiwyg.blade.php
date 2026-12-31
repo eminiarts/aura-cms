@@ -1,7 +1,7 @@
 <x-aura::fields.wrapper :field="$field" wire:ignore>
     <div
         @if($field['disabled'] ?? false)
-            class="bg-gray-100 aura-radius-control opacity-50 cursor-not-allowed"
+            class="bg-gray-50 text-gray-500 aura-radius-control cursor-not-allowed dark:bg-white/5 dark:text-gray-400"
         @endif
     >
     <div

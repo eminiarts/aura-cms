@@ -138,3 +138,22 @@ test('select accepts authorized attachment ids', function () {
         ->call('select', [(string) $attachment->id])
         ->assertDispatched('updateField');
 });
+
+test('the picker footer counts the selection once, with the limit', function () {
+    livewire(MediaManager::class, ['model' => User::class, 'slug' => 'avatar', 'selected' => [], 'modalAttributes' => null])
+        ->set('field.max_files', 3)
+        ->assertSeeHtml('data-picker-selection-count')
+        ->assertSee('(Max: 3)');
+
+    livewire(MediaManager::class, ['model' => User::class, 'slug' => 'avatar', 'selected' => [], 'modalAttributes' => null])
+        ->set('field.max_files', 1)
+        ->assertDontSeeHtml('data-picker-selection-count');
+});
+
+test('the picker Close button keeps its button classes next to its margin', function () {
+    $html = livewire(MediaManager::class, ['model' => User::class, 'slug' => 'avatar', 'selected' => [], 'modalAttributes' => null])->html();
+
+    preg_match('/<button[^>]*data-picker-close[^>]*>/', $html, $close);
+
+    expect($close[0] ?? '')->toContain('ml-4')->toContain('aura-button')->toContain('ring-1');
+});

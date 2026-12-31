@@ -58,7 +58,7 @@
                     @endforeach
                     @endif
 
-                    <div class="flex justify-between items-center px-2 pt-3 mt-2 border-t border-gray-100 dark:border-white/10">
+                    <div class="flex justify-between items-center px-2 pt-3 mt-2 border-t border-gray-100 dark:border-aura-hairline">
                         <x-aura::label value="{{ __('Per page') }}" />
                         <x-aura::input.group borderless inline paddingless for="perPage" label="">
                             <x-aura::input.select

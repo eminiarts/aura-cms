@@ -120,7 +120,7 @@
                 </button>
 
                 <ul x-listbox:options x-transition.origin.top.right x-cloak
-                    class="overflow-y-auto absolute left-0 z-10 mt-2 w-full max-h-96 bg-white aura-radius-control border divide-y shadow-md origin-top-right outline-none dark:bg-gray-900 divide-gray-500/30 dark:divide-gray-700 border-gray-500/30 dark:border-gray-700">
+                    class="overflow-y-auto absolute left-0 z-10 mt-2 w-full max-h-96 bg-white aura-radius-control border divide-y shadow-md origin-top-right outline-none dark:bg-gray-900 divide-gray-500/30 dark:divide-aura-hairline border-gray-500/30 dark:border-aura-edge">
                     <li>
                         <div>
                             {{-- search input --}}

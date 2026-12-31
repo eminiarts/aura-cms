@@ -1,6 +1,6 @@
 <template x-teleport="body">
     <div x-on:click.stop="">
-    <div x-dialog x-model="dialogOpen" style="display: none" class="overflow-y-auto fixed inset-0 z-10 text-left sm:pt-0" >
+    <div x-dialog x-model="dialogOpen" style="display: none" class="overflow-y-auto fixed inset-0 z-40 text-left sm:pt-0" >
         <!-- Overlay -->
         <div x-dialog:overlay x-transition:enter.opacity class="fixed inset-0 bg-gray-950/30 backdrop-blur-[2px]"></div>
 
@@ -10,7 +10,7 @@
                 x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0"
                 x-transition:leave="transition ease-in duration-300" x-transition:leave-start="translate-x-0"
                 x-transition:leave-end="translate-x-full" class="w-full h-full" x-on:click.outside="$dialog.close()">
-                <div class="flex overflow-y-auto flex-col justify-between h-full bg-white border-l shadow-2xl border-gray-950/5 ring-1 ring-gray-950/10 dark:bg-gray-800 dark:border-white/10 dark:ring-white/10">
+                <div class="flex overflow-y-auto flex-col justify-between h-full bg-white border-l shadow-2xl border-gray-950/5 ring-1 ring-gray-950/10 dark:bg-gray-800 dark:border-aura-edge dark:ring-aura-edge">
 
                     <!-- Close Button -->
                     <div class="absolute top-0 right-0 pt-4 pr-4 z-[3]">
@@ -33,7 +33,7 @@
 
                     <!-- Footer -->
                     @if($footer ?? false)
-                    <div class="flex gap-3 justify-end px-6 py-4 border-t border-gray-950/5 bg-gray-50/50 dark:border-white/10 dark:bg-white/[0.02]" x-on:click.stop="">
+                    <div class="flex gap-3 justify-end px-6 py-4 border-t border-gray-950/5 bg-gray-50/50 dark:border-aura-hairline dark:bg-white/[0.02]" x-on:click.stop="">
                         {{ $footer }}
                     </div>
                     @endif

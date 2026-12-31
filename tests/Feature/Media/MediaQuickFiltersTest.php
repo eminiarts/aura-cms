@@ -266,7 +266,7 @@ test('standalone media grid never shows the selection-count footer', function ()
         ->assertDontSee('1 selected');
 });
 
-test('picker grid shows the selection count once something is selected', function () {
+test('picker grid leaves the selection count and the floating bar to the picker footer', function () {
     $image = createAttachmentWithMime('photo.jpg', 'image/jpeg');
 
     Livewire::test(Table::class, [
@@ -277,25 +277,9 @@ test('picker grid shows the selection count once something is selected', functio
             'type' => 'Aura\\Base\\Fields\\Image',
         ],
     ])
-        ->assertDontSee('0 selected')
         ->set('selected', [$image->id])
-        ->assertSee('1 selected');
-});
-
-test('single-value picker grid stays silent about the selection count', function () {
-    $image = createAttachmentWithMime('photo.jpg', 'image/jpeg');
-
-    Livewire::test(Table::class, [
-        'model' => new Attachment,
-        'field' => [
-            'name' => 'Avatar',
-            'slug' => 'avatar',
-            'type' => 'Aura\\Base\\Fields\\Image',
-            'max_files' => 1,
-        ],
-    ])
-        ->set('selected', [$image->id])
-        ->assertDontSee('1 selected');
+        ->assertDontSee('1 selected')
+        ->assertDontSee('You have selected');
 });
 
 class CustomTableAttachment extends Attachment

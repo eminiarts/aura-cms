@@ -452,6 +452,22 @@ test('Image column resolves attachments in a single query', function () {
     expect($attachmentSelects)->toBe(1);
 });
 
+test('Image column shows a small thumbnail, so the row keeps its height', function () {
+    $model = new PreloadImagePost;
+    Aura::fake();
+    Aura::setModel($model);
+
+    $first = Attachment::create(['name' => 'one', 'url' => 'one.jpg', 'mime_type' => 'image/jpeg']);
+    $second = Attachment::create(['name' => 'two', 'url' => 'two.jpg', 'mime_type' => 'image/jpeg']);
+    PreloadImagePost::create(['image' => [$first->id, $second->id]]);
+
+    $html = livewire(Table::class, ['query' => null, 'model' => $model])->html();
+
+    expect($html)->toContain('object-cover size-8')
+        ->and($html)->toContain('+1')
+        ->and($html)->not->toContain('width: 6rem');
+});
+
 /*
 |--------------------------------------------------------------------------
 | 4. Per-instance normalized-meta cache correctness

@@ -272,7 +272,7 @@
                                 <x-aura::icon.search class="w-4 h-4 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                             </div>
                             <input type="text" id="table-search"
-                                class="block h-9 w-full py-2 pl-9 pr-3 text-base sm:text-sm text-gray-900 bg-white aura-radius-control border-0 ring-1 shadow-xs transition appearance-none placeholder:text-gray-400 dark:placeholder:text-gray-400 ring-gray-950/10 dark:bg-gray-800 dark:text-gray-100 dark:ring-white/10 focus:outline-none focus:ring-2 focus:ring-primary-500 z-[1]"
+                                class="block h-9 w-full py-2 pl-9 pr-3 text-base sm:text-sm text-gray-900 bg-white aura-radius-control border-0 ring-1 shadow-xs transition appearance-none placeholder:text-gray-500 dark:placeholder:text-gray-400 ring-gray-950/10 dark:bg-gray-800 dark:text-gray-100 dark:ring-aura-field-ring focus:outline-none focus:ring-2 focus:ring-primary-500 z-[1]"
                                 placeholder="{{ __('Search files…') }}" wire:model.live.debounce="search">
                         </div>
                     </div>
@@ -284,9 +284,9 @@
                     $uploadMonths = $model::uploadMonths();
 
                     $segmentBase = 'px-2.5 py-1 text-sm font-medium aura-radius-control whitespace-nowrap transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500';
-                    $segmentActive = 'bg-white text-gray-900 shadow-xs ring-1 ring-gray-950/[0.07] dark:bg-gray-700 dark:text-white dark:ring-white/10';
+                    $segmentActive = 'bg-white text-gray-900 shadow-xs ring-1 ring-gray-950/[0.07] dark:bg-gray-700 dark:text-white dark:ring-aura-field-ring';
                     $segmentIdle = 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200';
-                    $toolSelect = 'h-9 pl-3 pr-9 text-sm text-gray-600 bg-white aura-radius-control border transition appearance-none border-gray-500/30 focus:outline-none focus:ring focus:border-primary-300 focus:ring-primary-300 focus:ring-opacity-50 dark:text-gray-300 dark:bg-transparent dark:border-gray-700';
+                    $toolSelect = 'h-9 pl-3 pr-9 text-sm text-gray-600 bg-white aura-radius-control border transition appearance-none border-gray-500/30 focus:outline-none focus:ring focus:border-primary-300 focus:ring-primary-300 focus:ring-opacity-50 dark:text-gray-300 dark:bg-transparent dark:border-aura-field-ring';
                     // Without the Filters panel the date filter stays a toolbar select.
                     $monthInFilters = $this->settings['filters'];
                     $columnsInActionsMenu = $this->settings['settings'] && $currentView == 'list' && $model->showTableSettings()
@@ -414,9 +414,9 @@
 
             <div class="aura-table">
                 @if($this->settings['selectable'])
-                    {{-- A single-value field (e.g. an avatar) never shows selection
-                         bars or counts — the one active pick is its own feedback. --}}
-                    @if (! ($field && (int) ($field['max_files'] ?? 0) === 1))
+                    {{-- The floating bar serves bulk actions on the library page. In a picker it would
+                         cover the grid, and the picker footer counts the selection instead. --}}
+                    @if (! $field)
                         <div wire:key="table-bulk-select">
                             @include('aura::components.table.bulk-select-row')
                         </div>

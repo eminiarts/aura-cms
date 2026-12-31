@@ -1,5 +1,5 @@
 <div class="w-full">
-    <ul role="list" class="divide-y divide-gray-200 dark:divide-gray-700">
+    <ul role="list" class="divide-y divide-gray-200 dark:divide-aura-hairline">
         {{-- @dump($this->notifications) --}}
 
         @foreach ($this->notifications as $notification)

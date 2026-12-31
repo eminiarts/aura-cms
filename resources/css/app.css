@@ -53,7 +53,7 @@
     border-radius: var(--aura-control-radius, 0.375rem);
 }
 .aura-topbar-search kbd {
-    @apply px-1.5 font-sans text-2xs leading-4 text-gray-500 ring-1 ring-gray-950/10 dark:text-gray-400 dark:ring-white/10;
+    @apply px-1.5 font-sans text-2xs leading-4 text-gray-500 ring-1 ring-gray-950/10 dark:text-gray-400 dark:ring-aura-edge;
     border-radius: min(var(--aura-control-radius, 0.375rem), 0.25rem);
 }
 
@@ -105,10 +105,13 @@ body {
 :root {
     --aura-tracking-display: -0.02em;
 
-    /* Edges. --aura-edge outlines a surface (cards, tiles, record cards), --aura-hairline divides
-       inside one (table rows, section rules). Both derive from the gray palette's darkest step. */
+    /* Edges. --aura-edge outlines a surface (cards, tiles, record cards, menus, dialogs), --aura-hairline
+       divides inside one (table rows, section rules), --aura-field-ring bounds a control. The utilities
+       are ring-aura-edge, border-aura-hairline, ring-aura-field-ring and so on. */
     --aura-edge: rgb(var(--gray-950) / 0.12);
     --aura-hairline: rgb(var(--gray-950) / 0.08);
+    /* The boundary of a control (field, select, border button, segmented item). .aura-field draws it. */
+    --aura-field-ring: rgb(var(--gray-950) / 0.14);
 
     /* The mark: one leg of the wordmark's Λ, a 3px bar whose ends are cut at 60 degrees. It says
        "here" (active nav item, selected row) and is the one shape that carries primary on its own. */
@@ -120,6 +123,7 @@ body {
 .dark {
     --aura-edge: rgb(255 255 255 / 0.12);
     --aura-hairline: rgb(255 255 255 / 0.08);
+    --aura-field-ring: rgb(var(--gray-600));
 }
 
 .aura-mark {
@@ -214,6 +218,29 @@ body {
 }
 .dark .aura-check.aura-check:not(:checked):not(:disabled):not(:focus-visible):hover {
     --tw-ring-color: rgb(var(--gray-400));
+}
+/* The dark fill, for the same reason: a host .bg-white loaded after Aura's CSS beats dark:bg-*. */
+.dark .aura-check.aura-check:not(:checked):not(:disabled) {
+    background-color: rgb(var(--gray-950) / 0.4);
+}
+.dark .aura-check.aura-check:disabled:not(:checked) {
+    background-color: rgb(var(--gray-700));
+}
+/* The checked fill as well: the host's forms plugin fills a checked box with currentColor, its own primary. */
+.aura-check.aura-check:checked:not(:disabled) {
+    background-color: rgb(var(--primary-600));
+}
+.aura-check.aura-check:checked:not(:disabled):hover {
+    background-color: rgb(var(--primary-700));
+}
+
+/* The current page number (table pagination): primary-50 box with primary-700 text, in dark a 15% primary-400
+   box with primary-300 text. A component rule, so a host .bg-primary-50 cannot keep the light box in dark mode. */
+.aura-page-current.aura-page-current {
+    @apply font-semibold text-primary-700 bg-primary-50;
+}
+.dark .aura-page-current.aura-page-current {
+    @apply text-primary-300 bg-primary-400/15;
 }
 
 /*
@@ -384,6 +411,7 @@ body {
  * here, so a host stylesheet loaded after Aura's cannot change them either.
  * - The boundary is a 1px ring (box-shadow), never a border, so it never changes the height.
  * - Dark: a darker well (gray-950) in the gray-900 card, with a gray-600 ring.
+ * - Placeholder: gray-500 on white (4.7:1 with neutral), gray-400 on the gray-950 well (7.7:1).
  * - Disabled is a fill, not a fade: gray-50 / gray-500 text (dark: white/5 / gray-400), full opacity.
  * - Error: .aura-field-invalid on a wrapper (fields/wrapper, input/wrapper) or aria-invalid="true"
  *   on the control turns the ring red, also on hover and focus.
@@ -392,8 +420,7 @@ body {
 .aura-field.aura-field {
     --aura-field-bg: rgb(var(--aura-color-white, 255 255 255));
     --aura-field-text: rgb(var(--gray-900));
-    --aura-field-placeholder: rgb(var(--gray-400));
-    --aura-field-ring: rgb(var(--gray-950) / 0.14);
+    --aura-field-placeholder: rgb(var(--gray-500));
     --aura-field-ring-hover: rgb(var(--gray-950) / 0.26);
     --aura-field-ring-focus: rgb(var(--primary-500));
     --aura-field-disabled-bg: rgb(var(--gray-50));
@@ -413,8 +440,7 @@ body {
 .dark .aura-field.aura-field {
     --aura-field-bg: rgb(var(--gray-950));
     --aura-field-text: rgb(var(--gray-100));
-    --aura-field-placeholder: rgb(var(--gray-500));
-    --aura-field-ring: rgb(var(--gray-600));
+    --aura-field-placeholder: rgb(var(--gray-400));
     --aura-field-ring-hover: rgb(var(--gray-500));
     --aura-field-ring-focus: rgb(var(--primary-500));
     --aura-field-disabled-bg: rgb(var(--aura-color-white, 255 255 255) / 0.05);
@@ -507,10 +533,15 @@ body {
     --tagify-dd-color-primary: rgb(var(--primary-600));
 }
 .dark .tagify__dropdown__wrapper {
-    border-color: rgb(var(--aura-color-white, 255 255 255) / 0.1);
+    border-color: var(--aura-edge);
 }
 
 /*
+ * Tints: one recipe for pills, chips, alerts and avatars. Light: the hue's 100 fill with its 700 text.
+ * Dark: the 900 fill at 50% with the 400 text. Gray is the exception in dark: gray-900/50 would vanish
+ * on the gray-900 card, so neutral tints take gray-800 with gray-400 text. Every status hue (gray,
+ * yellow, blue, green, purple, red) reaches 4.5:1 or more in both modes.
+ *
  * Chips: the selected entries of an advanced-select (view, index and edit) and the tags. Same
  * look as the neutral status pill in the style guide; .aura-chip-primary is the edit-mode chip.
  */
@@ -518,13 +549,13 @@ body {
     @apply bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-950/10;
 }
 .dark .aura-chip {
-    @apply bg-gray-700 text-gray-200 ring-white/10;
+    @apply bg-gray-800 text-gray-400 ring-aura-edge;
 }
 .aura-chip-primary {
-    @apply bg-primary-100 text-primary-800 ring-1 ring-inset ring-primary-600/20;
+    @apply bg-primary-100 text-primary-700 ring-1 ring-inset ring-primary-600/20;
 }
 .dark .aura-chip-primary {
-    @apply bg-primary-500/20 text-primary-200 ring-primary-400/30;
+    @apply bg-primary-900/50 text-primary-400 ring-primary-400/30;
 }
 .aura-chip-remove {
     @apply text-primary-400;
@@ -541,12 +572,12 @@ body {
 }
 
 /*
- * Toggle switch (input.toggle, the Boolean field, the slug lock). The off track is gray-200 in light
- * and gray-500 in dark (3:1 against the gray-800 card); on is primary-600 (primary-500 in dark,
- * 3.4:1). State: aria-checked="true".
+ * Toggle switch (input.toggle, the Boolean field, the slug lock). The off track is gray-400 in light
+ * (2.5:1 on white, where gray-200 all but disappeared) and gray-500 in dark (3:1 against the gray-800
+ * card); on is primary-600 (primary-500 in dark, 3.4:1). State: aria-checked="true".
  */
 .aura-toggle {
-    @apply bg-gray-200;
+    @apply bg-gray-400;
 }
 .dark .aura-toggle {
     @apply bg-gray-500;
@@ -593,7 +624,7 @@ body {
 
 /*
  * The light button in dark mode: a primary-400/15 tint with a primary-200 label (7.8:1). Disabled
- * fades to 50% like every button, which keeps the label at about 3:1 instead of 2.7:1 and the
+ * fades to 50% like every button without a solid fill, which keeps the label at about 3:1 and the
  * button readable on the card.
  */
 .dark .aura-button-light {
@@ -667,7 +698,7 @@ a.aura-outline:hover {
     @apply text-gray-900 dark:text-gray-100;
 }
 .aura-segmented-item[aria-pressed="true"] {
-    @apply bg-white font-medium text-gray-900 shadow-xs ring-1 ring-gray-950/[0.08] dark:bg-gray-700 dark:text-white dark:ring-white/[0.15];
+    @apply bg-white font-medium text-gray-900 shadow-xs ring-1 ring-gray-950/[0.08] dark:bg-gray-700 dark:text-white dark:ring-aura-field-ring;
 }
 
 /* A plain Alpine switch, for a setting without a Livewire model. Colors come from .aura-toggle. */
@@ -775,7 +806,7 @@ a.aura-outline:hover {
 
 /*
  * The solid button. Its color comes from Settings > Button color (ThemeTokens::BUTTON): the primary palette,
- * or near-black, white in dark mode. A disabled one reads as inert instead of a faded fill.
+ * or near-black, white in dark mode.
  */
 .aura-btn-primary {
     background-color: rgb(var(--aura-button-bg, var(--primary-600)));
@@ -789,32 +820,69 @@ a.aura-outline:hover {
 }
 
 /*
- * Inline alerts (2FA status, the Plugins notice, recovery codes). A tinted fill with a ring, so the
- * box stays visible inside a card and on the page in dark mode.
+ * The dark edge utilities again, with the weight of the .dark ancestor. A host stylesheet loaded after
+ * Aura's often has the light half of a pair (ring-gray-950/10, border-gray-200) but not these
+ * variants, since its Tailwind build does not know the aura-* colors; at equal specificity its light
+ * utility would win in dark mode.
+ */
+.dark .dark\:ring-aura-edge, .dark.dark\:ring-aura-edge { --tw-ring-color: var(--aura-edge); }
+.dark .dark\:ring-aura-field-ring, .dark.dark\:ring-aura-field-ring { --tw-ring-color: var(--aura-field-ring); }
+.dark .dark\:border-aura-edge, .dark.dark\:border-aura-edge { border-color: var(--aura-edge); }
+.dark .dark\:border-aura-hairline, .dark.dark\:border-aura-hairline { border-color: var(--aura-hairline); }
+.dark .dark\:border-aura-field-ring, .dark.dark\:border-aura-field-ring { border-color: var(--aura-field-ring); }
+.dark .dark\:divide-aura-hairline > :not([hidden]) ~ :not([hidden]),
+.dark.dark\:divide-aura-hairline > :not([hidden]) ~ :not([hidden]) { border-color: var(--aura-hairline); }
+
+/*
+ * Disabled buttons. A solid one (.aura-button-solid: primary, danger) becomes a gray fill with gray
+ * text, like a disabled field, so it reads as inert instead of a faded colour. Every button without
+ * a solid fill (light, border, transparent, danger-light) fades to 50%. Covers the disabled prop and
+ * a disabled attribute set later (wire:loading.attr="disabled").
+ */
+.aura-button.aura-button:disabled,
+.aura-button.aura-button[aria-disabled="true"] {
+    opacity: 0.5;
+}
+.aura-button.aura-button-solid:disabled,
+.aura-button.aura-button-solid[aria-disabled="true"] {
+    opacity: 1;
+    background-color: rgb(var(--gray-100));
+    color: rgb(var(--gray-500));
+    box-shadow: none;
+}
+.dark .aura-button.aura-button-solid:disabled,
+.dark .aura-button.aura-button-solid[aria-disabled="true"] {
+    background-color: rgb(var(--gray-800));
+    color: rgb(var(--gray-500));
+}
+
+/*
+ * Inline alerts (2FA status, the Plugins notice, recovery codes). The tint recipe (100 fill, 700 text;
+ * dark 900/50 fill, 400 text) with a ring, so the box stays visible inside a card and on the page.
  */
 .aura-alert {
     @apply p-4 text-sm bg-gray-100 text-gray-700 ring-1 ring-inset ring-gray-950/10;
 }
 .dark .aura-alert {
-    @apply bg-white/5 text-gray-300 ring-white/10;
+    @apply bg-gray-800 text-gray-400 ring-aura-edge;
 }
 .aura-alert-success {
-    @apply bg-green-50 text-green-800 ring-green-600/20;
+    @apply bg-green-100 text-green-700 ring-green-600/20;
 }
 .dark .aura-alert-success {
-    @apply bg-green-500/10 text-green-300 ring-green-500/25;
+    @apply bg-green-900/50 text-green-400 ring-green-500/25;
 }
 .aura-alert-warning {
-    @apply bg-yellow-50 text-yellow-800 ring-yellow-600/20;
+    @apply bg-yellow-100 text-yellow-700 ring-yellow-600/20;
 }
 .dark .aura-alert-warning {
-    @apply bg-yellow-400/10 text-yellow-200 ring-yellow-400/25;
+    @apply bg-yellow-900/50 text-yellow-400 ring-yellow-400/25;
 }
 .aura-alert-danger {
-    @apply bg-red-50 text-red-800 ring-red-600/20;
+    @apply bg-red-100 text-red-700 ring-red-600/20;
 }
 .dark .aura-alert-danger {
-    @apply bg-red-500/10 text-red-300 ring-red-500/25;
+    @apply bg-red-900/50 text-red-400 ring-red-500/25;
 }
 
 /* Group field, variant "section": the framed sub-panel on the Settings page. */
@@ -822,7 +890,7 @@ a.aura-outline:hover {
     @apply border-gray-200/80 bg-gray-50/60;
 }
 .dark .aura-group-section {
-    @apply border-gray-700/80 bg-gray-900/40;
+    @apply border-aura-edge bg-gray-900/40;
 }
 
 /* Toolbar button label (Columns, Filters): visually hidden on phones, where the
@@ -971,11 +1039,11 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
 }
 
 :where(.aura-tag) {
-    @apply bg-gray-950/[0.05] text-gray-700;
+    @apply bg-gray-100 text-gray-700;
 }
 
 :where(.dark .aura-tag) {
-    @apply bg-white/[0.07] text-gray-300;
+    @apply bg-gray-800 text-gray-400;
 }
 
 /* Ring colors carry real specificity (a class plus :not()), not :where(): an app's own Tailwind build
@@ -985,14 +1053,14 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
    Neutral tags get a hairline gray ring. Tinted tags get the option's own hue at -600/20% (dark:
    -400/30%), keyed on the text color class the option already names, so a yellow state gets a yellow
    ring where a mix of its brown -800 text read gray; other text colors fall back to their own color
-   at 22%. Status options use -100/-800 with a dot; Select options use the quieter -50/-700 without a
-   dot, so a category reads lighter than a state. */
+   at 22%. Status options use the tint recipe (-100/-700, dark -900/50 with -400) with a dot; Select
+   options use the quieter -50/-700 without a dot, so a category reads lighter than a state. */
 .aura-tag:not([class*='ring-']) {
     @apply ring-gray-950/[0.06];
 }
 
 .dark .aura-tag:not([class*='ring-']) {
-    @apply ring-white/10;
+    @apply ring-aura-edge;
 }
 
 .aura-tag-status:not([class*='ring-']) {
@@ -1060,7 +1128,7 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
 }
 
 .dark .aura-code {
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 0 0 1px var(--aura-edge);
 }
 
 .aura-tag-dot {
@@ -1165,7 +1233,7 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
     }
 }
 
-/* Entity avatar. Initials on a tint picked from the record key, or the record's own
+/* Entity avatar. Initials on a tint (the tint recipe above) picked from the record key, or the record's own
    image. Square for organisations and things, circle for people. The eight tones a key
    maps to (Resource::avatarTones) come from muted families the tags do not use (blue,
    orange, teal, gray, yellow, green, red belong to status and category chips), so an
@@ -1173,7 +1241,7 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
    return ['primary']; the other tone classes stay for callers that pass a tone. */
 /* Empty list page: the resource's icon on a 40px tile above the empty block's title (components/table/list-view). */
 .aura-empty-icon {
-    @apply inline-flex size-10 items-center justify-center rounded-control bg-gray-50 text-gray-500 ring-1 ring-inset ring-gray-950/[0.06] dark:bg-white/5 dark:text-gray-400 dark:ring-white/10;
+    @apply inline-flex size-10 items-center justify-center rounded-control bg-gray-50 text-gray-500 ring-1 ring-inset ring-gray-950/[0.06] dark:bg-white/5 dark:text-gray-400 dark:ring-aura-edge;
 }
 
 .aura-empty-icon svg {
@@ -1186,7 +1254,7 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
     letter-spacing: 0;
 }
 
-/* A tinted tile carries a 1px inset edge in its own hue, so the -50 fill holds its shape on white. */
+/* A tinted tile carries a 1px inset edge in its own hue, so the -100 fill holds its shape on white. */
 .aura-avatar:not(.aura-avatar-image) {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent);
 }
@@ -1210,23 +1278,23 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
 .aura-avatar-square.aura-avatar-md { border-radius: var(--aura-control-radius, 0.375rem); }
 .aura-avatar-square.aura-avatar-lg { border-radius: var(--aura-panel-radius, 0.5rem); }
 
-.aura-avatar-image { @apply bg-gray-100 ring-1 ring-inset ring-gray-950/[0.06] dark:bg-white/10 dark:ring-white/10; }
-.aura-avatar-tone-primary { @apply bg-primary-50 text-primary-700 dark:bg-primary-400/15 dark:text-primary-300; }
-.aura-avatar-tone-gray { @apply bg-gray-50 text-gray-600 dark:bg-white/[0.06] dark:text-gray-400; }
-.aura-avatar-tone-blue { @apply bg-blue-50 text-blue-700 dark:bg-blue-400/15 dark:text-blue-300; }
-.aura-avatar-tone-green { @apply bg-green-50 text-green-700 dark:bg-green-400/15 dark:text-green-300; }
-.aura-avatar-tone-yellow { @apply bg-yellow-50 text-yellow-800 dark:bg-yellow-400/15 dark:text-yellow-300; }
-.aura-avatar-tone-indigo { @apply bg-indigo-50 text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300; }
-.aura-avatar-tone-purple { @apply bg-purple-50 text-purple-700 dark:bg-purple-400/15 dark:text-purple-300; }
-.aura-avatar-tone-pink { @apply bg-pink-50 text-pink-700 dark:bg-pink-400/15 dark:text-pink-300; }
-.aura-avatar-tone-orange { @apply bg-orange-50 text-orange-700 dark:bg-orange-400/15 dark:text-orange-300; }
-.aura-avatar-tone-teal { @apply bg-teal-50 text-teal-700 dark:bg-teal-400/15 dark:text-teal-300; }
-.aura-avatar-tone-violet { @apply bg-violet-50 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300; }
-.aura-avatar-tone-fuchsia { @apply bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-400/15 dark:text-fuchsia-300; }
-.aura-avatar-tone-rose { @apply bg-rose-50 text-rose-700 dark:bg-rose-400/15 dark:text-rose-300; }
-.aura-avatar-tone-amber { @apply bg-amber-50 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300; }
-.aura-avatar-tone-lime { @apply bg-lime-50 text-lime-700 dark:bg-lime-400/15 dark:text-lime-300; }
-.aura-avatar-tone-cyan { @apply bg-cyan-50 text-cyan-700 dark:bg-cyan-400/15 dark:text-cyan-300; }
+.aura-avatar-image { @apply bg-gray-100 ring-1 ring-inset ring-gray-950/[0.06] dark:bg-white/10 dark:ring-aura-edge; }
+.aura-avatar-tone-primary { @apply bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-400; }
+.aura-avatar-tone-gray { @apply bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400; }
+.aura-avatar-tone-blue { @apply bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-400; }
+.aura-avatar-tone-green { @apply bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-400; }
+.aura-avatar-tone-yellow { @apply bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-400; }
+.aura-avatar-tone-indigo { @apply bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-400; }
+.aura-avatar-tone-purple { @apply bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-400; }
+.aura-avatar-tone-pink { @apply bg-pink-100 text-pink-700 dark:bg-pink-900/50 dark:text-pink-400; }
+.aura-avatar-tone-orange { @apply bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-400; }
+.aura-avatar-tone-teal { @apply bg-teal-100 text-teal-700 dark:bg-teal-900/50 dark:text-teal-400; }
+.aura-avatar-tone-violet { @apply bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-400; }
+.aura-avatar-tone-fuchsia { @apply bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-900/50 dark:text-fuchsia-400; }
+.aura-avatar-tone-rose { @apply bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-400; }
+.aura-avatar-tone-amber { @apply bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-400; }
+.aura-avatar-tone-lime { @apply bg-lime-100 text-lime-700 dark:bg-lime-900/50 dark:text-lime-400; }
+.aura-avatar-tone-cyan { @apply bg-cyan-100 text-cyan-700 dark:bg-cyan-900/50 dark:text-cyan-400; }
 
 /* Row actions (view, edit) sit at gray-500 and, where a pointer can hover, stay hidden until the row
    is hovered or holds focus. The row itself opens the record (table/row), so they are a shortcut. */
@@ -1317,7 +1385,7 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
 /* Phone form bar: Save and Cancel pinned to the bottom edge of create and edit forms, above the home
    indicator. The spacer keeps the last field clear of it. */
 .aura-form-bar {
-    @apply fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-gray-200 bg-white px-5 pt-3 dark:border-white/10 dark:bg-gray-900;
+    @apply fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-gray-200 bg-white px-5 pt-3 dark:border-aura-edge dark:bg-gray-900;
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
@@ -1383,11 +1451,11 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
 }
 
 .aura-record-section-title {
-    @apply mb-1 border-b border-gray-200 pb-2 text-base/6 font-semibold text-gray-900 dark:border-white/10 dark:text-white;
+    @apply mb-1 border-b border-gray-200 pb-2 text-base/6 font-semibold text-gray-900 dark:border-aura-hairline dark:text-white;
 }
 
 .aura-record-section .aura-view-row {
-    @apply border-b border-gray-100 py-2.5 dark:border-white/[0.06];
+    @apply border-b border-gray-100 py-2.5 dark:border-aura-hairline;
 }
 
 /* fields.fields wraps the rows in one flex container (-mx-2) and each row in px-4: pull the
@@ -1448,7 +1516,7 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
    pages share one frame. Header: a 40px tile (the avatar, or the resource icon on a tinted square), eyebrow,
    title, then up to three facts, 13px label over a 20px/600 tabular value. */
 .aura-record-icon-tile {
-    @apply flex size-10 shrink-0 items-center justify-center bg-gray-50 text-gray-500 ring-1 ring-inset ring-gray-950/10 dark:bg-white/5 dark:text-gray-400 dark:ring-white/10;
+    @apply flex size-10 shrink-0 items-center justify-center bg-gray-50 text-gray-500 ring-1 ring-inset ring-gray-950/10 dark:bg-white/5 dark:text-gray-400 dark:ring-aura-edge;
     border-radius: var(--aura-panel-radius, 0.5rem);
 }
 
@@ -1527,7 +1595,7 @@ select:where(:not([multiple], [size]:not([size="1"]))) {
 }
 
 .aura-activity-item:not(:last-child)::before {
-    @apply absolute w-px bg-gray-200 dark:bg-white/10;
+    @apply absolute w-px bg-gray-200 dark:bg-aura-hairline;
     content: "";
     left: 0.71875rem;
     top: 1.75rem;
@@ -1759,7 +1827,7 @@ a.aura-board-card:focus-visible {
 }
 
 .aura-board-empty {
-    @apply rounded-control border border-dashed border-gray-200 py-5 text-center text-xs text-gray-400 dark:border-white/10 dark:text-gray-500;
+    @apply rounded-control border border-dashed border-gray-200 py-5 text-center text-xs text-gray-400 dark:border-aura-edge dark:text-gray-500;
 }
 
 /* Media tile (attachments grid, media library). The hairline sits in an overlay above the image
@@ -2086,7 +2154,7 @@ a.aura-board-card:focus-visible {
     @apply dark:bg-white dark:text-gray-500 dark:ring-gray-950/10 dark:hover:text-gray-700 dark:hover:ring-gray-950/20 dark:focus-visible:ring-primary-500;
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-search {
-    @apply dark:bg-white/[0.04] dark:text-gray-400 dark:ring-white/10 dark:hover:text-gray-200 dark:hover:bg-white/[0.07] dark:focus-visible:ring-primary-500;
+    @apply dark:bg-white/[0.04] dark:text-gray-400 dark:ring-aura-edge dark:hover:text-gray-200 dark:hover:bg-white/[0.07] dark:focus-visible:ring-primary-500;
 }
 
 
@@ -2109,7 +2177,7 @@ a.aura-board-card:focus-visible {
     @apply dark:border-gray-950/10;
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-footer {
-    @apply dark:border-white/10;
+    @apply dark:border-aura-hairline;
 }
 
 
@@ -2324,7 +2392,7 @@ a.aura-board-card:focus-visible {
 .aura-sidebar-type-dark .aura-sidebar-avatar { @apply ring-white/10; }
 .aura-sidebar-darkmode-type-primary .aura-sidebar-avatar { @apply dark:ring-white/20; }
 .aura-sidebar-darkmode-type-light .aura-sidebar-avatar { @apply dark:ring-gray-950/10; }
-.aura-sidebar-darkmode-type-dark .aura-sidebar-avatar { @apply dark:ring-white/10; }
+.aura-sidebar-darkmode-type-dark .aura-sidebar-avatar { @apply dark:ring-aura-edge; }
 
 /* .aura-sidebar-heading */
 .aura-sidebar-heading-border {}
@@ -2345,7 +2413,7 @@ a.aura-board-card:focus-visible {
     @apply dark:border-gray-400;
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-heading-border {
-    @apply dark:border-white/10;
+    @apply dark:border-aura-hairline;
 }
 
 
@@ -2424,13 +2492,13 @@ a.aura-board-card:focus-visible {
     @apply bg-white/[0.08] text-gray-300 ring-1 ring-inset ring-white/10;
 }
 .aura-sidebar-type-dark .aura-sidebar-badge-red {
-    @apply bg-red-500/15 text-red-400 ring-1 ring-inset ring-red-500/20;
+    @apply bg-red-900/50 text-red-400 ring-1 ring-inset ring-red-500/20;
 }
 .aura-sidebar-type-dark .aura-sidebar-badge-yellow {
-    @apply bg-yellow-400/15 text-yellow-300 ring-1 ring-inset ring-yellow-400/20;
+    @apply bg-yellow-900/50 text-yellow-400 ring-1 ring-inset ring-yellow-400/20;
 }
 .aura-sidebar-type-dark .aura-sidebar-badge-green {
-    @apply bg-green-500/15 text-green-300 ring-1 ring-inset ring-green-500/20;
+    @apply bg-green-900/50 text-green-400 ring-1 ring-inset ring-green-500/20;
 }
 
 /* Dark */
@@ -2448,16 +2516,16 @@ a.aura-board-card:focus-visible {
 }
 
 .aura-sidebar-darkmode-type-dark .aura-sidebar-badge {
-    @apply dark:bg-white/[0.08] dark:text-gray-300 dark:ring-1 dark:ring-inset dark:ring-white/10;
+    @apply dark:bg-gray-800 dark:text-gray-400 dark:ring-1 dark:ring-inset dark:ring-aura-edge;
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-badge-red {
-    @apply dark:bg-red-500/15 dark:text-red-400 dark:ring-1 dark:ring-inset dark:ring-red-500/20;
+    @apply dark:bg-red-900/50 dark:text-red-400 dark:ring-1 dark:ring-inset dark:ring-red-500/20;
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-badge-yellow {
-    @apply dark:bg-yellow-400/15 dark:text-yellow-300 dark:ring-1 dark:ring-inset dark:ring-yellow-400/20;
+    @apply dark:bg-yellow-900/50 dark:text-yellow-400 dark:ring-1 dark:ring-inset dark:ring-yellow-400/20;
 }
 .aura-sidebar-darkmode-type-dark .aura-sidebar-badge-green {
-    @apply dark:bg-green-500/15 dark:text-green-300 dark:ring-1 dark:ring-inset dark:ring-green-500/20;
+    @apply dark:bg-green-900/50 dark:text-green-400 dark:ring-1 dark:ring-inset dark:ring-green-500/20;
 }
 
 /* darkmode-type-light keeps the blade color map, but reset badges that were

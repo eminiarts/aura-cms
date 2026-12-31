@@ -78,3 +78,26 @@ test('details keep the header facts when the resource renders its own header', f
     expect(RecordViewSections::headerFactSlugs($default->viewFields(), $default))->toBe(['stage'])
         ->and(RecordViewSections::headerFactSlugs($custom->viewFields(), $custom))->toBe([]);
 });
+
+class HeaderNumberResource extends Resource
+{
+    public static string $type = 'HeaderNumber';
+
+    public static function getFields(): array
+    {
+        return [
+            ['name' => 'Name', 'slug' => 'name', 'type' => 'Aura\\Base\\Fields\\Text'],
+            ['name' => 'Rating', 'slug' => 'rating', 'type' => 'Aura\\Base\\Fields\\Number'],
+        ];
+    }
+}
+
+test('the header leaves out a number field without a value', function () {
+    $empty = HeaderNumberResource::create(['name' => 'No rating']);
+    $zero = HeaderNumberResource::create(['name' => 'Zero', 'rating' => 0]);
+    $rated = HeaderNumberResource::create(['name' => 'Rated', 'rating' => 8]);
+
+    expect(RecordViewSections::header($empty->viewFields(), $empty))->toBe([])
+        ->and(array_column(RecordViewSections::header($zero->viewFields(), $zero), 'slug'))->toBe(['rating'])
+        ->and(array_column(RecordViewSections::header($rated->viewFields(), $rated), 'slug'))->toBe(['rating']);
+});

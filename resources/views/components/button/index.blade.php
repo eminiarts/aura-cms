@@ -6,7 +6,7 @@
   'compact' => false,
   'block' => false,
   'size' => 'base',
-  'class' => 'aura-btn-primary shadow-button focus-visible:ring-primary-500',
+  'class' => 'aura-btn-primary aura-button-solid shadow-button focus-visible:ring-primary-500',
   'type' => 'button',
   'navigate' => true,
   'disabled' => false,
@@ -45,7 +45,8 @@ if (!isset($sizes[$size])) {
   $size = 'base';
 }
 
-$disabledClass = $disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : '';
+// The disabled look comes from .aura-button:disabled / [aria-disabled] in app.css.
+$disabledClass = $disabled ? 'cursor-not-allowed pointer-events-none' : '';
 $class .= ' ' . $disabledClass;
 
 $sharedClass = ' aura-button relative items-center justify-center whitespace-nowrap select-none transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900 ';

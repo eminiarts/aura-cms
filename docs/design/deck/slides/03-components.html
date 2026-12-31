@@ -21,7 +21,7 @@
             <div class="c-3 stack">
                 <div><div class="h4">One primary per view</div><p class="note">The main action is solid primary. Everything beside it is border or transparent.</p></div>
                 <div><div class="h4">Name the action</div><p class="note">A verb and its object: New post, Save changes. Not OK, not Submit.</p></div>
-                <div><div class="h4">Red only for destroying</div><p class="note"><code>button.danger</code> is the quiet tint in a list, <code>button.error</code> the solid confirm in a dialog.</p></div>
+                <div><div class="h4">Red only for destroying</div><p class="note"><code>button.danger</code> is the solid confirm in a dialog, <code>button.danger-light</code> the quiet tint in a row. <code>error</code> is an alias of <code>danger</code>.</p></div>
                 <div><div class="h4">Base 36 px, sizes by role</div><p class="note">xs 28 for row actions, sm 32 for pagination and widget filters, base 36 for everything else: forms, toolbars, dialogs, login, empty states. lg and xl are reserved.</p></div>
             </div>
         </div>
@@ -41,8 +41,8 @@
             <div class="c-4 stack" style="padding-left:16px">
                 <div><div class="h4">Label above, always</div><p class="note">14 px medium. A required field says so in the label, not only in the error.</p></div>
                 <div><div class="h4">Error under the field, in words</div><p class="note">What is wrong and how to fix it. One style everywhere: text-sm, red-600 (red-400 in dark), AA on the card.</p></div>
-                <div><div class="h4">Disabled is a fill, not a fade</div><p class="note">gray-50 background and gray-500 text, so the value stays readable.</p></div>
-                <div><div class="h4">A select is an input</div><p class="note">Same ring, same height, same radius, plus a chevron. Checkboxes, radios and toggles use primary-600 when on (primary-500 in dark).</p></div>
+                <div><div class="h4">Disabled is a fill, not a fade</div><p class="note">gray-50 background and gray-500 text, so the value stays readable. Placeholders are gray-500 (dark: gray-400).</p></div>
+                <div><div class="h4">A select is an input</div><p class="note">Same ring, same height, same radius, plus a chevron. Checkboxes, radios and toggles use primary-600 when on (primary-500 in dark); the off toggle is gray-400.</p></div>
             </div>
         </div>
     </div>
@@ -189,7 +189,7 @@
             <div class="c-9 col g-24">{{shot:badges,light}}{{shot:badges,dark}}</div>
             <div class="c-3 stack">
                 <div><div class="h4">One colour per status</div><p class="note">Draft gray, In review yellow, Scheduled blue, Published green, Archived purple, Failed red. Fixed across resources.</p></div>
-                <div><div class="h4">Tint fill, 700 text</div><p class="note">100 fill and 700 text in light; 900/50 fill and 400 text in dark.</p></div>
+                <div><div class="h4">Tint fill, 700 text</div><p class="note">100 fill and 700 text in light; 900/50 fill and 400 text in dark (gray-800 for gray). Chips, alerts and avatars too; every status hue 4.5:1 or more.</p></div>
                 <div><div class="h4">Text, not only colour</div><p class="note">A badge always has a word. Colour helps, it never carries the meaning alone.</p></div>
             </div>
         </div>

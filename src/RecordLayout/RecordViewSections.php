@@ -131,7 +131,8 @@ final class RecordViewSections
         if (is_array($explicit)) {
             $bySlug = collect($flat)->filter(fn ($field) => ! empty($field['slug']))->keyBy('slug');
 
-            return collect($explicit)->map(fn ($slug) => $bySlug->get($slug))->filter()->values()->all();
+            return collect($explicit)->map(fn ($slug) => $bySlug->get($slug))->filter()
+                ->reject(fn ($field) => self::isEmptyNumber($field, $model))->values()->all();
         }
 
         $status = null;
@@ -149,6 +150,10 @@ final class RecordViewSections
             } elseif ($number === null && $instance instanceof Number) {
                 $number = $field;
             }
+        }
+
+        if ($number !== null && self::isEmptyNumber($number, $model)) {
+            $number = null;
         }
 
         return array_values(array_filter([$number, $status]));
@@ -321,6 +326,12 @@ final class RecordViewSections
     {
         return collect($details)->contains(fn ($field) => self::isRailPanel($field))
             && collect($details)->contains(fn ($field) => ! self::isRailPanel($field));
+    }
+
+    /** A number without a value would only show its label and a dash. */
+    private static function isEmptyNumber(array $field, $model): bool
+    {
+        return ($field['field'] ?? null) instanceof Number && blank($model->{$field['slug']} ?? null);
     }
 
     private static function isGroup(array $field): bool

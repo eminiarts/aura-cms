@@ -125,6 +125,7 @@
                                 match ($columnTypes[$key] ?? null) {
                                     'Aura\\Base\\Fields\\Number' => \Aura\Base\Fields\Number::unitMarkup($tableModel->fieldBySlug($key) ?? [], $row->display($key)),
                                     'Aura\\Base\\Fields\\Json' => \Aura\Base\Fields\Json::listPreview($tableModel->fieldBySlug($key) ?? ['slug' => $key], $row) ?? $row->display($key),
+                                    'Aura\\Base\\Fields\\Image' => \Aura\Base\Fields\Image::listThumbnail($tableModel->fieldBySlug($key) ?? ['slug' => $key], $row) ?? $row->display($key),
                                     default => $row->display($key),
                                 }
                             )]),

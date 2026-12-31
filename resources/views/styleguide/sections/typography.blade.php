@@ -1,9 +1,9 @@
 <div class="mt-6 aura-card">
-    <div class="flex flex-wrap gap-x-3 items-baseline pb-4 mb-4 border-b border-gray-100 dark:border-white/5" x-data="auraCssVar('--aura-font-sans')">
+    <div class="flex flex-wrap gap-x-3 items-baseline pb-4 mb-4 border-b border-gray-100 dark:border-aura-hairline" x-data="auraCssVar('--aura-font-sans')">
         <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">--aura-font-sans</span>
         <code class="text-xs text-gray-600 dark:text-gray-300" x-text="value"></code>
     </div>
-    <div class="divide-y divide-gray-100 dark:divide-white/5">
+    <div class="divide-y divide-gray-100 dark:divide-aura-hairline">
         @foreach ([
             ['text-3xl font-semibold tracking-tight', 'text-3xl · semibold', 'Aura CMS'],
             ['text-2xl font-semibold tracking-tight', 'text-2xl · semibold — page title', 'Page title'],
