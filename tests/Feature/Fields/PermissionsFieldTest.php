@@ -179,4 +179,15 @@ describe('Permissions Field Matrix', function () {
             ->assertSeeHtml('id="permissions_view-post"')
             ->assertSeeHtml('id="permissions_export-post"');
     });
+
+    test('the row counter counts every permission of the resource, own only included', function () {
+        $this->actingAs(createSuperAdmin());
+
+        foreach (array_keys(Permissions::ABILITIES) as $ability) {
+            Permission::create(['name' => $ability.' Posts', 'slug' => $ability.'-post', 'group' => 'Posts']);
+        }
+
+        livewire(Create::class, ['slug' => 'role'])
+            ->assertSeeHtml('<span x-text="selectedCount(\'resource:Posts\')"></span>/8');
+    });
 });

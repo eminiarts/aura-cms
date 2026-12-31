@@ -68,7 +68,7 @@
         }
     },
     selectedCount(group){
-        return this.bulk[group].filter(slug => Boolean(this.field[slug])).length;
+        return this.groups[group].filter(slug => Boolean(this.field[slug])).length;
     },
     selectAllGroups(){
         this.setAll(Object.values(this.bulk).flat(), true);
@@ -134,8 +134,8 @@
                         <span class="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400 whitespace-nowrap">{{ __('Resource') }}</span>
                     </th>
                     @foreach($abilities as $ability => $label)
-                        <th scope="col" class="px-2 py-2.5 text-center {{ $ability === 'scope' ? 'border-l border-gray-200/80 dark:border-aura-hairline' : '' }}">
-                            <button type="button" @click="toggleColumn('{{ $ability }}')" title="{{ $ability === 'scope' ? __('Limit to records the user owns. Toggle for all resources.') : __('Toggle for all resources') }}" aria-label="{{ __('Toggle :ability for all resources', ['ability' => __($label)]) }}" class="px-1.5 py-1 text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap aura-radius-control transition-colors text-gray-500 hover:bg-gray-100 hover:text-primary-600 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-primary-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+                        <th scope="col" class="px-1 py-2 text-center align-bottom {{ $ability === 'scope' ? 'border-l border-gray-200/80 dark:border-aura-hairline' : '' }}">
+                            <button type="button" @click="toggleColumn('{{ $ability }}')" title="{{ $ability === 'scope' ? __('Limit to records the user owns. Toggle for all resources.') : __('Toggle for all resources') }}" aria-label="{{ __('Toggle :ability for all resources', ['ability' => __($label)]) }}" class="px-1 py-1 text-[11px] leading-tight font-semibold uppercase tracking-wide aura-radius-control transition-colors text-gray-500 hover:bg-gray-100 hover:text-primary-600 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-primary-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                                 {{ __($label) }}
                             </button>
                         </th>
@@ -154,7 +154,7 @@
                             <button type="button" @click="toggleGroup(@js('resource:'.$group))" title="{{ __('Toggle all :group permissions', ['group' => $group]) }}" aria-label="{{ __('Toggle all :group permissions', ['group' => $group]) }}" class="flex items-baseline gap-2 py-1 text-left whitespace-nowrap aura-radius-control transition-colors text-gray-900 hover:text-primary-600 dark:text-gray-100 dark:hover:text-primary-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                                 <span class="font-medium">{{ $group }}</span>
                                 <span class="text-[11px] font-medium text-gray-400 dark:text-gray-500">
-                                    <span x-text="selectedCount(@js('resource:'.$group))"></span>/{{ count($bulk['resource:'.$group]) }}
+                                    <span x-text="selectedCount(@js('resource:'.$group))"></span>/{{ count($groups['resource:'.$group]) }}
                                 </span>
                             </button>
                         </th>
