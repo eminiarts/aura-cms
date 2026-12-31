@@ -3,8 +3,8 @@
     {{top:Open questions}}
     <div class="body">
         <div class="head">
-            <h2 class="h1">Decided, and still to decide</h2>
-            <p class="p">What the v1 review and the page validation settled, and the design calls that need Enes and Bajram.</p>
+            <h2 class="h1">Decided</h2>
+            <p class="p">What the v1 review and the page validation settled, and the design calls Bajram made after the v2 review.</p>
         </div>
         <div class="grid mt-48 grow">
             <div class="c-5 col" style="border-top:2px solid var(--ink);padding-top:24px">
@@ -17,13 +17,13 @@
                 </div>
             </div>
             <div class="c-7 col" style="border-top:2px solid var(--p600);padding-top:24px;padding-left:16px">
-                <div class="h3 blue-t">Needs a decision</div>
+                <div class="h3 blue-t">Decided after the review (IVA-1524)</div>
                 <div class="stack mt-24">
-                    <div><div class="h4">One tint recipe</div><p class="note">Status pills, trend pills, chips, alerts and avatars use five fill/text pairs (100/700, 50/700, 100/800, 50/800…). Pick one for light and one for dark.</p></div>
-                    <div><div class="h4">Neutrals</div><p class="note">The default gray is Tailwind gray up to 600 and slate from 700, so dark surfaces shift hue. Keep it, or use one family?</p></div>
-                    <div><div class="h4">Disabled</div><p class="note">Fields are a fill (value stays readable), buttons fade to 50 %. Keep both, or one rule?</p></div>
-                    <div><div class="h4">Button names</div><p class="note"><code>button</code> = <code>button.primary</code>; <code>danger</code> is the tint, <code>error</code> the solid. Proposal: primary, danger, danger-light.</p></div>
-                    <div><div class="h4">Light-mode contrast</div><p class="note">Field ring (1.25:1) and the off toggle (1.24:1) are below 3:1; raising them changes the light look.</p></div>
+                    <div><div class="h4">One tint recipe</div><p class="note">Pills, chips, alerts and avatars: 100 fill and 700 text; dark 900/50 fill and 400 text. All six status colours reach 4.5:1.</p></div>
+                    <div><div class="h4">Neutrals</div><p class="note">One gray family, <b>neutral</b> by default; existing installs keep their palette. Dark menus are gray-800 on gray-900 cards.</p></div>
+                    <div><div class="h4">Disabled</div><p class="note">Fields and solid buttons become a gray fill with gray text; buttons without a solid fill fade to 50 %.</p></div>
+                    <div><div class="h4">Button names</div><p class="note"><code>primary</code>, <code>danger</code> (solid) and <code>danger-light</code> (tint). <code>error</code> stays as an alias of <code>danger</code> until after 1.0.</p></div>
+                    <div><div class="h4">Contrast and edges</div><p class="note">Field ring unchanged, the off toggle gray-400. Placeholders gray-500 / gray-400. Dark edges: <code>--aura-edge</code>, <code>--aura-hairline</code>, <code>--aura-field-ring</code>.</p></div>
                 </div>
             </div>
         </div>
@@ -34,10 +34,10 @@
 <section class="slide">
     {{top:Rollout}}
     <div class="body">
-        <h2 class="h1">Four steps. This deck is the first.</h2>
+        <h2 class="h1">Four steps. The decisions are in.</h2>
         <div class="steps mt-64 grow">
-            <div class="next"><div class="row between baseline"><span class="n">1</span><span class="status">Now</span></div><div class="h3 mt-24">Review v2</div><p class="p mt-12">v1 feedback is in (IVA-1524). Each question on the previous slide gets a decision or an owner.</p></div>
-            <div><div class="row between baseline"><span class="n">2</span><span class="status">Next</span></div><div class="h3 mt-24">Update the application</div><p class="p mt-12">Decisions go into the components and tokens first, so every screen follows without one-off fixes.</p></div>
+            <div><div class="row between baseline"><span class="n">1</span><span class="status">Done</span></div><div class="h3 mt-24">Review v2</div><p class="p mt-12">Every question on the previous slide has a decision (IVA-1524).</p></div>
+            <div class="next"><div class="row between baseline"><span class="n">2</span><span class="status">Now</span></div><div class="h3 mt-24">Update the application</div><p class="p mt-12">Decisions go into the components and tokens first, so every screen follows without one-off fixes.</p></div>
             <div><div class="row between baseline"><span class="n">3</span><span class="status">Then</span></div><div class="h3 mt-24">Validate every page</div><p class="p mt-12">A pass across all admin pages, light and dark, against this deck. Tracked in IVA-1515.</p></div>
             <div><div class="row between baseline"><span class="n">4</span><span class="status">Always</span></div><div class="h3 mt-24">Keep the page true</div><p class="p mt-12">The style guide page stays the source of truth. The deck is rebuilt from it with three commands.</p></div>
         </div>

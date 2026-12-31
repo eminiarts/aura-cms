@@ -24,7 +24,7 @@
 <div class="grid gap-4 mt-6 sm:grid-cols-2">
     <div class="aura-card">
         <h3 class="text-sm font-semibold text-gray-900 dark:text-white">.aura-card</h3>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ __('Padding --aura-panel-padding, radius --aura-panel-radius, shadow-sm, ring-1 ring-gray-950/10 (white/10 in dark).') }}</p>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ __('Padding --aura-panel-padding, radius --aura-panel-radius, shadow-sm, ring-1 ring-gray-950/10 (--aura-edge in dark).') }}</p>
     </div>
     <div class="flex items-center aura-card-small">
         <p class="text-sm text-gray-500 dark:text-gray-400"><span class="font-semibold text-gray-900 dark:text-white">.aura-card-small</span> — {{ __('padding --aura-panel-small-padding, radius --aura-control-radius.') }}</p>
@@ -37,11 +37,29 @@
 <p class="mt-2 text-xs text-gray-400 dark:text-gray-500">{{ __('dashboard/stats with sample data.') }}</p>
 
 <div class="grid gap-4 mt-4 sm:grid-cols-2">
-    <div class="overflow-hidden bg-white aura-radius-panel ring-1 shadow-xs dark:bg-gray-800 ring-gray-950/10 dark:ring-white/10">
-        <div class="px-5 py-3 border-b border-gray-950/5 dark:border-white/10">
+    <div class="overflow-hidden bg-white aura-radius-panel ring-1 shadow-xs dark:bg-gray-800 ring-gray-950/10 dark:ring-aura-edge">
+        <div class="px-5 py-3 border-b border-gray-950/5 dark:border-aura-hairline">
             <h3 class="text-sm font-semibold text-gray-900 dark:text-white">{{ __('Table card') }}</h3>
         </div>
         <p class="px-5 py-4 text-sm text-gray-500 dark:text-gray-400">{{ __('The table, modals, dropdowns and toasts draw their own surface; .aura-radius-panel gives them --aura-panel-radius.') }}</p>
+    </div>
+    <div class="aura-card" data-edges>
+        <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">{{ __('Edges') }}</span>
+        <div class="mt-3 divide-y divide-aura-hairline">
+            <div class="flex gap-3 justify-between items-center py-2.5">
+                <span class="text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">--aura-edge</code> {{ __('around a surface') }}</span>
+                <span class="size-8 shrink-0 aura-radius-control ring-1 ring-aura-edge"></span>
+            </div>
+            <div class="flex gap-3 justify-between items-center py-2.5">
+                <span class="text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">--aura-hairline</code> {{ __('for a line inside it') }}</span>
+                <span class="w-8 h-px shrink-0 bg-aura-hairline"></span>
+            </div>
+            <div class="flex gap-3 justify-between items-center py-2.5">
+                <span class="text-sm text-gray-700 dark:text-gray-300"><code class="text-xs">--aura-field-ring</code> {{ __('for a control') }}</span>
+                <x-aura::button.border size="sm">{{ __('Button') }}</x-aura::button.border>
+            </div>
+        </div>
+        <p class="mt-3 text-xs text-gray-400 dark:text-gray-500">{{ __('Utilities: ring-aura-edge, border-aura-hairline, divide-aura-hairline, ring-aura-field-ring. Dark: white/12, white/8 and gray-600; no white/5, white/10 or gray-700 edges.') }}</p>
     </div>
     <div class="aura-card">
         <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">{{ __('Loading skeleton') }}</span>

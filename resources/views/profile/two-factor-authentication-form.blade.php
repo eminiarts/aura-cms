@@ -124,9 +124,9 @@
                 @endif
 
                 <x-aura::confirms-password wire:then="disableTwoFactorAuthentication" :confirmingPassword="$confirmingPassword">
-                    <x-aura::button.danger wire:loading.attr="disabled">
+                    <x-aura::button.danger-light wire:loading.attr="disabled">
                         {{ __('Disable') }}
-                    </x-aura::button.danger>
+                    </x-aura::button.danger-light>
                 </x-aura::confirms-password>
             @endif
         </div>

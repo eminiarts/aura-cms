@@ -1191,13 +1191,13 @@
 }
 
 .dark .ql-toolbar.ql-snow, .dark .ql-container.ql-snow{
-  border: 1px solid rgb(var(--gray-700));
+  border: 1px solid var(--aura-field-ring);
   color: rgb(var(--gray-100));
 }
 
 .dark .ql-editor:focus {
   outline: none;
-  box-shadow: 0 0 0 1px rgb(var(--gray-700)), 0 0 0 calc(3px + 1px) rgb(var(--primary-600) / 50%);
+  box-shadow: 0 0 0 1px var(--aura-field-ring), 0 0 0 calc(3px + 1px) rgb(var(--primary-600) / 50%);
 
 }
 
@@ -1211,5 +1211,5 @@
 }
 
 .dark .ql-toolbar.ql-snow .ql-picker.ql-expanded .ql-picker-options {
-  border-color: rgb(var(--gray-700));
+  border-color: var(--aura-edge);
 }

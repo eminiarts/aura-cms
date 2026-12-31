@@ -1,5 +1,5 @@
 @php
-    $segmentActive = 'bg-white text-gray-900 font-medium shadow-xs ring-1 ring-gray-950/[0.07] dark:bg-gray-700 dark:text-white dark:ring-white/10';
+    $segmentActive = 'bg-white text-gray-900 font-medium shadow-xs ring-1 ring-gray-950/[0.07] dark:bg-gray-700 dark:text-white dark:ring-aura-field-ring';
     $segmentIdle = 'text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200';
 @endphp
 
@@ -25,7 +25,7 @@
     {{-- Bulk selection bar (specimen of table/bulk-select-row; floats over the table bottom in the app) --}}
     <div data-table-part="bulk-select">
         <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">{{ __('Selection bar') }}</span>
-        <div class="px-4 py-3 mt-3 w-full text-sm text-gray-800 aura-radius-panel ring-1 shadow-lg backdrop-blur-md bg-white/85 ring-gray-950/10 dark:bg-gray-800/85 dark:ring-white/10 dark:text-gray-200">
+        <div class="px-4 py-3 mt-3 w-full text-sm text-gray-800 aura-radius-panel ring-1 shadow-lg backdrop-blur-md bg-white/85 ring-gray-950/10 dark:bg-gray-800/85 dark:ring-aura-edge dark:text-gray-200">
             <div class="flex justify-between items-center">
                 <div>
                     <span>{{ __('You have selected') }} <strong>1</strong> {{ __('row') }}.</span>

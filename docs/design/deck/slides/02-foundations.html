@@ -19,7 +19,7 @@
         <div class="grow mt-48" style="min-height:0">{{scale:primary}}</div>
         <div class="rules thin mt-40" style="--n:3">
             <div><div class="h4">600 is the action</div><p class="note">Primary buttons, checked boxes, toggles and links. One primary button per view.</p></div>
-            <div><div class="h4">Tints mark state, not decoration</div><p class="note">50 and 100 show selection and badges. They never fill large areas.</p></div>
+            <div><div class="h4">Tints mark state, not decoration</div><p class="note">One recipe for pills, chips, alerts and avatars: 100 fill, 700 text (dark: 900/50, 400). Never a large area.</p></div>
             <div><div class="h4">Theme it through the scale</div><p class="note">Components use <code>primary-*</code>, never a fixed blue, so all 39 palettes work.</p></div>
         </div>
     </div>
@@ -36,8 +36,8 @@
         <div class="grow mt-48" style="min-height:0">{{scale:gray}}</div>
         <div class="rules thin mt-40" style="--n:3">
             <div><div class="h4">Text in 900, secondary in 500</div><p class="note">500 is the lightest gray for readable text on white ({{cr:#6b7280}}:1).</p></div>
-            <div><div class="h4">400 is for placeholders only</div><p class="note">At {{cr:#9ca3af}}:1 it fails as text. Use it for hints the field explains itself.</p></div>
-            <div><div class="h4">Edges are translucent</div><p class="note"><code>ring-gray-950/10</code> on light, <code>ring-white/10</code> on dark, so a ring works on any surface.</p></div>
+            <div><div class="h4">Placeholders in 500</div><p class="note">gray-500 ({{cr:#6b7280}}:1 on white), gray-400 in dark. 400 stays for icons and the off toggle.</p></div>
+            <div><div class="h4">Three edge tokens</div><p class="note"><code>--aura-edge</code> around a surface, <code>--aura-hairline</code> inside it, <code>--aura-field-ring</code> on a control.</p></div>
         </div>
     </div>
 </section>
@@ -209,7 +209,7 @@
             <div class="c-3 col"><div class="grow" style="background:var(--surface);border-radius:20px;display:flex;align-items:center;justify-content:center"><div class="ui" style="--ui:2"><div style="width:120px;height:80px;border-radius:12px;background:#fff;box-shadow:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -4px rgba(0,0,0,.1),0 0 0 1px rgba(3,7,18,.1)"></div></div></div><div class="h4 mt-24">Floating</div><p class="note mt-8"><code>shadow-lg</code> and a ring. Menus, tooltips, toasts.</p></div>
             <div class="c-3 col"><div class="grow" style="background:rgba(15,23,42,.45);border-radius:20px;display:flex;align-items:center;justify-content:center"><div class="ui" style="--ui:2"><div style="width:120px;height:80px;border-radius:12px;background:#fff;box-shadow:0 25px 50px -12px rgba(0,0,0,.25)"></div></div></div><div class="h4 mt-24">Overlay</div><p class="note mt-8">Dimmed, blurred page and <code>shadow-2xl</code>. Modals and slide-overs.</p></div>
         </div>
-        <p class="note mt-32">In dark mode the ring becomes <code>ring-white/10</code> and the surface steps up one gray (page 900, panel 800); shadows stay but matter less.</p>
+        <p class="note mt-32">In dark mode the edge is <code>--aura-edge</code> (white/12), a line inside is <code>--aura-hairline</code> (white/8) and a control ring <code>--aura-field-ring</code> (gray-600); menus step up to gray-800 on the gray-900 card. Shadows stay but matter less.</p>
     </div>
 </section>
 
@@ -247,8 +247,8 @@
                     <tr><th style="color:var(--g400)">Role</th><th style="color:var(--g400)">Light</th><th style="color:var(--g400)">Dark</th></tr>
                     <tr><td style="border-color:var(--g800)">Page</td><td style="border-color:var(--g800)">white</td><td style="border-color:var(--g800)"><span class="dot" style="background:#0f172a;box-shadow:inset 0 0 0 1px #334155"></span>gray-900</td></tr>
                     <tr><td style="border-color:var(--g800)">Card, menu, modal</td><td style="border-color:var(--g800)">white</td><td style="border-color:var(--g800)"><span class="dot" style="background:#1e293b"></span>gray-800</td></tr>
-                    <tr><td style="border-color:var(--g800)">Field</td><td style="border-color:var(--g800)">white, gray-950/10 ring</td><td style="border-color:var(--g800)">gray-900 well, gray-500 ring</td></tr>
-                    <tr><td style="border-color:var(--g800)">Hairline</td><td style="border-color:var(--g800)">gray-950/10</td><td style="border-color:var(--g800)">white/10</td></tr>
+                    <tr><td style="border-color:var(--g800)">Field</td><td style="border-color:var(--g800)">white, gray-950/10 ring</td><td style="border-color:var(--g800)">gray-950 well, gray-600 ring (<code>--aura-field-ring</code>)</td></tr>
+                    <tr><td style="border-color:var(--g800)">Edge · hairline</td><td style="border-color:var(--g800)">gray-950/12 · /8</td><td style="border-color:var(--g800)">white/12 · white/8</td></tr>
                     <tr><td style="border-color:var(--g800)">Text · secondary</td><td style="border-color:var(--g800)">gray-900 · 500</td><td style="border-color:var(--g800)">white · gray-400</td></tr>
                     <tr><td style="border-color:var(--g800)">Accent · primary button</td><td style="border-color:var(--g800)">primary-600</td><td style="border-color:var(--g800)">primary-400 · 600</td></tr>
                 </table>
@@ -257,12 +257,12 @@
                 </div>
             </div>
             <div class="c-7 col">
-                <div class="h3" style="color:#fff">To decide</div>
+                <div class="h3" style="color:#fff">Decided (IVA-1524)</div>
                 <div class="stack mt-24">
-                    <div><div class="h4" style="color:#fff">Menus on cards</div><p class="note" style="color:var(--g400)">A card and a menu are both gray-800 ({{cr:#1e293b,#0f172a}}:1 against the page), so a menu over a card is held only by its shadow and ring. Lift floating panels one step (gray-700)?</p></div>
-                    <div><div class="h4" style="color:#fff">One hairline, one outline</div><p class="note" style="color:var(--g400)">Dark uses white/5, white/6, white/10, gray-700 and gray-500 for edges. Row lines (white/6) are barely visible. Proposal: white/10 for every hairline, gray-500 for every control outline, buttons included.</p></div>
-                    <div><div class="h4" style="color:#fff">Neutral hue</div><p class="note" style="color:var(--g400)">Gray up to 600 is neutral, 700 to 950 is blue slate, so gray text sits on blue surfaces. One family?</p></div>
-                    <div><div class="h4" style="color:#fff">Placeholders</div><p class="note" style="color:var(--g400)">gray-500 on the gray-900 field is {{cr:#64748b,#0f172a}}:1, below the 4.5:1 that text needs. Lighter, or accept it for placeholders only?</p></div>
+                    <div><div class="h4" style="color:#fff">Menus on cards</div><p class="note" style="color:var(--g400)">Menus, dialogs and toasts are gray-800 over the gray-900 card, with the edge ring and a shadow.</p></div>
+                    <div><div class="h4" style="color:#fff">One edge per role</div><p class="note" style="color:var(--g400)"><code>--aura-edge</code> (white/12) around surfaces, <code>--aura-hairline</code> (white/8) for lines inside them, <code>--aura-field-ring</code> (gray-600) for controls. No white/5, white/10 or gray-700 edges left.</p></div>
+                    <div><div class="h4" style="color:#fff">Neutral hue</div><p class="note" style="color:var(--g400)">One gray family, <b>neutral</b> by default; existing installs keep their palette.</p></div>
+                    <div><div class="h4" style="color:#fff">Placeholders</div><p class="note" style="color:var(--g400)">gray-400 on the dark field ({{cr:#a3a3a3,#0d0d0d}}:1), gray-500 on white ({{cr:#737373}}:1).</p></div>
                 </div>
             </div>
         </div>

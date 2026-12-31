@@ -30,7 +30,7 @@
         <h2 class="aura-section-title">{{ __('Aura plugins') }}</h2>
 
         @if ($plugins === [])
-            <div class="py-5 mt-2 border-t border-b border-gray-200/80 dark:border-white/10" data-plugins-empty>
+            <div class="py-5 mt-2 border-t border-b border-gray-200/80 dark:border-aura-hairline" data-plugins-empty>
                 <p class="text-sm font-medium text-gray-900 dark:text-white">{{ __('No plugins installed') }}</p>
                 <p class="mt-1 text-sm text-gray-500 aura-code-note dark:text-gray-400">{!! $composerHint !!}</p>
             </div>

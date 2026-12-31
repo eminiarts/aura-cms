@@ -27,7 +27,7 @@
             <table class="min-w-full">
                 @include($this->settings['views']['table_header'])
 
-                <tbody class="border-b divide-y divide-gray-200/60 border-gray-200/80 dark:divide-white/[0.06] dark:border-white/10">
+                <tbody class="border-b divide-y divide-gray-200/60 border-gray-200/80 dark:divide-aura-hairline dark:border-aura-hairline">
                     @foreach ($rows as $row)
                         <tr class="transition-colors duration-150 ease-in-out cursor-pointer row-hover:bg-gray-50/80 dark:row-hover:bg-white/[0.04]"
                             wire:key="attachment-row-{{ $row->id }}"
@@ -86,7 +86,7 @@
         </div>
 
         {{-- Phones: the stacked rows of the other index pages. --}}
-        <ul class="border-t border-b divide-y divide-gray-200/60 border-gray-200/80 sm:hidden dark:divide-white/[0.06] dark:border-white/10">
+        <ul class="border-t border-b divide-y divide-gray-200/60 border-gray-200/80 sm:hidden dark:divide-aura-hairline dark:border-aura-hairline">
             @foreach ($rows as $row)
                 <li wire:key="attachment-mobile-row-{{ $row->id }}">
                     <button type="button"

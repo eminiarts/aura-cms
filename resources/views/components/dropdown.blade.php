@@ -44,7 +44,7 @@ switch ($width) {
             @click="open = false"
             @endif
             >
-        <div class="aura-dropdown-panel aura-radius-panel ring-1 ring-gray-950/10 dark:ring-white/10 {{ $contentClasses }}">
+        <div class="aura-dropdown-panel aura-radius-panel ring-1 ring-gray-950/10 dark:ring-aura-edge {{ $contentClasses }}">
             {{ $content }}
         </div>
     </div>

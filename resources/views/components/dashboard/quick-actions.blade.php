@@ -40,7 +40,7 @@
      below lg: unsplit, it spans the full row there and follows the stats, where the create actions go. --}}
 <div {{ $attributes->merge(['class' => trim("{$colSpan} min-w-0".($splitOnPhones ? ' max-lg:contents' : ($colSpan === '' ? ' max-lg:col-span-12 max-lg:order-1' : '')))]) }} data-dashboard-quick-actions>
     <div @class(['min-w-0', 'col-span-12 order-1 lg:order-none' => $splitOnPhones])>
-    <h2 class="pb-2 border-b border-gray-200 aura-section-title dark:border-white/10">{{ $title ?? __('Quick actions') }}</h2>
+    <h2 class="pb-2 border-b border-gray-200 aura-section-title dark:border-aura-hairline">{{ $title ?? __('Quick actions') }}</h2>
 
     @if ($create->isNotEmpty())
         <div class="flex flex-col gap-0.5 mt-2 -mx-2" data-dashboard-create-actions>
@@ -59,7 +59,7 @@
     <div @class(['min-w-0', 'col-span-12 order-3 lg:order-none' => $splitOnPhones]) data-dashboard-workspace>
     @if ($splitOnPhones)
         {{-- On its own below lg the group gets a section title; beside the create actions a small label. --}}
-        <h2 class="pb-2 border-b border-gray-200 lg:hidden aura-section-title dark:border-white/10">{{ $workspaceLabel }}</h2>
+        <h2 class="pb-2 border-b border-gray-200 lg:hidden aura-section-title dark:border-aura-hairline">{{ $workspaceLabel }}</h2>
         <p class="hidden mt-5 mb-1 text-xs font-medium text-gray-500 lg:block dark:text-gray-400">{{ $workspaceLabel }}</p>
     @elseif ($create->isNotEmpty())
         <p class="mt-5 mb-1 text-xs font-medium text-gray-500 dark:text-gray-400">{{ $workspaceLabel }}</p>

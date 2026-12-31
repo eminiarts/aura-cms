@@ -8,7 +8,7 @@
   size="{{ $size }}"
   :disabled="$disabled"
   {{$attributes->merge([
-    'class' => 'aura-btn-primary shadow-button focus-visible:ring-primary-500',
+    'class' => 'aura-btn-primary aura-button-solid shadow-button focus-visible:ring-primary-500',
   ])}}
 >
   @if ($icon ?? false)

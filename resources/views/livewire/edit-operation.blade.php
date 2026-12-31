@@ -22,12 +22,12 @@
         <h1 class="mb-4 text-2xl font-semibold">{{ $model['name'] }}</h1>
       </div>
       <div class="mt-10 space-x-2">
-        <x-aura::button.danger wire:click="deleteOperation('{{ $model['id'] }}')">
+        <x-aura::button.danger-light wire:click="deleteOperation('{{ $model['id'] }}')">
             <x-slot:icon>
                 <x-aura::icon.edit class="w-5 h-5" />
             </x-slot>
             Delete
-        </x-aura::button.danger>
+        </x-aura::button.danger-light>
       </div>
     </div>
 

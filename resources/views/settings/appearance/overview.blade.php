@@ -5,9 +5,9 @@
         ['label' => __('Tasks completed'), 'value' => '48', 'filled' => 30, 'note' => __('48 of 56 done'), 'trend' => '+29%', 'color' => 'rgb(var(--primary-500))', 'dark' => ''],
     ];
     $rows = [
-        [__('Website relaunch'), 'Acme AG', __('Active'), 'bg-blue-100 text-blue-800 dark:bg-blue-400/15 dark:text-blue-300', 'CHF 48,000'],
-        [__('Intranet on Aura'), 'Bergwerk GmbH', __('On hold'), 'bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-300', 'CHF 36,000'],
-        [__('Brand portal'), 'Lumen Studio', __('Done'), 'bg-green-100 text-green-800 dark:bg-green-400/15 dark:text-green-300', 'CHF 24,500'],
+        [__('Website relaunch'), 'Acme AG', __('Active'), 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-400', 'CHF 48,000'],
+        [__('Intranet on Aura'), 'Bergwerk GmbH', __('On hold'), 'bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-400', 'CHF 36,000'],
+        [__('Brand portal'), 'Lumen Studio', __('Done'), 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-400', 'CHF 24,500'],
     ];
     $shades = \Aura\Base\ThemePalettes::SHADES;
 @endphp
@@ -101,7 +101,7 @@
             <div class="grid grid-cols-6 gap-1.5 mb-5 sm:grid-cols-12">
                 @foreach ($shades as $shade)
                     <div class="text-center">
-                        <div class="w-full h-8 ring-1 ring-inset ring-black/10 aura-radius-small dark:ring-white/10" style="background-color: rgb(var(--{{ $kind }}-{{ $shade }}))"></div>
+                        <div class="w-full h-8 ring-1 ring-inset ring-black/10 aura-radius-small dark:ring-aura-edge" style="background-color: rgb(var(--{{ $kind }}-{{ $shade }}))"></div>
                         <span class="aura-meta text-2xs">{{ $shade }}</span>
                     </div>
                 @endforeach
@@ -143,7 +143,7 @@
             <x-aura::button.border>{{ __('Secondary') }}</x-aura::button.border>
             <x-aura::button.light>{{ __('Light') }}</x-aura::button.light>
             <x-aura::button.transparent>{{ __('Transparent') }}</x-aura::button.transparent>
-            <x-aura::button.danger>{{ __('Danger') }}</x-aura::button.danger>
+            <x-aura::button.danger-light>{{ __('Danger') }}</x-aura::button.danger-light>
             <x-aura::button :disabled="true">{{ __('Disabled') }}</x-aura::button>
         </div>
         <div class="flex flex-wrap gap-2 items-center mt-4">
