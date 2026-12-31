@@ -5,8 +5,8 @@
 
     $btnBase = 'inline-flex items-center justify-center h-8 text-sm font-medium rounded-control transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-50';
     $btnIdle = 'text-gray-600 hover:bg-gray-950/5 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white';
-    // The current page: its number in primary on a primary-50 box at the control radius.
-    $btnCurrent = 'font-semibold text-primary-700 bg-primary-50 dark:text-primary-300 dark:bg-primary-400/15';
+    // The current page: its number in primary on a primary-50 box at the control radius (.aura-page-current).
+    $btnCurrent = 'aura-page-current';
     $btnDisabled = 'text-gray-400 dark:text-gray-500 cursor-default';
 @endphp
 

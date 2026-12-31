@@ -219,6 +219,29 @@ body {
 .dark .aura-check.aura-check:not(:checked):not(:disabled):not(:focus-visible):hover {
     --tw-ring-color: rgb(var(--gray-400));
 }
+/* The dark fill, for the same reason: a host .bg-white loaded after Aura's CSS beats dark:bg-*. */
+.dark .aura-check.aura-check:not(:checked):not(:disabled) {
+    background-color: rgb(var(--gray-950) / 0.4);
+}
+.dark .aura-check.aura-check:disabled:not(:checked) {
+    background-color: rgb(var(--gray-700));
+}
+/* The checked fill as well: the host's forms plugin fills a checked box with currentColor, its own primary. */
+.aura-check.aura-check:checked:not(:disabled) {
+    background-color: rgb(var(--primary-600));
+}
+.aura-check.aura-check:checked:not(:disabled):hover {
+    background-color: rgb(var(--primary-700));
+}
+
+/* The current page number (table pagination): primary-50 box with primary-700 text, in dark a 15% primary-400
+   box with primary-300 text. A component rule, so a host .bg-primary-50 cannot keep the light box in dark mode. */
+.aura-page-current.aura-page-current {
+    @apply font-semibold text-primary-700 bg-primary-50;
+}
+.dark .aura-page-current.aura-page-current {
+    @apply text-primary-300 bg-primary-400/15;
+}
 
 /*
  * Segmented controls (table filter tabs, the list/grid/kanban switch): the track takes the control
