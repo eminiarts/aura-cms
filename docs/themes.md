@@ -237,6 +237,37 @@ control characters, or parent-directory segments. Aura ignores invalid font
 families and uses its default font stack if none remain. Each invalid semantic
 color falls back to its default independently.
 
+## Component color rules
+
+Aura's own components follow a few fixed rules. Use the same ones in host
+views that sit inside the admin.
+
+- **Tints.** Pills, chips, alerts and avatars share one recipe: the hue's
+  `100` fill with its `700` text in light mode, and the `900` fill at 50% with
+  the `400` text in dark mode (`bg-green-100 text-green-700
+  dark:bg-green-900/50 dark:text-green-400`). Neutral gray takes `gray-800` in
+  dark mode, because `gray-900/50` disappears on the `gray-900` card. Gray,
+  yellow, blue, green, purple and red all reach at least 4.5:1 in both modes.
+- **Buttons.** `button` (or `button.primary`) and `button.danger` are solid.
+  `button.danger-light` is the red tint for a quiet destructive action, such as
+  Remove in a table row; keep the solid `button.danger` for the confirm button
+  of a delete dialog. `button.error` is an alias of `button.danger` until
+  after 1.0.
+- **Disabled.** Fields and solid buttons become a gray fill with gray text.
+  Buttons without a solid fill (`light`, `border`, `transparent`,
+  `danger-light`) fade to 50%.
+- **Edges.** `--aura-edge` outlines a surface (cards, menus, dialogs, tiles),
+  `--aura-hairline` draws a line inside one (row dividers, section rules) and
+  `--aura-field-ring` bounds a control (fields, the border button, segmented
+  items). The Tailwind colors `aura-edge`, `aura-hairline` and
+  `aura-field-ring` expose them, for example `dark:ring-aura-edge` or
+  `divide-aura-hairline`. In dark mode they are white at 12%, white at 8% and
+  `gray-600`.
+- **Placeholders** are `gray-500` in light mode and `gray-400` in dark mode
+  (4.7:1 on white and 7.7:1 on the dark field with the neutral grays).
+- **Toggles.** The off track is `gray-400` in light mode and `gray-500` in
+  dark mode.
+
 ## Dark mode
 
 Set `darkmode-type` to one of three values:

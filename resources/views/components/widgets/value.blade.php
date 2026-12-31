@@ -48,12 +48,12 @@
                         $goal = str_replace("'", '', $widget['goal']);
                         $change = round(($currentValue / $goal) * 100, 2);
                     @endphp
-                    <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-400 shrink-0">
+                    <span class="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-primary-100 text-primary-700 dark:bg-primary-900/50 dark:text-primary-400 shrink-0">
                         {{ $change }}%
                     </span>
                 @elseif($hasPrevious)
                     @if($this->values['change'] >= 0)
-                        <span class="inline-flex items-center gap-0.5 rounded-full bg-green-50 dark:bg-green-900/40 px-2 py-0.5 text-xs font-medium text-green-700 dark:text-green-400 shrink-0">
+                        <span class="inline-flex items-center gap-0.5 rounded-full bg-green-100 dark:bg-green-900/50 px-2 py-0.5 text-xs font-medium text-green-700 dark:text-green-400 shrink-0">
                             <svg class="w-3 h-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M8 13V3.5M4.5 7 8 3.5 11.5 7" />
                             </svg>
@@ -61,7 +61,7 @@
                             {{ $this->values['change'] }}%
                         </span>
                     @else
-                        <span class="inline-flex items-center gap-0.5 rounded-full bg-red-50 dark:bg-red-900/40 px-2 py-0.5 text-xs font-medium text-red-700 dark:text-red-400 shrink-0">
+                        <span class="inline-flex items-center gap-0.5 rounded-full bg-red-100 dark:bg-red-900/50 px-2 py-0.5 text-xs font-medium text-red-700 dark:text-red-400 shrink-0">
                             <svg class="w-3 h-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M8 3v9.5M4.5 9 8 12.5 11.5 9" />
                             </svg>

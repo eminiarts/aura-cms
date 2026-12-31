@@ -72,7 +72,7 @@
                             <div class="relative">
 
                                 <div
-                                    class="overflow-hidden w-full bg-gray-50 aura-radius-control ring-1 ring-inset ring-gray-950/5 dark:bg-white/5 dark:ring-white/10 {{ ! $disabled ? 'cursor-move' : '' }} draggable-handle group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 focus-within:ring-offset-gray-100"
+                                    class="overflow-hidden w-full bg-gray-50 aura-radius-control ring-1 ring-inset ring-gray-950/5 dark:bg-white/5 dark:ring-aura-edge {{ ! $disabled ? 'cursor-move' : '' }} draggable-handle group aspect-w-10 aspect-h-7 focus-within:ring-2 focus-within:ring-primary-500 focus-within:ring-offset-2 focus-within:ring-offset-gray-100"
                                 >
                                     @if($isImageFile($file))
                                         <img src="{{ $file->thumbnail('xs') }}" alt=""
@@ -107,7 +107,7 @@
         <div class="flex flex-wrap gap-3 items-center" data-image-picker="{{ $field['slug'] }}">
             @if($fileCount <= 1)
                 @if($singleFile)
-                    <span class="flex overflow-hidden justify-center items-center shrink-0 size-10 {{ $tileShape }} bg-gray-50 ring-1 ring-inset ring-gray-950/10 dark:bg-white/5 dark:ring-white/10"
+                    <span class="flex overflow-hidden justify-center items-center shrink-0 size-10 {{ $tileShape }} bg-gray-50 ring-1 ring-inset ring-gray-950/10 dark:bg-white/5 dark:ring-aura-edge"
                           wire:key="{{ $field['slug'] }}_file_{{ $singleFile->id }}" data-image-preview>
                         @if($isImageFile($singleFile))
                             <img src="{{ $singleFile->thumbnail('xs') }}" alt="" class="size-full {{ $isAvatar ? 'object-cover' : 'object-contain p-1' }}">

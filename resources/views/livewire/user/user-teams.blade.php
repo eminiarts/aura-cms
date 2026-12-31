@@ -9,13 +9,13 @@
             <div class="overflow-x-auto">
                 <table class="min-w-full text-sm text-left" wire:key="memberships-table">
                     <thead>
-                        <tr class="border-b border-gray-200/80 dark:border-white/10">
+                        <tr class="border-b border-gray-200/80 dark:border-aura-hairline">
                             <x-aura::table.heading>{{ __('Team') }}</x-aura::table.heading>
                             <x-aura::table.heading>{{ __('Role') }}</x-aura::table.heading>
                             <x-aura::table.heading align="right">{{ __('Actions') }}</x-aura::table.heading>
                         </tr>
                     </thead>
-                    <tbody class="border-b divide-y divide-gray-200/60 border-gray-200/80 dark:divide-white/[0.06] dark:border-white/10">
+                    <tbody class="border-b divide-y divide-gray-200/60 border-gray-200/80 dark:divide-aura-hairline dark:border-aura-hairline">
                         @foreach ($this->memberships as $membership)
                             <tr wire:key="membership-{{ $membership['team_id'] }}">
                                 <td class="px-4 font-medium text-gray-900 aura-table-cell dark:text-white">
@@ -42,13 +42,13 @@
                                 </td>
                                 <td class="px-4 text-right aura-table-cell">
                                     @if ($membership['can_manage'])
-                                        <x-aura::button.danger
+                                        <x-aura::button.danger-light
                                             size="sm"
                                             wire:click="detach({{ $membership['team_id'] }})"
                                             dusk="detach-{{ $membership['team_id'] }}"
                                         >
                                             {{ __('Remove') }}
-                                        </x-aura::button.danger>
+                                        </x-aura::button.danger-light>
                                     @endif
                                 </td>
                             </tr>

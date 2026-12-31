@@ -70,9 +70,10 @@ module.exports = {
                     danger: withOpacityValue('--aura-color-danger'),
                     white: withOpacityValue('--aura-color-white'),
                     black: withOpacityValue('--aura-color-black'),
-                    // Surface outline and inner divider (app.css :root), already carrying their alpha.
+                    // Surface outline, inner divider and control boundary (app.css :root), already carrying their alpha.
                     edge: 'var(--aura-edge)',
                     hairline: 'var(--aura-hairline)',
+                    'field-ring': 'var(--aura-field-ring)',
                 },
                 sidebar: {
                     'bg' : withOpacityValue('--sidebar-bg'),

@@ -28,6 +28,6 @@
             <div class="aura-alert aura-alert-warning aura-radius-control" role="alert">{{ __('You have not enabled two factor authentication.') }}</div>
             <div class="aura-alert aura-alert-danger aura-radius-control" role="alert">{{ __('The connection failed.') }}</div>
         </div>
-        <p class="mt-4 text-xs text-gray-400 dark:text-gray-500">{{ __('.aura-alert (+ -success, -warning, -danger): a tinted fill with a ring, so the box stays visible inside a card in dark mode.') }}</p>
+        <p class="mt-4 text-xs text-gray-400 dark:text-gray-500">{{ __('.aura-alert (+ -success, -warning, -danger): the tint recipe (100 fill, 700 text; dark 900/50 fill, 400 text) with a ring, so the box stays visible inside a card in dark mode.') }}</p>
     </div>
 </div>

@@ -208,12 +208,12 @@ describe('component classes with a dark style', function () {
             ->and(darkModeView('components/fields/permissions.blade.php'))->toContain('form-checkbox aura-check')->not->toContain('ring-white/20');
     });
 
-    test('floating panels are gray-800 with the white/10 ring and the panel radius', function () {
+    test('floating panels are gray-800 with the edge ring and the panel radius', function () {
         foreach (['components/fields/advanced-select.blade.php', 'components/fields/filters/advanced-select.blade.php'] as $view) {
             $source = darkModeView($view);
 
             expect($source)->toContain('aura-radius-panel ring-1')
-                ->and($source)->toContain('dark:bg-gray-800 dark:ring-white/10')
+                ->and($source)->toContain('dark:bg-gray-800 dark:ring-aura-edge')
                 ->and($source)->toMatch('/x-ref="searchField"\s+class="[^"]*aura-field/')
                 ->and($source)->toContain('aura-dropdown-item')
                 ->and($source)->not->toContain('dark:bg-gray-900');
@@ -221,7 +221,7 @@ describe('component classes with a dark style', function () {
 
         expect(darkModeView('livewire/global-search.blade.php'))
             ->toContain('aura-search-panel aura-radius-panel')
-            ->toContain('dark:bg-gray-800 dark:ring-white/10')
+            ->toContain('dark:bg-gray-800 dark:ring-aura-edge')
             ->not->toContain('dark:border-gray-700')
             ->and(darkModeView('components/table/context-menu.blade.php'))
             ->toContain('aura-radius-panel')

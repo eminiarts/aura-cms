@@ -109,7 +109,7 @@
             <div class="flex flex-col gap-2 items-start" data-sg-measure>
                 <div class="flex aura-control-base" data-sg-target>
                     <div class="inline-flex isolate gap-0.5 items-stretch p-0.5 h-full aura-segmented bg-gray-950/[0.04] dark:bg-white/5">
-                        <button type="button" class="inline-flex relative justify-center items-center text-gray-900 bg-white aura-segmented-item ring-1 shadow-xs aspect-square ring-gray-950/[0.07] dark:bg-gray-700 dark:text-white dark:ring-white/10"><span class="sr-only">{{ __('List view') }}</span><x-aura::icon icon="list" size="sm" /></button>
+                        <button type="button" class="inline-flex relative justify-center items-center text-gray-900 bg-white aura-segmented-item ring-1 shadow-xs aspect-square ring-gray-950/[0.07] dark:bg-gray-700 dark:text-white dark:ring-aura-field-ring"><span class="sr-only">{{ __('List view') }}</span><x-aura::icon icon="list" size="sm" /></button>
                         <button type="button" class="inline-flex relative justify-center items-center text-gray-500 aura-segmented-item aspect-square dark:text-gray-400"><span class="sr-only">{{ __('Grid view') }}</span><x-aura::icon icon="grid" size="sm" /></button>
                     </div>
                 </div>
@@ -130,7 +130,7 @@
                 <code class="{{ $caption }}">table/filter</code>
             </div>
             <div class="flex flex-col gap-2 items-start" data-sg-measure>
-                <button type="button" class="inline-flex gap-1.5 items-center px-3 text-sm font-medium text-gray-700 bg-white ring-1 shadow-xs transition-colors duration-150 aura-button aura-control-base ring-gray-950/10 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:ring-white/10 dark:hover:bg-gray-700/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+                <button type="button" class="inline-flex gap-1.5 items-center px-3 text-sm font-medium text-gray-700 bg-white ring-1 shadow-xs transition-colors duration-150 aura-button aura-control-base ring-gray-950/10 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:ring-aura-field-ring dark:hover:bg-gray-700/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                     {{ __('Actions') }}
                     <svg class="-mr-0.5 w-4 h-4 text-gray-400 dark:text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
                 </button>
@@ -140,7 +140,7 @@
         </div>
     </div>
 
-    <div class="p-4 text-sm text-gray-600 bg-gray-50 aura-radius-control ring-1 ring-gray-950/5 dark:bg-white/5 dark:text-gray-300 dark:ring-white/10" data-sizing-notes>
+    <div class="p-4 text-sm text-gray-600 bg-gray-50 aura-radius-control ring-1 ring-gray-950/5 dark:bg-white/5 dark:text-gray-300 dark:ring-aura-edge" data-sizing-notes>
         <span class="font-semibold text-gray-900 dark:text-white">{{ __('How controls size themselves') }}</span>
         <ul class="mt-2 space-y-1 list-disc list-inside">
             <li>{{ __('One height per size from --aura-control-height-*: xs 28px, sm 32px, base 36px, lg 44px (xl 52px, buttons only). The .aura-control-{size} rule sets the height with no vertical padding; buttons centre their content with flexbox and inputs and selects centre their text, so the font size never changes the height.') }}</li>

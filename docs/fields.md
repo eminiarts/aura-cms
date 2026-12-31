@@ -474,14 +474,14 @@ A status field is a dropdown whose choices each have a color. Tables and view pa
     'type' => 'Aura\\Base\\Fields\\Status',
     'default' => 'draft',
     'options' => [
-        ['key' => 'draft', 'value' => 'Draft', 'color' => 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'],
-        ['key' => 'review', 'value' => 'In Review', 'color' => 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300'],
-        ['key' => 'published', 'value' => 'Published', 'color' => 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'],
+        ['key' => 'draft', 'value' => 'Draft', 'color' => 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-400'],
+        ['key' => 'review', 'value' => 'In Review', 'color' => 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/50 dark:text-yellow-400'],
+        ['key' => 'published', 'value' => 'Published', 'color' => 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-400'],
     ],
 ]
 ```
 
-Define each choice with a key, label, and color. The color value contains Tailwind classes. The editor offers blue, green, red, yellow, indigo, purple, pink, gray, orange, and teal presets, including dark-mode variants. Use `default` to choose the initial status.
+Define each choice with a key, label, and color. The color value contains Tailwind classes. Aura's own pills follow one tint recipe: the hue's `100` fill with its `700` text, and in dark mode the `900/50` fill with the `400` text (neutral gray takes `gray-800` there). The editor offers blue, green, red, yellow, indigo, purple, pink, gray, orange, and teal presets, including dark-mode variants. Use `default` to choose the initial status.
 
 The form reads choices directly from the field definition. A `get{Slug}Options()` method cannot replace them, even though the field class provides an `options()` helper for other callers. Only one status can be selected, so `allow_multiple` has no effect.
 

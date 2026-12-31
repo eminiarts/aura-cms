@@ -124,9 +124,9 @@
                 @php
                     $badgeColorClasses = [
                         'primary' => 'bg-primary-100 text-primary-700',
-                        'gray' => 'bg-gray-100 text-gray-600',
+                        'gray' => 'bg-gray-100 text-gray-700',
                         'red' => 'bg-red-100 text-red-700',
-                        'yellow' => 'bg-yellow-100 text-yellow-800',
+                        'yellow' => 'bg-yellow-100 text-yellow-700',
                         'green' => 'bg-green-100 text-green-700',
                         'blue' => 'bg-blue-100 text-blue-700',
                         'indigo' => 'bg-indigo-100 text-indigo-700',
@@ -135,7 +135,7 @@
                     ];
                 @endphp
                 @if($badge)
-                    <span class="aura-sidebar-badge aura-sidebar-badge-{{ $badgeColor }} inline-flex shrink-0 items-center justify-center rounded-full px-1.5 py-0.5 ml-2 min-w-[1.25rem] text-xs font-medium leading-4 tabular-nums {{ $badgeColorClasses[$badgeColor] ?? 'bg-gray-100 text-gray-600' }}">{{ $badge }}</span>
+                    <span class="aura-sidebar-badge aura-sidebar-badge-{{ $badgeColor }} inline-flex shrink-0 items-center justify-center rounded-full px-1.5 py-0.5 ml-2 min-w-[1.25rem] text-xs font-medium leading-4 tabular-nums {{ $badgeColorClasses[$badgeColor] ?? 'bg-gray-100 text-gray-700' }}">{{ $badge }}</span>
                 @endif
             </div>
         </a>
