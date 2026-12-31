@@ -34,13 +34,29 @@
         || $currentUrl === Request::getSchemeAndHttpHost().$target
     );
 
+    // A route that needs parameters (a plugin page below a record) has no URL without them.
+    $urlFor = function ($name) {
+        if (! is_string($name) || ! Route::has($name)) {
+            return null;
+        }
+
+        try {
+            return route($name);
+        } catch (\Illuminate\Routing\Exceptions\UrlGenerationException) {
+            return null;
+        }
+    };
+    $routeUrl = $urlFor($route);
+    $routeIsName = is_string($route) && Route::has($route);
+
     $isActive = $matchesCurrent($route) || $matchesCurrent($href)
         || ($currentRouteName && collect($activeRoutes)->contains(fn ($pattern) => is_string($pattern) && Str::is($pattern, $currentRouteName)));
 
     // A resource's view, edit and create pages belong to its index item.
     if (! $isActive && $currentRouteName && preg_match('/^(.+)\.(view|edit|create)$/', $currentRouteName, $routeMatch) && Route::has($routeMatch[1].'.index')) {
-        $indexUrl = route($routeMatch[1].'.index');
-        $isActive = in_array($route, [$routeMatch[1].'.index', $indexUrl], true) || ($href && $href === $indexUrl);
+        $indexUrl = $urlFor($routeMatch[1].'.index');
+        $isActive = $route === $routeMatch[1].'.index'
+            || ($indexUrl && ($route === $indexUrl || ($href && $href === $indexUrl)));
     }
 
     // Normalize badge color (a null prop should fall back to the default)
@@ -69,11 +85,11 @@
                     onclick="{!! $onclick !!}"
                 @endif
 
-                @if(Route::has($route))
-                    href="{{ route($route) }}" wire:navigate
+                @if($routeUrl)
+                    href="{{ $routeUrl }}" wire:navigate
                 @elseif($href)
                     href="{{ $href }}" wire:navigate
-                @elseif($route)
+                @elseif($route && ! $routeIsName)
                     href="{{ $route }}" wire:navigate
                 @endif
                 tabindex="{{ $route ? '0' : '' }}"
@@ -96,9 +112,9 @@
 
     <div class="hide-collapsed">
         <a
-                @if(Route::has($route))
-                    href="{{ route($route) }}" wire:navigate
-                @elseif ($route)
+                @if($routeUrl)
+                    href="{{ $routeUrl }}" wire:navigate
+                @elseif ($route && ! $routeIsName)
                     href="{{ $route }}" wire:navigate
                 @elseif($href)
                     href="{{ $href }}" wire:navigate
