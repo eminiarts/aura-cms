@@ -181,7 +181,7 @@ test('the table toolbar keeps one row and the settings sub-panel switches color 
     $css = auraBuiltCss();
 
     expect($css)
-        ->toContain('.dark .aura-group-section{border-color:rgb(var(--gray-700) / .8)');
+        ->toContain('.dark .aura-group-section{border-color:var(--aura-edge)');
 
     $views = dirname(__DIR__, 2).'/resources/views';
 
@@ -239,4 +239,11 @@ test('the built CSS derives gutters, bleeds and floating surfaces from the token
         ->toContain('.aura-card-bleed.aura-card-bleed{margin-left:calc(var(--aura-panel-padding,1.25rem)*-1);margin-right:calc(var(--aura-panel-padding,1.25rem)*-1);margin-bottom:calc(var(--aura-panel-padding,1.25rem)*-1)}')
         ->toContain('.aura-group-section.aura-group-section{padding:var(--aura-panel-padding,1.25rem);margin-bottom:var(--aura-section-gap,1rem);border-radius:var(--aura-panel-radius,.5rem)}')
         ->toMatch('/\.tippy-box\[data-theme~=aura-small\]\{[^}]*border-radius:var\(--aura-panel-radius,\.75rem\)/');
+});
+
+test('the dark edge utilities outweigh a host light utility', function () {
+    expect(auraBuiltCss())
+        ->toContain('.dark .dark\:ring-aura-edge,.dark.dark\:ring-aura-edge{--tw-ring-color:var(--aura-edge)}')
+        ->toContain('.dark .dark\:ring-aura-field-ring,.dark.dark\:ring-aura-field-ring{--tw-ring-color:var(--aura-field-ring)}')
+        ->toContain('.dark .dark\:border-aura-hairline,.dark.dark\:border-aura-hairline{border-color:var(--aura-hairline)}');
 });

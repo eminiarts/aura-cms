@@ -34,14 +34,14 @@
                 x-transition:enter="transition ease-out duration-200"
                 x-transition:enter-start="translate-x-full"
                 x-transition:enter-end="translate-x-0"
-                class="flex fixed top-0 right-0 z-20 flex-col w-full max-w-md h-full bg-white border-l shadow-xl border-gray-400/30 dark:bg-gray-900 dark:border-gray-700"
+                class="flex fixed top-0 right-0 z-20 flex-col w-full max-w-md h-full bg-white border-l shadow-xl border-gray-400/30 dark:bg-gray-900 dark:border-aura-edge"
             @else
-                class="flex flex-col h-full bg-white border-l border-gray-400/30 dark:bg-gray-900 dark:border-gray-700"
+                class="flex flex-col h-full bg-white border-l border-gray-400/30 dark:bg-gray-900 dark:border-aura-edge"
             @endif
             data-attachment-details
         >
             {{-- Header --}}
-            <div class="flex flex-shrink-0 justify-between items-center px-5 border-b border-gray-400/30 dark:border-gray-700 h-[4.5rem]">
+            <div class="flex flex-shrink-0 justify-between items-center px-5 border-b border-gray-400/30 dark:border-aura-hairline h-[4.5rem]">
                 <div class="flex items-center space-x-3 min-w-0">
                     <h3 class="text-lg font-semibold text-gray-900 truncate dark:text-gray-100">
                         {{ __('Details') }}
@@ -52,7 +52,7 @@
                         x-cloak
                         x-show="saved"
                         x-transition.opacity.duration.300ms
-                        class="inline-flex items-center px-2 py-0.5 text-xs font-medium text-green-700 bg-green-100 rounded-full dark:text-green-300 dark:bg-green-900/50"
+                        class="inline-flex items-center px-2 py-0.5 text-xs font-medium text-green-700 bg-green-100 rounded-full dark:text-green-400 dark:bg-green-900/50"
                         data-details-saved
                     >
                         <svg class="mr-1 w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd"/></svg>
@@ -132,7 +132,7 @@
                             id="details-title"
                             type="text"
                             wire:model.live.debounce.600ms="title"
-                            class="block mt-1 w-full bg-white aura-radius-control border transition appearance-none shadow-xs border-gray-500/30 px-3 py-2 focus:outline-none focus:ring focus:border-primary-300 focus:ring-primary-300 focus:ring-opacity-50 dark:bg-transparent dark:border-gray-700 dark:focus:border-gray-500 dark:focus:ring-primary-500 dark:focus:ring-opacity-50"
+                            class="block mt-1 w-full bg-white aura-radius-control border transition appearance-none shadow-xs border-gray-500/30 px-3 py-2 focus:outline-none focus:ring focus:border-primary-300 focus:ring-primary-300 focus:ring-opacity-50 dark:bg-transparent dark:border-aura-field-ring dark:focus:border-gray-500 dark:focus:ring-primary-500 dark:focus:ring-opacity-50"
                         >
                         @error('title')
                             <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
@@ -148,7 +148,7 @@
                             rows="2"
                             wire:model.live.debounce.600ms="altText"
                             placeholder="{{ __('Describe this file for screen readers and search engines') }}"
-                            class="block mt-1 w-full bg-white aura-radius-control border transition appearance-none shadow-xs border-gray-500/30 px-3 py-2 focus:outline-none focus:ring focus:border-primary-300 focus:ring-primary-300 focus:ring-opacity-50 dark:bg-transparent dark:border-gray-700 dark:focus:border-gray-500 dark:focus:ring-primary-500 dark:focus:ring-opacity-50"
+                            class="block mt-1 w-full bg-white aura-radius-control border transition appearance-none shadow-xs border-gray-500/30 px-3 py-2 focus:outline-none focus:ring focus:border-primary-300 focus:ring-primary-300 focus:ring-opacity-50 dark:bg-transparent dark:border-aura-field-ring dark:focus:border-gray-500 dark:focus:ring-primary-500 dark:focus:ring-opacity-50"
                         ></textarea>
                         @error('altText')
                             <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
@@ -157,7 +157,7 @@
                 </div>
 
                 {{-- Facts --}}
-                <dl class="text-sm divide-y divide-gray-400/20 dark:divide-gray-700">
+                <dl class="text-sm divide-y divide-gray-400/20 dark:divide-aura-hairline">
                     <div class="flex justify-between py-2">
                         <dt class="text-gray-500 dark:text-gray-400">{{ __('Uploaded') }}</dt>
                         <dd class="font-medium text-gray-900 dark:text-gray-100">{{ optional($attachment->created_at)->format('M j, Y H:i') }}</dd>
@@ -190,12 +190,12 @@
                             readonly
                             value="{{ $attachment->path() }}"
                             x-on:focus="$event.target.select()"
-                            class="block w-full text-sm text-gray-600 bg-gray-50 aura-radius-control border appearance-none shadow-xs border-gray-500/30 px-3 py-2 focus:outline-none dark:text-gray-300 dark:bg-gray-800 dark:border-gray-700"
+                            class="block w-full text-sm text-gray-600 bg-gray-50 aura-radius-control border appearance-none shadow-xs border-gray-500/30 px-3 py-2 focus:outline-none dark:text-gray-300 dark:bg-gray-800 dark:border-aura-field-ring"
                         >
                         <button
                             type="button"
                             x-on:click="copyUrl(@js($attachment->path()))"
-                            class="inline-flex flex-shrink-0 items-center px-3 py-2 text-sm font-medium text-gray-700 bg-white aura-radius-control border transition shadow-xs border-gray-500/30 hover:bg-gray-50 dark:text-gray-300 dark:bg-transparent dark:border-gray-700 dark:hover:bg-gray-800"
+                            class="inline-flex flex-shrink-0 items-center px-3 py-2 text-sm font-medium text-gray-700 bg-white aura-radius-control border transition shadow-xs border-gray-500/30 hover:bg-gray-50 dark:text-gray-300 dark:bg-transparent dark:border-aura-field-ring dark:hover:bg-gray-800"
                             data-details-copy-url
                         >
                             <span x-show="! copied">{{ __('Copy') }}</span>
@@ -206,11 +206,11 @@
             </div>
 
             {{-- Footer actions --}}
-            <div class="flex flex-shrink-0 justify-between items-center px-5 py-4 border-t border-gray-400/30 dark:border-gray-700">
+            <div class="flex flex-shrink-0 justify-between items-center px-5 py-4 border-t border-gray-400/30 dark:border-aura-hairline">
                 <a
                     href="{{ $attachment->path() }}"
                     download="{{ $attachment->name }}"
-                    class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-white aura-radius-control border transition shadow-xs border-gray-500/30 hover:bg-gray-50 dark:text-gray-300 dark:bg-transparent dark:border-gray-700 dark:hover:bg-gray-800"
+                    class="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-700 bg-white aura-radius-control border transition shadow-xs border-gray-500/30 hover:bg-gray-50 dark:text-gray-300 dark:bg-transparent dark:border-aura-field-ring dark:hover:bg-gray-800"
                 >
                     <svg class="mr-1.5 w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
                     {{ __('Download') }}

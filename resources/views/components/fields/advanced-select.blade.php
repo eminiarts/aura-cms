@@ -449,7 +449,7 @@
 
             <template x-if="showListbox">
                 <ul x-ref="listbox" x-transition.origin.top x-cloak
-                    class="overflow-y-auto absolute left-0 z-10 mt-2 w-full max-h-96 bg-white aura-radius-panel ring-1 ring-gray-950/10 divide-y shadow-lg origin-top outline-none divide-aura-hairline dark:bg-gray-800 dark:ring-white/10">
+                    class="overflow-y-auto absolute left-0 z-10 mt-2 w-full max-h-96 bg-white aura-radius-panel ring-1 ring-gray-950/10 divide-y shadow-lg origin-top outline-none divide-aura-hairline dark:bg-gray-800 dark:ring-aura-edge">
                     <template x-if="searchable">
                         <li class="border-none">
                             <div>

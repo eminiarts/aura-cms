@@ -15,7 +15,7 @@
     @if ($bare)
         <p class="mt-5 mb-1 text-xs font-medium text-gray-500 dark:text-gray-400">{{ __('Documentation') }}</p>
     @else
-        <h2 class="pb-2 border-b border-gray-200 aura-section-title dark:border-white/10">{{ __('Documentation') }}</h2>
+        <h2 class="pb-2 border-b border-gray-200 aura-section-title dark:border-aura-hairline">{{ __('Documentation') }}</h2>
     @endif
 
     <div @class(['flex flex-col gap-0.5 -mx-2', 'mt-2' => ! $bare])>

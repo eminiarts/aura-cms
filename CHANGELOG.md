@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - New installs get a new default look. Settings and configs from before `border-style` keep theirs, see UPGRADING.
 - Buttons, inputs and selects of one size share one height, and every corner follows the radius setting. List tables and their toolbar share one frame.
 - Expert mode starts from the sidebar colors on screen. It used to switch to slightly different ones.
+- Design Mode is part of `eminiarts/aura-ai`. Install only Aura AI to press `D` in the admin, click an element and send the change to Claude Code, Codex or T3 Code, with the Aura resource and field it belongs to. Apps that used `eminiarts/t3-design-mode` remove that package, or every page shows two panels; the steps are in the Aura AI README. Design Mode runs only locally and only for Global Admins (ADR 0018).
 
 ### Fixed
 

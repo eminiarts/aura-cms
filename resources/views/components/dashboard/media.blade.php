@@ -2,7 +2,7 @@
 
 {{-- Unboxed strip: hairline title with the link to the library, then one row of square thumbnails with their filenames. --}}
 <div {{ $attributes->merge(['class' => 'col-span-12 min-w-0']) }} data-dashboard-media>
-    <div class="flex gap-4 justify-between items-baseline pb-2 border-b border-gray-200 dark:border-white/10">
+    <div class="flex gap-4 justify-between items-baseline pb-2 border-b border-gray-200 dark:border-aura-hairline">
         <h2 class="aura-section-title">{{ __('Recent uploads') }}</h2>
         <a href="{{ route('aura.attachment.index') }}" wire:navigate
             class="inline-flex shrink-0 gap-1 items-center text-sm font-medium whitespace-nowrap aura-radius-control transition-colors duration-150 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">

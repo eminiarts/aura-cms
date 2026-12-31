@@ -23,7 +23,7 @@
         <span class="text-xs font-medium tracking-wide text-gray-400 uppercase">{{ __('Open panel (static)') }}</span>
         {{-- Same wrapper classes as the open panel in dropdown.blade.php --}}
         <div class="mt-4 w-48 aura-radius-panel shadow-lg">
-            <div class="p-1 bg-white aura-radius-panel ring-1 ring-gray-950/10 dark:ring-white/10 dark:bg-gray-800 dark:text-gray-200">
+            <div class="p-1 bg-white aura-radius-panel ring-1 ring-gray-950/10 dark:ring-aura-edge dark:bg-gray-800 dark:text-gray-200">
                 <x-aura::dropdown-link href="#menus">{{ __('Edit') }}</x-aura::dropdown-link>
                 <div class="sg-force-hover">
                     <x-aura::dropdown-link href="#menus">{{ __('Duplicate (hover)') }}</x-aura::dropdown-link>

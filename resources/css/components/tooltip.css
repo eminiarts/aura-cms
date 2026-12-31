@@ -23,7 +23,7 @@
 }
 
 .dark .tippy-box[data-theme~='aura'] {
-  @apply ring-1 bg-gray-700/95 ring-white/10;
+  @apply ring-1 bg-gray-700/95 ring-aura-edge;
 }
 
 .dark .tippy-box[data-theme~='aura'][data-placement^='top']>.tippy-arrow::before {
@@ -43,7 +43,7 @@
 }
 
 .dark .tippy-box[data-theme~='aura-small'] {
-  @apply px-0 py-2 text-sm font-medium text-white ring-1 shadow-lg bg-gray-800 ring-white/10;
+  @apply px-0 py-2 text-sm font-medium text-white ring-1 shadow-lg bg-gray-800 ring-aura-edge;
 }
 
 .dark .tippy-box[data-theme~='aura-small'] .tippy-content {
