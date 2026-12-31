@@ -46,9 +46,12 @@
             @php
                 $columnField = ($tableModel ?? $this->model)->fieldBySlug($key) ?? [];
                 // A JSON value reads as one mono line (Json::listPreview()), not as collapsed pretty-printed JSON.
-                $display = (($columnTypes[$key] ?? null) === 'Aura\\Base\\Fields\\Json' && $columnField
-                    ? \Aura\Base\Fields\Json::listPreview($columnField, $row) ?? $row->display($key)
-                    : $row->display($key));
+                // An image reads as a small thumbnail (Image::listThumbnail()), so the row keeps its height.
+                $display = match (($columnField ? ($columnTypes[$key] ?? null) : null)) {
+                    'Aura\\Base\\Fields\\Json' => \Aura\Base\Fields\Json::listPreview($columnField, $row) ?? $row->display($key),
+                    'Aura\\Base\\Fields\\Image' => \Aura\Base\Fields\Image::listThumbnail($columnField, $row) ?? $row->display($key),
+                    default => $row->display($key),
+                };
                 // Empty cells show the same dash as empty view values.
                 $displayIsEmpty = $display === null || $display === '' || (is_string($display) && trim($display) === '');
                 $columnType = $columnTypes[$key] ?? null;
