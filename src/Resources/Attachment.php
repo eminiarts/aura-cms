@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Bus\DispatchesJobs;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -391,6 +392,15 @@ class Attachment extends Resource
     public function isImage()
     {
         return Str::startsWith($this->mime_type, 'image/');
+    }
+
+    /** The sidebar uses the title of the page it opens. Beside a media library plugin page that is "Files". */
+    public function navigation()
+    {
+        return [
+            ...parent::navigation(),
+            'name' => Route::has('aura.media-library.index') ? __('Files') : __('Media library'),
+        ];
     }
 
     public function path($size = null)

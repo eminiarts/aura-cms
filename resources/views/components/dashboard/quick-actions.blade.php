@@ -84,7 +84,7 @@
                 <path d="M10 8.5L17 8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
                 <path d="M14 15.5L7 15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
             </svg>
-            <span class="truncate">{{ __('Settings') }}</span>
+            <span class="truncate">{{ __('Appearance') }}</span>
         </a>
         @endif
 
