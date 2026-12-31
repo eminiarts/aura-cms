@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - 'release/**'
+      - 't3/prepare-aura-v1-release'
     paths:
       - '**.php'
       - 'composer.*'
@@ -13,6 +14,7 @@ on:
     branches:
       - main
       - 'release/**'
+      - 't3/prepare-aura-v1-release'
 
 jobs:
   phpstan:
