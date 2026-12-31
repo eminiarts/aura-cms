@@ -85,6 +85,15 @@ public static function getFields(): array
 }
 ```
 
+Aura shows a record by its `title()`. The default is the resource name and ID, such as "Movie (#1)". Add this method to the resource so pages, relationship pickers and search show the movie title instead:
+
+```php
+public function title(): string
+{
+    return $this->title ?: 'Untitled movie';
+}
+```
+
 Each field is an associative array with a display name, a slug used to identify its value, and a field type. Supply these with the `name`, `slug`, and `type` keys. The type must be the field class's fully qualified name.
 
 Fields appear in the index table, forms, and record view by default. To hide a field in one of these places, set the corresponding `on_index`, `on_forms`, or `on_view` option to `false`. Fields only participate in global search when you set `searchable` to `true`.
@@ -226,7 +235,7 @@ public static function getFields(): array
             'name' => 'Rating',
             'slug' => 'rating',
             'type' => 'Aura\\Base\\Fields\\Number',
-            'validation' => 'nullable|numeric|min:0|max:10',
+            'validation' => 'nullable|integer|min:0|max:10',
         ],
     ];
 }
@@ -239,7 +248,7 @@ php artisan aura:create-resource-migration 'App\Aura\Resources\Product'
 php artisan migrate
 ```
 
-The migration generator uses your field definitions, the resource's loaded table name, and the current teams setting. Alongside the field columns, it adds an ID, a user ID, timestamps, and a team ID when teams are enabled. Review the generated migration before running it.
+The migration generator uses your field definitions, the resource's loaded table name, and the current teams setting. Alongside the field columns, it adds an ID, a user ID, timestamps, and a team ID when teams are enabled. Review the generated migration before running it. A `Number` field becomes an `integer` column, so change the column to `decimal` in the migration if the field must keep fractions.
 
 Because meta storage is disabled, each ordinary input field needs a matching column in the custom table. Adding fields later requires another migration. Keep relationship fields on shared storage unless you implement their custom persistence yourself.
 

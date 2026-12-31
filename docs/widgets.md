@@ -361,7 +361,9 @@ Resource widgets appear on the resource index, in a shared container above its t
 
 The default dashboard shows up to four application resources that appear in navigation and that the current user can browse. It calculates totals, 30-day counts, and activity charts, then lists recent records and media. Its empty state offers actions the current user can perform. It does not read `getWidgets()`.
 
-To customize the dashboard, replace its component through the `components.dashboard` setting in `config/aura.php`. The default is `Aura\Base\Livewire\Dashboard`. The package has no dashboard widget registration API, so a custom dashboard must define its own Livewire state, queries, and view.
+To add your own section to the default dashboard, register a view for the `dashboard_stats`, `dashboard_main`, or `dashboard_side` injection point. See [Hooks and events](/docs/hooks-events) for the example. When `dashboard_main` or `dashboard_side` renders content, the default count cards are not shown, so also supply `dashboard_stats` if you want counts.
+
+To replace the dashboard completely, set the `components.dashboard` setting in `config/aura.php` to your own Livewire component. The default is `Aura\Base\Livewire\Dashboard`.
 
 ## Caching
 

@@ -288,7 +288,7 @@ The invitation form invites users to your current team. It asks for an email add
 
 The `Aura\Base\Resources\TeamInvitation` resource stores the email and selected role ID in the shared posts table under the invitation resource type. Its team relationship limits invitations to their team. Generic resource creation is disabled.
 
-Invitation emails contain temporary signed links. New users receive a registration link, while existing users receive an acceptance link. To customize the email, use the `aura::emails.team-invitation` view rendered by `Aura\Base\Mail\TeamInvitation`.
+Invitation emails contain temporary signed links. New users receive a registration link, while existing users receive an acceptance link. To customize the email, use the `aura::emails.team-invitation` view rendered by `Aura\Base\Mail\TeamInvitation`. Aura sends the email through your Laravel mail settings. A fresh Laravel application uses the `log` mailer, so the email, including the link, is written to `storage/logs/laravel.log` until you configure `MAIL_MAILER`.
 
 | Route name | Method and path | Purpose |
 | --- | --- | --- |

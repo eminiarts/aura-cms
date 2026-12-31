@@ -683,6 +683,19 @@ This field displays an embedded table of related records and stores no value on 
 
 By default, Aura finds related records through the `post_relations` pivot using the field slug. Set `column` to resolve a direct Eloquent has-many relationship on that column. Use `reverse` and `reverse_slug` to resolve the inverse through the pivot.
 
+A `BelongsTo` field on a resource with shared storage saves its ID in `meta`, not in a column. In that case neither the pivot nor `column` finds the records, and the table stays empty. Use a `relation` closure that queries the meta value instead:
+
+```php
+[
+    'name' => 'Reviews',
+    'slug' => 'reviews',
+    'type' => 'Aura\\Base\\Fields\\HasMany',
+    'resource' => 'App\\Aura\\Resources\\Review',
+    'foreign_key' => 'movie_id',
+    'relation' => fn ($query, $model) => $query->whereMeta('movie_id', $model->id),
+]
+```
+
 For a custom query, supply a `relation` closure that receives the query and parent model. The separate `foreign_key` option prefills the create form. It sends one ID to a `BelongsTo` field and an array of IDs to a field that accepts multiple values.
 
 Type: `relation`.

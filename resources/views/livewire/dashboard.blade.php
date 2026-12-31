@@ -25,7 +25,9 @@
         {{-- The app's onboarding for an empty team carries the create actions; nothing repeats them. --}}
         <div class="col-span-12 min-w-0" data-dashboard-slot="stats">{!! $statsSlot !!}</div>
     @elseif ($appSections)
-        <div class="col-span-12 min-w-0" data-dashboard-slot="stats">{!! $statsSlot !!}</div>
+        @if ($statsSlot !== '')
+            <div class="col-span-12 min-w-0" data-dashboard-slot="stats">{!! $statsSlot !!}</div>
+        @endif
 
         {{-- Both columns dissolve into the grid below lg (contents), so their blocks take the phone order. --}}
         <div class="contents lg:flex lg:flex-col lg:col-span-8 lg:gap-8 lg:min-w-0">
