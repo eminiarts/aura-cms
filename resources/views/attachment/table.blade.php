@@ -414,9 +414,9 @@
 
             <div class="aura-table">
                 @if($this->settings['selectable'])
-                    {{-- A single-value field (e.g. an avatar) never shows selection
-                         bars or counts — the one active pick is its own feedback. --}}
-                    @if (! ($field && (int) ($field['max_files'] ?? 0) === 1))
+                    {{-- The floating bar serves bulk actions on the library page. In a picker it would
+                         cover the grid, and the picker footer counts the selection instead. --}}
+                    @if (! $field)
                         <div wire:key="table-bulk-select">
                             @include('aura::components.table.bulk-select-row')
                         </div>

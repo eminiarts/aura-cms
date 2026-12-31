@@ -94,21 +94,4 @@
 
     {{ $rows->links() }}
 
-    {{-- Selection count: a picker-only affordance. Standalone library pages
-         never show it (selection there feeds bulk actions, not a field), and
-         single-value fields never show it either. --}}
-    @php($maxFiles = (int) (optional($field)['max_files'] ?? 0))
-    @if ($field && count($selected) > 0 && $maxFiles !== 1)
-        <div>
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-                {{ count($selected) }} {{ __('selected') }}
-
-                @if($maxFiles > 1)
-                    <span class="text-gray-400 dark:text-gray-500">
-                        ({{ __('Max') }}: {{ $maxFiles }})
-                    </span>
-                @endif
-            </p>
-        </div>
-    @endif
 </div>
