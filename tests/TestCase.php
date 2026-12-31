@@ -35,6 +35,12 @@ class TestCase extends Orchestra
     {
         parent::setUp();
 
+        // Livewire tracks the components it is rendering in a static stack and pops it only when a
+        // render finishes. A test whose Livewire render throws leaves it filled, and later Blade renders
+        // in the same process then get Livewire's <!--[if BLOCK]> morph markers. Livewire::test() flushes
+        // this itself, so only tests that render plain Blade saw the leak.
+        $this->app['livewire']->flushState();
+
         if (! $this->enableVite) {
             $this->withoutVite();
         }

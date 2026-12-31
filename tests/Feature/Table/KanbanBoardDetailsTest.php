@@ -74,6 +74,9 @@ test('board details are opt-in and unknown card fields are dropped', function ()
 });
 
 test('the board sums each column and shows the card fields', function () {
+    // An apostrophe in the name: the avatar title is escaped once, never twice.
+    $this->user->update(['name' => "Anita O'Keefe"]);
+
     BoardDetailsDealResource::create(['title' => 'Alpha', 'stage' => 'lead', 'amount' => 1200, 'owner' => $this->user->id, 'close' => now()->addDays(3)->toDateString()]);
     BoardDetailsDealResource::create(['title' => 'Beta', 'stage' => 'lead', 'amount' => 800]);
 
@@ -82,7 +85,8 @@ test('the board sums each column and shows the card fields', function () {
         ->assertSeeHtml('data-kanban-column-total')
         ->assertSeeHtml("<span class=\"aura-num-unit\">CHF</span>\u{00A0}2,000")
         ->assertSee(now()->addDays(3)->format('M j'))
-        ->assertSeeHtml('title="'.$this->user->name.'"');
+        ->assertSeeHtml('title="Anita O&#039;Keefe"')
+        ->assertDontSeeHtml('O&amp;#039;Keefe');
 });
 
 test('a board without the keys shows no sums', function () {
