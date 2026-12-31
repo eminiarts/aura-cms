@@ -50,9 +50,10 @@
                 @endif
             </p>
         @endif
-        <x-aura::button class="ml-4" x-on:click="$dialog.close()">
+        {{-- A variant merges class into its own classes; the base x-aura::button takes class as its whole look. --}}
+        <x-aura::button.border class="ml-4" x-on:click="$dialog.close()" data-picker-close>
             {{ __('Close') }}
-        </x-aura::button>
+        </x-aura::button.border>
         <x-aura::button.primary class="ml-4" data-picker-select x-on:click="$wire.select([...selected]).then(() => { setTimeout(() => $dialog.close(), 100) })">
             {{ __('Select') }}
         </x-aura::button.primary>
