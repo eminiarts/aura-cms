@@ -1,6 +1,6 @@
 <template x-teleport="body">
     <div x-on:click.stop="">
-    <div x-dialog x-model="dialogOpen" style="display: none" class="overflow-y-auto fixed inset-0 z-10 text-left sm:pt-0" >
+    <div x-dialog x-model="dialogOpen" style="display: none" class="overflow-y-auto fixed inset-0 z-40 text-left sm:pt-0" >
         <!-- Overlay -->
         <div x-dialog:overlay x-transition:enter.opacity class="fixed inset-0 bg-gray-950/30 backdrop-blur-[2px]"></div>
 

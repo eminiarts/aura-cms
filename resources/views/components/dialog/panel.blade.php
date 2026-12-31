@@ -3,7 +3,7 @@
 <template x-teleport="body">
     <div x-on:click.stop="">
         <div x-dialog x-model="dialogOpen" style="display: none"
-            class="fixed inset-0 overflow-y-auto z-10 text-left pt-[30%] sm:pt-0">
+            class="fixed inset-0 overflow-y-auto z-40 text-left pt-[30%] sm:pt-0">
 
             <!-- Overlay -->
             <div x-dialog:overlay x-transition:enter.opacity class="fixed inset-0 bg-gray-950/30 backdrop-blur-[2px]"></div>
